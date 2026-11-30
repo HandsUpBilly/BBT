@@ -13,6 +13,7 @@ task.
 | Puzzle Creator, puzzle editor, local save API | `puzzle-editor.md` |
 | Netlify build, redirects, production functions, headers, analytics | `netlify-deploy.md` |
 | Verification commands, tests, PR conflicts | `testing-and-pr-workflow.md` |
+| Editor ↔ GitHub content sync, v3 catalogue, Save Draft/Publish Draft | `content-sync.md` |
 
 Two things worth knowing before reading anything else:
 

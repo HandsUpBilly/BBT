@@ -218,6 +218,7 @@ Never hand-edit `netlify/functions/scenarioSeed.js`.
 | `ADMIN_EMAILS` | `shared/googleAuth.js` | Optional comma-separated deployment administrators, unioned with the permanent owner and managed-admin list — see "Editor auth policy" below |
 | `EDITOR_ALLOW_UNAUTHENTICATED` | `shared/googleAuth.js` | Set to `false` to fail closed when no allowlist is set. Defaults **true** everywhere |
 | `GITHUB_ISSUES_TOKEN` | `shared/githubIssues.js` | Fine-grained token, `HandsUpBilly/BBT` + Issues:RW. Server-only — never a `VITE_` var |
+| `GITHUB_CONTENT_SYNC_TOKEN` | `netlify/functions/editor-content-sync.js` | Fine-grained token, `HandsUpBilly/BBT` + Contents:RW + Pull requests:RW, for the live-editor GitHub export PR. Server-only — never a `VITE_` var. Without it, export returns 503 |
 | `RESEND_API_KEY` | `shared/resendEmail.js` | Resend API key for the Contact form. Server-only — never a `VITE_` var |
 | `CONTACT_EMAIL_TO` | `shared/resendEmail.js` | Destination inbox for contact messages. Never shown to the client — keeps the real address out of the bundle |
 | `CONTACT_EMAIL_FROM` | `shared/resendEmail.js` | Verified sending address (e.g. `contact@turn-16.com`) — must match a domain verified with Resend |
@@ -263,6 +264,7 @@ Before broad source inspection, read the smallest matching doc in
 | Admin Mode, puzzle editor, local save API | `puzzle-editor.md` |
 | Netlify build, redirects, production functions | `netlify-deploy.md` |
 | Verification commands, tests, PR conflicts | `testing-and-pr-workflow.md` |
+| Editor ↔ GitHub content sync, v3 catalogue, Save Draft/Publish Draft | `content-sync.md` |
 
 Keep durable shipped behavior in these docs. Keep plans in `spec.md` — every
 section there carries a **Status** line, so check it before treating a section
