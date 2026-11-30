@@ -45,6 +45,7 @@ carries a **Status** line — read it before treating a section as work to do.
 | Pass / Hand-off Confirmation and Illustrated Help | Shipped |
 | Parallel Universe Branch-point Reset | Shipped |
 | Completed-play Review Orientation and Objective Guidance | Shipped |
+| Live Editor Content Sync (v3 Catalogue, Save Draft / Publish Draft, GitHub Export) | Shipped |
 
 Durable behavior that has already shipped belongs in `docs/agent-context/`, not
 here. When a plan below ships, move the facts worth keeping into the matching
@@ -5862,3 +5863,18 @@ each has a Drive-failed path: a touchdown puzzle fails once the carrier's
 activation is spent, a crowd-surf puzzle once no piece can block or blitz. Both
 are sound rather than complete — they catch positions that are definitely lost,
 not every one.
+
+# Live Editor Content Sync (v3 Catalogue, Save Draft / Publish Draft, GitHub Export)
+
+**Status:** Shipped.
+
+The live Puzzle Creator and the repository's `client/src/scenarios/*.json` /
+`client/src/series/*.json` files are two independent authoring sources,
+reconciled through a versioned `content-v3/catalog` snapshot in Netlify Blobs
+rather than one overwriting the other. Save is a distinct, explicit step from
+Publish: editors persist a draft revision first, then publish it for players.
+Concurrent edits are guarded with CAS revisions; conflicting field changes are
+surfaced to administrators rather than silently resolved. Revision history is
+retained so a published item can be rolled back. Full reconciliation rules,
+the GitHub export (PR) flow, and the request-revision header contract are
+documented in `docs/agent-context/content-sync.md`.
