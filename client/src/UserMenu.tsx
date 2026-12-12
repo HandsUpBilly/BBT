@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PlayerAvatar } from './PlayerAvatar';
+import type { Presentation } from './stadium/usePresentation';
 import './UserMenu.css';
 
 interface Props {
+  display?: Presentation;
   name: string;
   /** Public avatar URL, with a legacy local data URL used only until migrated. */
   avatar?: string;
@@ -21,7 +23,7 @@ function Avatar({ name, avatar, large }: { name: string; avatar?: string; large?
   return <PlayerAvatar name={name} src={avatar} className={className} fallbackClassName="user-menu__avatar--fallback" />;
 }
 
-export function UserMenu({ name, avatar, country, onHelp, onSettings, onAbout, onContact, onReport, onSignOut }: Props) {
+export function UserMenu({ display, name, avatar, country, onHelp, onSettings, onAbout, onContact, onReport, onSignOut }: Props) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -69,6 +71,32 @@ export function UserMenu({ name, avatar, country, onHelp, onSettings, onAbout, o
               {country && <span className="user-menu__dropdown-country">{country}</span>}
             </span>
           </div>
+          {display && (
+            <button type="button" className="user-menu__item" role="menuitem"
+              onClick={() => {
+                display.change({ view: display.stadium ? 'classic' : 'stadium' });
+                close();
+                triggerRef.current?.focus();
+              }}>
+              Switch to {display.stadium ? 'Classic' : 'Stadium'}
+            </button>
+          )}
+          {display?.stadium && (
+            <>
+              <button type="button" className="user-menu__item" role="menuitem"
+                onClick={() => {
+                  display.change({ camera: display.camera === 'table' ? 'overhead' : 'table' });
+                  close();
+                  triggerRef.current?.focus();
+                }}>
+                {display.camera === 'table' ? 'Use overhead view' : 'Use 3D table'}
+              </button>
+              <button type="button" className="user-menu__item" role="menuitemcheckbox"
+                aria-checked={display.motion} onClick={() => display.change({ motion: !display.motion })}>
+                Animations {display.motion ? 'on' : 'off'}
+              </button>
+            </>
+          )}
           {onHelp && (
             <button
               className="user-menu__item"

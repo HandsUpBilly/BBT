@@ -90,6 +90,9 @@ import {
 } from './analytics';
 import './App.css';
 import './PlaybookTheme.css';
+import { usePresentation, type Presentation } from './stadium/usePresentation';
+import { ViewSwitch } from './stadium/ViewSwitch';
+import './stadium/Stadium.css';
 
 const LOCAL_SCORE_KEY = 'bbt.localScores.v1';
 const GUEST_NAME_KEY = 'bbt.guestName.v1';
@@ -190,6 +193,7 @@ interface SeriesRunState {
 }
 
 interface IdentityGateProps {
+  display: Presentation;
   providers: { google: boolean; discord: boolean; email: boolean };
   signedIn: boolean;
   pendingMagicLink: boolean;
@@ -203,16 +207,24 @@ interface IdentityGateProps {
 }
 
 function IdentityGate({
-  providers, signedIn, pendingMagicLink, authError, mountGoogleSignInButton,
+  display, providers, signedIn, pendingMagicLink, authError, mountGoogleSignInButton,
   onDiscord, onSendMagicLink, onCompleteMagicLink, onClearAuthError, onAlias,
 }: IdentityGateProps) {
   const [loginOpen, setLoginOpen] = useState(signedIn || pendingMagicLink || Boolean(authError));
 
   return (
     <div className="identity-gate">
+      <ViewSwitch display={display} />
       <div className="identity-gate__shell">
         <h1 className="identity-gate__title">Turn 16</h1>
         <div className="identity-gate__panel">
+          {display.stadium && (
+            <>
+              <BrandLogo variant="wordmark" decorative />
+              <p className="stadium-kicker">One-turn football puzzles</p>
+              <p className="stadium-intro">One turn left. Find the moves that give your team the best chance of success.</p>
+            </>
+          )}
           <button
             type="button"
             className="btn btn--primary identity-gate__login"
@@ -243,6 +255,11 @@ function IdentityGate({
 }
 
 export default function App() {
+  const display = usePresentation();
+  const presentation = display.stadium ? {
+    'data-stadium': display.camera,
+    'data-motion': display.motion ? 'on' : 'off',
+  } : {};
   useEffect(() => initializeAnalytics(), []);
   const {
     currentUser, idToken, sessionExpired, providers, mountSignInButton,
@@ -694,6 +711,7 @@ export default function App() {
 
   const accountMenu = (
     <UserMenu
+      display={display}
       name={identityName}
       avatar={avatar}
       country={publicProfile?.country}
@@ -1457,8 +1475,9 @@ export default function App() {
   // ── Render: non-game screens ─────────────────────────────────────────────
   if (!identityReady) {
     return (
-      <div className="app app--home app--landing app--playbook">
+      <div className="app app--home app--landing app--playbook" {...presentation}>
         <IdentityGate
+          display={display}
           providers={providers}
           signedIn={Boolean(currentUser)}
           pendingMagicLink={pendingMagicLink}
@@ -1477,8 +1496,9 @@ export default function App() {
 
   if (effectiveAppMode === 'home') {
     return (
-      <div className="app app--home app--landing app--playbook">
+      <div className="app app--home app--landing app--playbook" {...presentation}>
         <ScenarioSelect
+          display={display}
           scenarios={scenarioData.scenarios}
           series={scenarioData.series}
           onPlay={startPuzzle}
@@ -1510,7 +1530,7 @@ export default function App() {
   if (effectiveAppMode === 'series-select' && seriesRun) {
     const completedScenarioIds = new Set(seriesRun.results.map(result => result.scenarioId));
     return (
-      <div className="app app--home app--archive app--playbook">
+      <div className="app app--home app--archive app--playbook" {...presentation}>
         {archiveControls}
         <TutorialPuzzleChooser
           seriesName={activeSeries?.name ?? 'Series'}
@@ -1559,7 +1579,7 @@ export default function App() {
   if (effectiveAppMode === 'series-leaderboard') {
     if (selectedSeriesEntry) {
       return (
-        <div className="app app--home app--archive app--playbook">
+        <div className="app app--home app--archive app--playbook" {...presentation}>
           {archiveControls}
           <SeriesScoreSummary
             entry={selectedSeriesEntry}
@@ -1575,7 +1595,7 @@ export default function App() {
       );
     }
     return (
-      <div className="app app--home app--archive app--playbook">
+      <div className="app app--home app--archive app--playbook" {...presentation}>
         {archiveControls}
         <SeriesLeaderboard
           key={seriesRefreshKey}
@@ -1597,7 +1617,7 @@ export default function App() {
 
   if (effectiveAppMode === 'admin') {
     return (
-      <div className="app app--home app--admin app--playbook">
+      <div className="app app--home app--admin app--playbook" {...presentation}>
         {accountMenu}
         <PuzzleEditor
           onBack={() => setAppMode('home')}
@@ -1617,7 +1637,7 @@ export default function App() {
 
   if (effectiveAppMode === 'settings') {
     return (
-      <div className="app app--home app--archive app--playbook">
+      <div className="app app--home app--archive app--playbook" {...presentation}>
         {archiveControls}
         <SettingsScreen
           identityName={identityName}
@@ -1685,7 +1705,7 @@ export default function App() {
 
   if (effectiveAppMode === 'help') {
     return (
-      <div className="app app--home app--archive app--playbook">
+      <div className="app app--home app--archive app--playbook" {...presentation}>
         {archiveControls}
         <HelpScreen
           onBack={() => {
@@ -1706,7 +1726,7 @@ export default function App() {
   if (effectiveAppMode === 'leaderboard' && activeScenario) {
     if (selectedEntry) {
       return (
-        <div className="app app--home app--archive app--playbook">
+        <div className="app app--home app--archive app--playbook" {...presentation}>
           {archiveControls}
           <ScoreSummary
             entry={selectedEntry}
@@ -1724,7 +1744,7 @@ export default function App() {
       );
     }
     return (
-      <div className="app app--home app--archive app--playbook">
+      <div className="app app--home app--archive app--playbook" {...presentation}>
         {archiveControls}
         <Leaderboard
           key={leaderboardRefreshKey}
@@ -1882,7 +1902,7 @@ export default function App() {
   const tutorialGuidanceAvailable = !editorPreviewScenario && activeTutorialConcepts.length > 0;
 
   return (
-    <div className={`app app--game app--playbook${compact ? ' app--compact' : ''}`}>
+    <div className={`app app--game app--playbook${compact ? ' app--compact' : ''}`} {...presentation}>
       <header className="hud">
         <button className="hud__back" onClick={handleBackClick} aria-label={`Back to ${backLabel}`}>
           <span className="hud__btn-icon" aria-hidden="true">←</span>
