@@ -10,6 +10,7 @@ import { PieceMenu } from './PieceMenu';
 import type { PieceMenuAction } from './PieceMenu';
 import type { MenuAnchor } from './menuPosition';
 import { PlayerPanel } from './PlayerPanel';
+import { puzzleObjectiveText } from './objectiveCopy';
 import { ScenarioSelect } from './ScenarioSelect';
 import { SubmitModal } from './SubmitModal';
 import { RunOutcomeDialog } from './RunOutcomeDialog';
@@ -21,6 +22,7 @@ import { ConfirmDialog } from './ConfirmDialog';
 import { BlockSplitPanel } from './BlockSplitPanel';
 import { blockBoardStates } from './blockBranching';
 import { blockActionAvailability } from './blockActionAvailability';
+import { foulTargetKeys } from './useGameState';
 import { UserMenu } from './UserMenu';
 import { LegendMenu } from './LegendMenu';
 import { MobileInfoSheet } from './MobileInfoSheet';
@@ -88,6 +90,15 @@ import {
 } from './analytics';
 import './App.css';
 import './PlaybookTheme.css';
+import { usePresentation, type Presentation } from './stadium/usePresentation';
+import { ViewSwitch } from './stadium/ViewSwitch';
+import { StadiumArt } from './stadium/StadiumHome';
+import { Touchline } from './stadium/Touchline';
+import './stadium/Stadium.css';
+import './stadium/Table.css';
+import './stadium/Match.css';
+import { Terraces } from './stadium/Terraces';
+import { StadiumContext } from './stadium/context';
 
 const LOCAL_SCORE_KEY = 'bbt.localScores.v1';
 const GUEST_NAME_KEY = 'bbt.guestName.v1';
@@ -188,6 +199,7 @@ interface SeriesRunState {
 }
 
 interface IdentityGateProps {
+  display: Presentation;
   providers: { google: boolean; discord: boolean; email: boolean };
   signedIn: boolean;
   pendingMagicLink: boolean;
@@ -201,16 +213,25 @@ interface IdentityGateProps {
 }
 
 function IdentityGate({
-  providers, signedIn, pendingMagicLink, authError, mountGoogleSignInButton,
+  display, providers, signedIn, pendingMagicLink, authError, mountGoogleSignInButton,
   onDiscord, onSendMagicLink, onCompleteMagicLink, onClearAuthError, onAlias,
 }: IdentityGateProps) {
   const [loginOpen, setLoginOpen] = useState(signedIn || pendingMagicLink || Boolean(authError));
 
   return (
     <div className="identity-gate">
+      <ViewSwitch display={display} />
       <div className="identity-gate__shell">
+        {display.stadium && <StadiumArt />}
         <h1 className="identity-gate__title">Turn 16</h1>
         <div className="identity-gate__panel">
+          {display.stadium && (
+            <>
+              <BrandLogo variant="wordmark" decorative />
+              <p className="stadium-kicker">One-turn football puzzles</p>
+              <p className="stadium-intro">One turn left. Find the moves that give your team the best chance of success.</p>
+            </>
+          )}
           <button
             type="button"
             className="btn btn--primary identity-gate__login"
@@ -241,6 +262,13 @@ function IdentityGate({
 }
 
 export default function App() {
+  const display = usePresentation();
+  const presentation = display.stadium ? {
+    'data-stadium': 'overhead',
+    'data-lights': display.lights ? 'on' : 'off',
+    'data-zoom': display.zoom ?? 1,
+    'data-motion': display.motion ? 'on' : 'off',
+  } : {};
   useEffect(() => initializeAnalytics(), []);
   const {
     currentUser, idToken, sessionExpired, providers, mountSignInButton,
@@ -470,7 +498,7 @@ export default function App() {
           handleSquareLeave: hookSquareLeave, handleCancelSelection, handleResetMovement,
           handleHandoffAction, handleHandoffTarget,
           handlePassAction, handlePassTarget,
-          handleBlockAction, handleBlockTarget, handlePushChoice } = game;
+          handleBlockAction, handleBlockTarget, handleFoulAction, handleFoulTarget, handlePushChoice } = game;
 
   const setBranchedState = branchedBoards.setState;
   // `phase: 'touchdown'` marks one branch scoring, not the run finishing, so
@@ -541,6 +569,8 @@ export default function App() {
         trackAnalytics('puzzle-action', { attemptId, action: 'pass' });
       } else if (entry.kind === 'pass-catch') {
         trackAnalytics('puzzle-action', { attemptId, action: 'catch' });
+      } else if (entry.kind === 'foul') {
+        trackAnalytics('puzzle-action', { attemptId, action: 'foul' });
       } else if (entry.kind === 'block') {
         trackAnalytics('puzzle-action', { attemptId, action: 'block' });
         if (entry.isBlitz) trackAnalytics('puzzle-action', { attemptId, action: 'blitz' });
@@ -690,6 +720,7 @@ export default function App() {
 
   const accountMenu = (
     <UserMenu
+      display={display}
       name={identityName}
       avatar={avatar}
       country={publicProfile?.country}
@@ -815,7 +846,7 @@ export default function App() {
     const picksUpBall = state.ballPosition !== null
       && state.pathPreview.some(step => key(step.pos) === key(state.ballPosition!));
     const carriesBall = Boolean(selected?.hasBall || picksUpBall);
-    const scores = activeScenario?.objective !== 'crowd-surf' && carriesBall
+    const scores = activeScenario?.objective === 'touchdown' && carriesBall
       && Boolean(selected && (attacksTopEndZone(selected.team) ? row === 0 : row === 25));
     const samePreview = activeArmedMove && key(activeArmedMove.destination) === k;
 
@@ -871,13 +902,15 @@ export default function App() {
       if (state.passReceiverKeys.has(key({ col, row }))) {
         setPendingTransfer({ kind: 'pass', position: { col, row } });
       }
+    } else if (state.isFoulTargeting) {
+      handleFoulTarget(col, row);
     } else if (state.isBlockTargeting) {
       handleBlockTarget(col, row);
     } else if (choosePushTarget(col, row)) {
       return;
     } else {
       const routeTip = state.committedPath[state.committedPath.length - 1];
-      if (movementContext && routeTip && key(routeTip) === key({ col, row }) && !state.pendingBlock) {
+      if (movementContext && routeTip && key(routeTip) === key({ col, row }) && !state.pendingBlock && !state.pendingFoul) {
         finishMove(movementContext, routeTip);
         return;
       }
@@ -886,8 +919,8 @@ export default function App() {
       hookSquareClick(col, row);
     }
   }, [state.isHandoffTargeting, state.handoffTargets, state.isPassTargeting, state.passReceiverKeys,
-      state.isBlockTargeting, state.committedPath, state.pendingBlock, movementContext,
-      handleBlockTarget, choosePushTarget,
+      state.isBlockTargeting, state.isFoulTargeting, state.committedPath, state.pendingBlock,
+      state.pendingFoul, movementContext, handleBlockTarget, handleFoulTarget, choosePushTarget,
       hookSquareClick, previewBeforeCommit, finishMove]);
 
   // Escape cancels the current activation. Dialogs handle their own Escape via
@@ -953,6 +986,12 @@ export default function App() {
       return;
     }
 
+    if (state.isFoulTargeting) {
+      if (state.foulTargets.has(k)) handleFoulTarget(col, row);
+      else handleCancelSelection();
+      return;
+    }
+
     // During block targeting, clicking a highlighted defender throws the block
     if (state.isBlockTargeting) {
       if (state.blockTargets.has(k)) {
@@ -960,6 +999,11 @@ export default function App() {
       } else {
         handleCancelSelection();
       }
+      return;
+    }
+
+    if (state.pendingFoul && state.foulTargetId === piece.id) {
+      handleFoulTarget(col, row);
       return;
     }
 
@@ -995,6 +1039,9 @@ export default function App() {
       return;
     }
 
+    // A declared Foul must resolve or be cancelled before another action.
+    if (state.pendingFoul) return;
+
     // Own unactivated piece — show context menu
     if (piece.team === state.activeTeam && !piece.activated) {
       if (compact) setMobileInfoOpen(false);
@@ -1007,8 +1054,9 @@ export default function App() {
   }, [state.pieces, state.selectedPieceId, state.reachableKeys, state.activeTeam,
       state.isHandoffTargeting, state.handoffTargets, state.isPassTargeting, state.passReceiverKeys,
       state.isBlockTargeting, state.blockTargets, state.pendingBlockIsBlitz, state.blitzTargetId,
+      state.isFoulTargeting, state.foulTargets, state.pendingFoul, state.foulTargetId,
       state.committedPath, movementContext,
-      hookSquareClick, handleBlockTarget, handleCancelSelection,
+      hookSquareClick, handleBlockTarget, handleFoulTarget, handleCancelSelection,
       previewBeforeCommit, finishMove, disarm, hoverCapable, compact, choosePushTarget]);
 
   const handleMenuAction = useCallback((actionKey: string, moveFirst: boolean) => {
@@ -1048,9 +1096,11 @@ export default function App() {
       handleBlockAction(pieceMenu.piece.id, false);
     } else if (actionKey === 'blitz') {
       handleBlockAction(pieceMenu.piece.id, true);
+    } else if (actionKey === 'foul') {
+      handleFoulAction(pieceMenu.piece.id);
     }
   }, [activeScenario, compact, editorPreviewScenario, engageAnalyticsAttempt, handleBlockAction,
-      handleHandoffAction, handlePassAction, hookSquareClick, pieceMenu, updateTutorialConcepts]);
+      handleFoulAction, handleHandoffAction, handlePassAction, hookSquareClick, pieceMenu, updateTutorialConcepts]);
 
   const dismissMenu = useCallback(() => {
     setPieceMenu(null);
@@ -1102,8 +1152,10 @@ export default function App() {
   // Memoized because the crowd-surf arm walks blitz reachability per piece,
   // and this sits on the render path of every board update.
   const showStalledRunDialog = useMemo(
-    () => isScoringRunStalled(state, enabledScenarioActions(activeScenario)),
-    [state, activeScenario],
+    () => !branchedBoards.run.lines[viewedBranchId]?.conceded
+      && !runFinished
+      && isScoringRunStalled(state, enabledScenarioActions(activeScenario)),
+    [state, activeScenario, branchedBoards.run.lines, viewedBranchId, runFinished],
   );
   const showUnfinishedBranchesDialog = branchedBoards.hasSplit
     && state.phase !== 'playing'
@@ -1251,6 +1303,14 @@ export default function App() {
     });
     const nextBranch = unresolvedBranchList[0];
     if (nextBranch) branchedBoards.handleSelectBranch(nextBranch.id);
+  }, [branchedBoards, unresolvedBranchList, viewedBranchId]);
+
+  // A dead end after a dice split is not a failed puzzle: only this universe
+  // contributes zero. Keep successful siblings and move to the next live line.
+  const handleConcedeStalledUniverse = useCallback(() => {
+    const next = unresolvedBranchList.find(branch => branch.id !== viewedBranchId);
+    branchedBoards.handleConcedeBranch(viewedBranchId);
+    if (next) branchedBoards.handleSelectBranch(next.id);
   }, [branchedBoards, unresolvedBranchList, viewedBranchId]);
 
   // ── Series mode handlers ──────────────────────────────────────────────────
@@ -1424,8 +1484,9 @@ export default function App() {
   // ── Render: non-game screens ─────────────────────────────────────────────
   if (!identityReady) {
     return (
-      <div className="app app--home app--landing app--playbook">
+      <div className="app app--home app--landing app--playbook" {...presentation}>
         <IdentityGate
+          display={display}
           providers={providers}
           signedIn={Boolean(currentUser)}
           pendingMagicLink={pendingMagicLink}
@@ -1444,8 +1505,9 @@ export default function App() {
 
   if (effectiveAppMode === 'home') {
     return (
-      <div className="app app--home app--landing app--playbook">
+      <div className="app app--home app--landing app--playbook" {...presentation}>
         <ScenarioSelect
+          display={display}
           scenarios={scenarioData.scenarios}
           series={scenarioData.series}
           onPlay={startPuzzle}
@@ -1477,9 +1539,10 @@ export default function App() {
   if (effectiveAppMode === 'series-select' && seriesRun) {
     const completedScenarioIds = new Set(seriesRun.results.map(result => result.scenarioId));
     return (
-      <div className="app app--home app--archive app--playbook">
+      <div className="app app--home app--archive app--playbook" {...presentation}>
         {archiveControls}
         <TutorialPuzzleChooser
+          stadium={display.stadium}
           seriesName={activeSeries?.name ?? 'Series'}
           isTutorial={isTutorialSeries}
           scenarios={seriesScenarios}
@@ -1526,7 +1589,7 @@ export default function App() {
   if (effectiveAppMode === 'series-leaderboard') {
     if (selectedSeriesEntry) {
       return (
-        <div className="app app--home app--archive app--playbook">
+        <div className="app app--home app--archive app--playbook" {...presentation}>
           {archiveControls}
           <SeriesScoreSummary
             entry={selectedSeriesEntry}
@@ -1542,7 +1605,7 @@ export default function App() {
       );
     }
     return (
-      <div className="app app--home app--archive app--playbook">
+      <div className="app app--home app--archive app--playbook" {...presentation}>
         {archiveControls}
         <SeriesLeaderboard
           key={seriesRefreshKey}
@@ -1564,7 +1627,7 @@ export default function App() {
 
   if (effectiveAppMode === 'admin') {
     return (
-      <div className="app app--home app--admin app--playbook">
+      <div className="app app--home app--admin app--playbook" {...presentation}>
         {accountMenu}
         <PuzzleEditor
           onBack={() => setAppMode('home')}
@@ -1584,7 +1647,7 @@ export default function App() {
 
   if (effectiveAppMode === 'settings') {
     return (
-      <div className="app app--home app--archive app--playbook">
+      <div className="app app--home app--archive app--playbook" {...presentation}>
         {archiveControls}
         <SettingsScreen
           identityName={identityName}
@@ -1624,6 +1687,7 @@ export default function App() {
           onBoardSizeChange={boardSize => {
             trackAnalytics('interaction', { name: 'setting-board-size', outcome: 'changed', value: boardSize });
             setPrefs({ boardSize });
+            if (display.zoom != null) display.change({ zoom: undefined });
           }}
           showCoordinates={prefs.showCoordinates ?? true}
           onShowCoordinatesChange={showCoordinates => {
@@ -1652,7 +1716,7 @@ export default function App() {
 
   if (effectiveAppMode === 'help') {
     return (
-      <div className="app app--home app--archive app--playbook">
+      <div className="app app--home app--archive app--playbook" {...presentation}>
         {archiveControls}
         <HelpScreen
           onBack={() => {
@@ -1673,7 +1737,7 @@ export default function App() {
   if (effectiveAppMode === 'leaderboard' && activeScenario) {
     if (selectedEntry) {
       return (
-        <div className="app app--home app--archive app--playbook">
+        <div className="app app--home app--archive app--playbook" {...presentation}>
           {archiveControls}
           <ScoreSummary
             entry={selectedEntry}
@@ -1691,7 +1755,7 @@ export default function App() {
       );
     }
     return (
-      <div className="app app--home app--archive app--playbook">
+      <div className="app app--home app--archive app--playbook" {...presentation}>
         {archiveControls}
         <Leaderboard
           key={leaderboardRefreshKey}
@@ -1738,6 +1802,8 @@ export default function App() {
     .map(fromKey)
     .find(position => position.col < 0 || position.col >= 15 || position.row < 0 || position.row >= 26)
     ?? null;
+  const crowdSurfPosition = state.pendingBlockResolution?.chainFrom
+    ?? state.pendingBlockResolution?.defenderFrom;
   const activationStatus = activeTransfer?.kind === 'handoff'
     ? 'HAND-OFF READY: Confirm the receiver or choose another.'
     : activeTransfer?.kind === 'pass'
@@ -1746,6 +1812,8 @@ export default function App() {
     ? 'HAND-OFF: Select a receiver. Press Esc to cancel.'
     : state.isPassTargeting
     ? 'PASS: Select a receiver. Press Esc to cancel.'
+    : state.isFoulTargeting
+    ? 'FOUL: Select a prone opponent. Press Esc to cancel.'
     : state.isBlockTargeting
     ? (state.pendingBlockIsBlitz
         ? 'BLITZ: Select the target. Press Esc to cancel.'
@@ -1758,6 +1826,8 @@ export default function App() {
     ? `HAND-OFF DECLARED: Move up to ${state.remainingMa} MA, then select the receiver. Press Esc to cancel.`
     : state.pendingPass
     ? `PASS DECLARED: Move up to ${state.remainingMa} MA, then select the receiver. Press Esc to cancel.`
+    : state.pendingFoul
+    ? `FOUL: Move adjacent to ${state.pieces.find(p => p.id === state.foulTargetId)?.name ?? 'your target'}, then select that player.`
     : state.pendingBlock
     ? `BLITZ: Move into contact with ${blitzTarget?.name ?? 'the target'}, then select the target. ${state.remainingMa} MA remaining.`
     : activeFinishedMove
@@ -1787,6 +1857,19 @@ export default function App() {
   // Only meaningful once a dice roll is actually in play — hide the pointless 100% default.
   const showSuccessChance = liveProbPct < 100;
 
+  // Use the existing activation rewind. Never offer it during targeting,
+  // after resolving a block or while choosing a branch or a push.
+  const replan = () => {
+    disarm();
+    hookSquareLeave();
+    handleResetMovement();
+  };
+  const allowReplan = !!(state.phase === 'playing' && state.selectedPieceId && state.activationSnapshot
+    && (state.committedPath.length || activeArmedMove || activeFinishedMove)
+    && !state.pendingBlockResolution && !state.blockChoice && !state.isBlockTargeting
+    && !state.isPassTargeting && !state.isHandoffTargeting && !state.isFoulTargeting
+    && state.actionLog.slice(state.activationLogStart).every(e => e.kind === 'move'));
+
   // Rendered in one place, mounted in one of two. On touch the status line
   // moves out of the HUD to just above the commit bar: it is guidance about
   // what to do next, so it belongs near the thumb, and pulling it out of the
@@ -1805,22 +1888,10 @@ export default function App() {
     : 0;
   const statusLine = (
     <div className="hud__status">
-      <span>{compact && seriesCounter && <>{seriesCounter}{' '}</>}{activationStatus}</span>
-      {activeScenario?.objective !== 'crowd-surf' && crowdSurfTarget && (
-        <button
-          type="button"
-          className="hud__crowd-surf"
-          onClick={() => {
-            if (state.pendingBlockResolution?.offerFollowUp) {
-              setPendingPushSquare(crowdSurfTarget);
-            } else {
-              handlePushChoice(crowdSurfTarget.col, crowdSurfTarget.row, false);
-            }
-          }}
-        >
-          Push into crowd
-        </button>
-      )}
+      <span>
+        <strong className="hud__objective">Objective · {puzzleObjectiveText(state.objective)}</strong>
+        {compact && seriesCounter && <>{seriesCounter}{' '}</>}{activationStatus}
+      </span>
     </div>
   );
   const activeTutorialConcepts = activeScenario ? tutorialConceptsForScenario(activeScenario.id) : [];
@@ -1855,7 +1926,15 @@ export default function App() {
   const tutorialGuidanceAvailable = !editorPreviewScenario && activeTutorialConcepts.length > 0;
 
   return (
-    <div className={`app app--game app--playbook${compact ? ' app--compact' : ''}`}>
+    <StadiumContext.Provider value={display.stadium ? {
+      motion: display.motion,
+      rankings: activeScenario ? progress?.scenarios[activeScenario.id] : undefined,
+      localIds: activeScenario && runFinished ? readLocalScores()[activeScenario.id] ?? [] : [],
+      userId: currentUser?.id,
+      compare: !editorPreviewScenario && !branchedBoards.hasSplit && runFinished,
+      scorer: state.phase === 'touchdown' ? state.pieces.find(piece => piece.hasBall) : undefined,
+    } : null}>
+    <div className={`app app--game app--playbook${compact ? ' app--compact' : ''}`} {...presentation}>
       <header className="hud">
         <button className="hud__back" onClick={handleBackClick} aria-label={`Back to ${backLabel}`}>
           <span className="hud__btn-icon" aria-hidden="true">←</span>
@@ -1876,6 +1955,7 @@ export default function App() {
 
         {compact ? (
           <GameToolsMenu
+            display={display}
             onTutorialGuide={
               tutorialGuidanceAvailable
                 ? showCurrentTutorialGuidance
@@ -1940,8 +2020,11 @@ export default function App() {
       />
 
       <div className="game-area">
-        <main className={`pitch-wrapper${(prefs.boardSize ?? 'medium') !== 'medium' ? ` pitch-wrapper--${prefs.boardSize}` : ''}`}>
+        {display.stadium && display.lights && <Terraces />}
+        <main className={`pitch-wrapper${(!display.stadium || display.zoom == null) && (prefs.boardSize ?? 'medium') !== 'medium' ? ` pitch-wrapper--${prefs.boardSize}` : ''}`}>
           <Pitch
+            display={display}
+            viewedBranchId={viewedBranchId}
             state={state}
             onSquareClick={handleSquareClick}
             onPieceClick={handlePieceClick}
@@ -1953,12 +2036,15 @@ export default function App() {
             showCoordinates={prefs.showCoordinates ?? true}
             teams={activeScenario?.teams}
             branchGhosts={branchedBoards.ghosts}
-            splitTree={branchedBoards.tree}
-            onSelectSplitUniverse={id => {
-              setParallelUniversesSpotlight(false);
-              branchedBoards.handleSelectBranch(id);
-            }}
-            moveDecision={activeTransfer ? {
+            branchTree={branchedBoards.tree}
+            onSelectBranch={branchedBoards.handleSelectBranch}
+            moveDecision={crowdSurfTarget && crowdSurfPosition ? {
+              position: crowdSurfPosition,
+              probability: null,
+              ariaLabel: 'Crowd push',
+              confirmText: 'Push into crowd',
+              onConfirm: () => choosePushTarget(crowdSurfTarget.col, crowdSurfTarget.row),
+            } : activeTransfer ? {
               position: activeTransfer.position,
               probability: null,
               ariaLabel: activeTransfer.kind === 'pass' ? 'Confirm pass' : 'Confirm hand-off',
@@ -1978,11 +2064,7 @@ export default function App() {
             } : finishedPreview ? {
               position: finishedPreview,
               probability: showSuccessChance ? liveProbPct : null,
-              onCancel: () => {
-                disarm();
-                hookSquareLeave();
-                handleResetMovement();
-              },
+              onCancel: replan,
               onConfirm: () => {
                 const usedConcepts: TutorialConceptId[] = ['movement', 'route-confirmation'];
                 if (previewProb < 1) usedConcepts.push('cumulative-probability');
@@ -1997,11 +2079,27 @@ export default function App() {
             } : undefined}
           />
         </main>
+        {compact && display.stadium && (
+          <div className="stadium-thumbs" role="group" aria-label="Pitch shortcuts">
+            <button type="button" onClick={() => display.change({ zoom: display.zoom === 2 ? 1 : 2 })}>
+              {display.zoom === 2 ? 'Fit pitch' : 'Zoom 2×'}
+            </button>
+            <button type="button" onClick={() => display.change({ reverse: !display.reverse })}
+              aria-pressed={Boolean(display.reverse)}>Swap ends</button>
+            <button type="button" disabled={!allowReplan} onClick={replan}>Clear route</button>
+            <output aria-label="Route odds">{liveProbPct}%</output>
+          </div>
+        )}
 
         {/* Two cards while a two-player action is being aimed. The rail
             scrolls rather than squeezing the board, and the cards go compact
             (see .side-col--comparing) so both usually fit without it. */}
         <div className={`side-col side-col--right${comparisonPiece ? ' side-col--comparing' : ''}`}>
+          {display.stadium && !compact && (
+            <Touchline display={display} name={activeScenario?.name} state={state}
+              committed={lastCommittedProb} projected={liveProbPct}
+              onReplan={allowReplan ? replan : undefined} />
+          )}
           {comparisonPiece ? (
             <div
               className="player-matchup"
@@ -2013,7 +2111,9 @@ export default function App() {
               <PlayerPanel piece={comparisonPiece} side="right" role="target" />
             </div>
           ) : (
-            <PlayerPanel piece={inspectedPiece} side="right" />
+            <PlayerPanel piece={inspectedPiece ?? (display.stadium
+              ? state.pieces.find(piece => piece.hasBall) ?? state.pieces.find(piece => piece.team === state.activeTeam) ?? null
+              : null)} side="right" />
           )}
         </div>
 
@@ -2038,6 +2138,7 @@ export default function App() {
       {/* Touchdown — show summary and submit score */}
       {!branchedBoards.hasSplit && branchedBoards.complete && effectiveAppMode === 'series-puzzle' && seriesRun && activeScenario && !reviewingCompletedBoard && (
         <SubmitModal
+          replay={display.stadium}
           scenario={activeScenario}
           actionLog={state.actionLog}
           orientation={pitchOrientation}
@@ -2056,6 +2157,7 @@ export default function App() {
       {branchedBoards.hasSplit && branchedBoards.complete && effectiveAppMode === 'series-puzzle'
         && seriesRun && activeScenario && !reviewingCompletedBoard && (
         <BranchRunSummary
+          replay={display.stadium}
           scenarioName={activeScenario.name}
           scenario={activeScenario}
           orientation={pitchOrientation}
@@ -2089,6 +2191,7 @@ export default function App() {
       )}
       {!branchedBoards.hasSplit && state.phase !== 'playing' && effectiveAppMode === 'puzzle' && activeScenario && (
         <SubmitModal
+          replay={display.stadium}
           scenario={activeScenario}
           actionLog={state.actionLog}
           orientation={pitchOrientation}
@@ -2104,6 +2207,7 @@ export default function App() {
       {branchedBoards.hasSplit && branchedBoards.complete && !branchSummaryDismissed
         && effectiveAppMode === 'puzzle' && activeScenario && (
         <BranchRunSummary
+          replay={display.stadium}
           scenarioName={activeScenario.name}
           scenario={activeScenario}
           orientation={pitchOrientation}
@@ -2118,14 +2222,20 @@ export default function App() {
         />
       )}
 
-      {showStalledRunDialog && (
+      {showStalledRunDialog && (branchedBoards.hasSplit ? (
+        <RunOutcomeDialog
+          variant="failed-branch"
+          remainingBranches={unresolvedBranchList.filter(branch => branch.id !== viewedBranchId).length}
+          onConcede={handleConcedeStalledUniverse}
+        />
+      ) : (
         <RunOutcomeDialog
           variant="failed"
           objective={state.objective}
           onRestart={handleRestartTurn}
           onExit={handleExitFailedPuzzle}
         />
-      )}
+      ))}
 
       {showUnfinishedBranchesDialog && (
         <RunOutcomeDialog
@@ -2160,6 +2270,7 @@ export default function App() {
         const canHandoff = (menuPiece.hasBall || state.ballPosition !== null) && !state.passUsed && !menuPiece.activated;
         const canPass    = passActionAvailability(state, menuPiece);
         const { canBlock, canBlitz } = blockActionAvailability(menuPiece, state);
+        const canFoul = state.objective === 'injure-by-foul' && foulTargetKeys(state, menuPiece).size > 0;
         const enabledActions = new Set(enabledScenarioActions(activeScenario));
         const menuActions: PieceMenuAction[] = [
           { label: 'Move',     key: 'move',    disabled: !enabledActions.has('move'), locked: !enabledActions.has('move'), emphasized: emphasizedActions?.includes('move') },
@@ -2167,6 +2278,7 @@ export default function App() {
           { label: 'Pass',     key: 'pass',    disabled: !enabledActions.has('pass') || !canPass, locked: !enabledActions.has('pass'), emphasized: emphasizedActions?.includes('pass') },
           { label: 'Block',    key: 'block',   disabled: !enabledActions.has('block') || !canBlock, locked: !enabledActions.has('block'), emphasized: emphasizedActions?.includes('block') },
           { label: 'Blitz',    key: 'blitz',   disabled: !enabledActions.has('blitz') || !canBlitz, locked: !enabledActions.has('blitz'), emphasized: emphasizedActions?.includes('blitz') },
+          { label: 'Foul',     key: 'foul',    disabled: !enabledActions.has('foul') || !canFoul, locked: !enabledActions.has('foul'), emphasized: false },
         ];
         return (
           <PieceMenu
@@ -2282,5 +2394,6 @@ export default function App() {
       {releaseNotesModal}
       {contactModal}
     </div>
+    </StadiumContext.Provider>
   );
 }

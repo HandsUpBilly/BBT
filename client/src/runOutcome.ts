@@ -1,6 +1,7 @@
 import type { BranchStripEntry } from './branchRun';
 import type { GameState, PuzzleAction } from './types';
 import { blockActionAvailability } from './blockActionAvailability';
+import { foulTargetKeys } from './useGameState';
 import { OBJECTIVE_REQUIRED_ACTIONS, SCENARIO_ACTIONS } from '../../shared/scenarioValidation.js';
 
 /**
@@ -25,6 +26,10 @@ export function isScoringRunStalled(
 ): boolean {
   if (state.phase !== 'playing') return false;
 
+  // A Block may still need a push square or dice outcome. Don't abandon the
+  // current universe before the pending outcome has resolved.
+  if (state.pendingBlockResolution || state.blockChoice || state.isBlockTargeting) return false;
+
   // A puzzle saved before scenarioActionErrors() existed can have every route
   // to its own objective switched off. Nothing in the run can recover that.
   const routes = OBJECTIVE_REQUIRED_ACTIONS[state.objective] ?? [];
@@ -35,15 +40,27 @@ export function isScoringRunStalled(
   // can produce a push — so once no piece can do either, the surf can never
   // happen. This is the crowd-surf counterpart of the spent-carrier check.
   if (state.objective === 'crowd-surf') {
-    // Do not concede while the current activation or a pending block/push
-    // resolution can still legally produce a surf. Branch replay uses this
-    // guard too, before committing a stable, definitely failed state.
-    if (state.selectedPieceId || state.blockChoice || state.pendingBlockResolution) return false;
     return !state.pieces.some(piece => {
       if (piece.team !== state.activeTeam) return false;
       const { canBlock, canBlitz } = blockActionAvailability(piece, state);
       return (canBlock && openRoutes.includes('block'))
         || (canBlitz && openRoutes.includes('blitz'));
+    });
+  }
+
+  if (state.objective === 'injure-by-foul') {
+    if (state.foulUsed) return true;
+    const candidates = state.pieces.filter(piece => piece.team === state.activeTeam
+      && !piece.activated && !piece.down);
+    if (candidates.length === 0) return true;
+    if (state.selectedPieceId) return false; // An action is still being authored.
+    if (candidates.some(piece => foulTargetKeys(state, piece).size > 0)) return false;
+    // A standing opponent can become a legal prone target after a Block/Blitz.
+    // Never declare a run impossible merely because the victim is not down YET.
+    return !candidates.some(piece => {
+      const { canBlock, canBlitz } = blockActionAvailability(piece, state);
+      return (enabledActions.includes('block') && canBlock)
+        || (enabledActions.includes('blitz') && canBlitz);
     });
   }
 

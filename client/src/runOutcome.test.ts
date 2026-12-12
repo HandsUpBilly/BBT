@@ -37,6 +37,37 @@ describe('isScoringRunStalled', () => {
       expect(isScoringRunStalled(state)).toBe(false);
     });
 
+    it('does not fail while the last blocker still has a pending crowd push', () => {
+      const state = {
+        ...crowdSurfState([
+          humanBlocker({ id: 'attacker', position: { col: 1, row: 10 }, activated: true }),
+          orcBlocker({ id: 'defender', position: { col: 0, row: 10 } }),
+        ]),
+        pendingBlockResolution: {
+          attackerId: 'attacker',
+          defenderId: 'defender',
+          resolvedFace: 'push' as const,
+          defenderFalls: false,
+          defenderFrom: { col: 0, row: 10 },
+          offerFollowUp: true,
+          isBlitz: false,
+        },
+        pushTargetKeys: new Set(['-1,10']),
+      };
+      expect(isScoringRunStalled(state)).toBe(false);
+    });
+
+    it('does not fail while a block is awaiting its dice outcome', () => {
+      const state = {
+        ...crowdSurfState([
+          humanBlocker({ id: 'attacker', position: { col: 1, row: 10 }, activated: true }),
+          orcBlocker({ id: 'defender', position: { col: 0, row: 10 } }),
+        ]),
+        isBlockTargeting: true,
+      };
+      expect(isScoringRunStalled(state)).toBe(false);
+    });
+
     it('fails once every piece that could push has been activated', () => {
       const state = crowdSurfState([
         humanBlocker({ position: { col: 1, row: 10 }, activated: true }),
@@ -54,17 +85,6 @@ describe('isScoringRunStalled', () => {
       expect(isScoringRunStalled(state, ['move', 'block'])).toBe(false);
     });
 
-    it('does not concede a pending activation before its final push is resolved', () => {
-      const state = {
-        ...crowdSurfState([
-          humanBlocker({ position: { col: 1, row: 10 }, activated: true }),
-          orcBlocker({ position: { col: 0, row: 10 } }),
-        ]),
-        selectedPieceId: 'human1',
-      };
-      expect(isScoringRunStalled(state)).toBe(false);
-    });
-
     it('does not turn a completed crowd surf into a failure', () => {
       const state = {
         ...crowdSurfState([humanBlocker({ position: { col: 1, row: 10 }, activated: true })]),
@@ -80,6 +100,34 @@ describe('isScoringRunStalled', () => {
         orcBlocker({ position: { col: 0, row: 10 } }),
       ]);
       expect(isScoringRunStalled(state)).toBe(false);
+    });
+  });
+
+  describe('foul casualty objective', () => {
+    it('does not stall before a block creates a prone foul target', () => {
+      const state = {
+        ...makeState([
+          humanBlocker({ position: { col: 7, row: 10 } }),
+          humanBlocker({ id: 'helper', position: { col: 8, row: 10 } }),
+          orcBlocker({ position: { col: 7, row: 9 }, down: false }),
+        ]),
+        objective: 'injure-by-foul' as const,
+      };
+      expect(isScoringRunStalled(state, ['move', 'block', 'blitz', 'foul'])).toBe(false);
+      expect(isScoringRunStalled(state, ['foul'])).toBe(true);
+    });
+
+    it('fails after the only Foul is spent', () => {
+      const state = {
+        ...makeState([
+          humanBlocker({ position: { col: 7, row: 10 } }),
+          orcBlocker({ position: { col: 7, row: 9 }, down: true }),
+        ]),
+        objective: 'injure-by-foul' as const,
+        foulUsed: true,
+      };
+      expect(isScoringRunStalled(state)).toBe(true);
+      expect(isScoringRunStalled({ ...state, phase: 'injure-by-foul' })).toBe(false);
     });
   });
 

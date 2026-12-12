@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { Presentation } from './stadium/usePresentation';
 import './GameToolsMenu.css';
 
 interface Props {
+  display?: Presentation;
   onTutorialGuide?: () => void;
   onRestart: () => void;
 }
 
 export function GameToolsMenu({
+  display,
   onTutorialGuide,
   onRestart,
 }: Props) {
@@ -52,6 +55,16 @@ export function GameToolsMenu({
       </button>
       {open && (
         <div className="game-tools-menu__dropdown" role="menu" aria-label="Game tools">
+          {display?.stadium && (
+            <>
+              <button type="button" role="menuitem" onClick={() => run(() =>
+                display.change({ zoom: display.zoom === 2 ? 1 : 2 }))}>
+                {display.zoom === 2 ? 'Fit pitch' : 'Zoom in 2×'}
+              </button>
+              <button type="button" role="menuitem" onClick={() => run(() =>
+                display.change({ reverse: !display.reverse }))}>Swap ends</button>
+            </>
+          )}
           {onTutorialGuide && (
             <button type="button" role="menuitem" onClick={() => run(onTutorialGuide)}>
               Tutorial guide

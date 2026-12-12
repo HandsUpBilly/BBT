@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo } from 'react';
+import { memo, useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import type { GameState, Team, BlockOutcomeFace, Position } from './types';
 import { key, neighbours } from './bfs';
@@ -7,7 +7,7 @@ import type { PathTrail } from './movementTrail';
 import { passTrajectoryPath } from './passTrajectory';
 import { skillGroupsFor, skillMarkersFor } from './skillPresentation';
 import type { PitchSurface, TokenStyle } from './prefs';
-import type { GhostPiece, BranchTreeBlockView } from './branchRun';
+import type { BranchTreeBlockView, GhostPiece } from './branchRun';
 import { PitchSplitMarkers } from './PitchSplitMarkers';
 import type { MenuAnchor } from './menuPosition';
 import { RoleGlyph } from './RoleGlyph';
@@ -17,6 +17,8 @@ import { BlockFaceGraphic } from './BlockDiceGraphic';
 import { BLOCK_FACE_LABELS } from './blockFacePresentation';
 import { BallIcon as GrittyBallIcon } from './BallIcon';
 import { resolveEndZoneTeams, teamLabel } from './teamPresentation';
+import type { Presentation } from './stadium/usePresentation';
+import { PitchEffects } from './stadium/PitchEffects';
 import './Pitch.css';
 
 function BallIcon({ ghost, loose }: { ghost?: boolean; loose?: boolean }) {
@@ -35,7 +37,9 @@ const PITCH_DETAIL_CLASS: Record<TokenStyle, string> = {
   plain: 'pitch--plain',
 };
 
-function PieceIcon({ team, role, skills }: { team: Team; role?: string; skills: readonly string[] }) {
+function PieceIcon({ team, role, skills }: {
+  team: Team; role?: string; skills: readonly string[];
+}) {
   const src = playerPortraitFor(team, role);
   const portraitClass = src.includes('-gritty.')
     ? 'piece__portrait'
@@ -409,6 +413,8 @@ const Square = memo(function Square({
 });
 
 interface Props {
+  display?: Presentation;
+  viewedBranchId?: string;
   state: GameState;
   onSquareClick: (col: number, row: number) => void;
   onPieceClick: (col: number, row: number, anchor: MenuAnchor) => void;
@@ -433,9 +439,9 @@ interface Props {
    * see `ghostPieces` in branchRun.ts.
    */
   branchGhosts?: readonly GhostPiece[];
-  /** Historical splits visible along the currently viewed universe. */
-  splitTree?: BranchTreeBlockView | null;
-  onSelectSplitUniverse?: (id: string) => void;
+  /** Historical Block/Blitz forks shown as navigable points on the pitch. */
+  branchTree?: BranchTreeBlockView | null;
+  onSelectBranch?: (id: string) => void;
   /** Final action decision, anchored beside its target without resizing the pitch. */
   moveDecision?: {
     position: Position;
@@ -443,7 +449,8 @@ interface Props {
     ariaLabel?: string;
     cancelLabel?: string;
     confirmLabel?: string;
-    onCancel: () => void;
+    confirmText?: string;
+    onCancel?: () => void;
     onConfirm: () => void;
   };
 }
@@ -470,9 +477,28 @@ const NO_BRANCH_GHOSTS: readonly BranchGhostView[] = [];
 export function Pitch({
   state, onSquareClick, onPieceClick, onSquareHover, onSquareLeave,
   orientation = 'landscape', tokenStyle = 'portrait', pitchSurface = 'grass', showCoordinates = true,
-  teams, branchGhosts, splitTree, onSelectSplitUniverse, moveDecision,
+  teams, branchGhosts, branchTree, onSelectBranch, moveDecision, display, viewedBranchId,
 }: Props) {
   const portrait = orientation === 'portrait';
+  const reverse = Boolean(display?.stadium && display.reverse);
+  const zoom = display?.stadium ? display.zoom ?? 1 : 1;
+  const board = useRef<HTMLDivElement>(null);
+  // Pan only the local scroll container, and only when the pitch view changes.
+  // Touch panning, keyboard focus and normal play then remain in charge.
+  useLayoutEffect(() => {
+    const node = board.current, viewport = node?.parentElement;
+    if (!node || !viewport) return;
+    if (zoom === 1) {
+      viewport.scrollTop = viewport.scrollLeft = 0;
+      return;
+    }
+    const focus = node.querySelector('.piece--selected') ?? node.querySelector('.piece--carrier')
+      ?? node.querySelector('.piece') ?? node;
+    const point = focus.getBoundingClientRect();
+    const bounds = viewport.getBoundingClientRect();
+    viewport.scrollLeft += point.left + point.width/2 - bounds.left - bounds.width/2;
+    viewport.scrollTop += point.top + point.height/2 - bounds.top - bounds.height/2;
+  }, [zoom, reverse, portrait, state.scenarioId]);
   const stateTeams = Array.from(new Set(state.pieces.map(piece => piece.team)));
   const endZoneTeams = resolveEndZoneTeams(teams ?? stateTeams);
 
@@ -630,6 +656,8 @@ export function Pitch({
       ? 'Pass'
       : state.isHandoffTargeting
         ? 'Hand-off'
+        : state.pendingFoul
+          ? 'Foul'
         : state.pendingBlockIsBlitz
           ? 'Blitz'
         : 'Move';
@@ -668,6 +696,9 @@ export function Pitch({
   const visibleRows = downValues.length;
   const acrossStart = acrossValues[0] ?? 0;
   const downStart = downValues[0] ?? 0;
+  // Keep play coordinates canonical. Reverse the presentation order and
+  // rotate only the line art. Labels and decision buttons stay upright.
+  if (reverse) { acrossValues.reverse(); downValues.reverse(); }
   const passTrajectories = state.actionLog
     .filter(entry => entry.kind === 'pass')
     .map((entry, index) => ({
@@ -755,9 +786,9 @@ export function Pitch({
           : null;
 
       // Wide-zone lines: 4 squares in from each touchline.
-      const isWideZone  = pCol === 4 || pCol === 11;
+      const isWideZone  = reverse ? pCol === 3 || pCol === 10 : pCol === 4 || pCol === 11;
       // Scrimmage: the halfway line.
-      const isScrimmage = pRow === 13;
+      const isScrimmage = pRow === (reverse ? 12 : 13);
 
       const previewStep       = previewStepMap.get(k);
       const isGhost           = ghostKey === k && !piece;
@@ -781,8 +812,8 @@ export function Pitch({
       const isHandoffTarget   = state.handoffTargets.has(k);
       const passRangeBand     = state.passRangeKeys.get(k);
       const isPassReceiver    = state.passReceiverKeys.has(k);
-      const isBlockTarget     = state.blockTargets.has(k);
-      const isBlitzTarget     = piece?.id === state.blitzTargetId;
+      const isBlockTarget     = state.blockTargets.has(k) || state.foulTargets.has(k);
+      const isBlitzTarget     = piece?.id === state.blitzTargetId || (state.pendingFoul && piece?.id === state.foulTargetId);
       const isPushTarget      = state.pushTargetKeys.has(k);
       const isPushOrigin      = pushOriginKeys.has(k);
       const isPushDestination = pushDestinationKeys.has(k);
@@ -847,7 +878,7 @@ export function Pitch({
 
       const targetDescription = isHandoffTarget ? 'hand-off target'
         : isPassReceiver ? 'pass target'
-        : isBlockTarget ? 'block target'
+        : isBlockTarget ? (state.isFoulTargeting ? 'foul target' : 'block target')
         : isPushTarget ? 'push-back square'
         : null;
 
@@ -970,6 +1001,7 @@ export function Pitch({
 
   const classes = [
     'pitch',
+    reverse ? 'pitch--reversed' : '',
     `pitch--${orientation}`,
     PITCH_DETAIL_CLASS[tokenStyle],
     `pitch--surface-${pitchSurface}`,
@@ -984,7 +1016,7 @@ export function Pitch({
   } as CSSProperties;
 
   return (
-    <div className={classes} style={pitchStyle}>
+    <div ref={board} className={classes} style={pitchStyle}>
       {/* Column labels — top */}
       {showCoordinates && <div className="pitch__col-labels pitch__col-labels--top" style={colLabelsStyle} aria-hidden="true">
         <div className="pitch__corner" />
@@ -998,14 +1030,28 @@ export function Pitch({
 
         {/* The field */}
           <div className="pitch__grid" style={gridStyle} role="group" aria-label="Pitch">
+            {display?.stadium && <div className="stadium-midfield" aria-hidden="true">
+              <svg viewBox="0 0 160 160" fill="none" stroke="currentColor" strokeWidth="3">
+                <circle cx="80" cy="80" r="76" strokeDasharray="5 4" />
+                <circle cx="80" cy="80" r="67" />
+                <path d="M20 64h31v29H30m-3-22h20m-17 8h17m-12 8h13M140 64h-31v29h21m3-22h-20m17 8h-17m12 8h-13" />
+                <path d="M50 41l30-9 30 9v54l-30 30-30-30Z" />
+                <path fill="currentColor" stroke="none" fillRule="evenodd"
+                  d="M57 55l14-5v49h-9V63l-5 2ZM79 50h22v9H88v9h13v31H79Zm9 26v14h5V76Z" />
+              </svg>
+            </div>}
             {squares}
-            {splitTree && onSelectSplitUniverse && (
+            {display?.stadium && (
+              <PitchEffects key={viewedBranchId} state={state} portrait={portrait} reverse={reverse}
+                motion={display.motion} sound={display.sound} />
+            )}
+            {branchTree && onSelectBranch && (
               <PitchSplitMarkers
-                tree={splitTree}
+                tree={branchTree}
                 orientation={orientation}
                 acrossValues={acrossValues}
                 downValues={downValues}
-                onSelect={onSelectSplitUniverse}
+                onSelect={onSelectBranch}
               />
             )}
             {passTrajectories.length > 0 && (
@@ -1055,31 +1101,33 @@ export function Pitch({
                 </span>
               )}
               <div className="move-decision__actions">
+                {moveDecision.onCancel && (
+                  <button
+                    type="button"
+                    className="move-decision__button move-decision__button--cancel"
+                    aria-label={moveDecision.cancelLabel ?? 'Plot Again'}
+                    title={moveDecision.cancelLabel ?? 'Plot Again'}
+                    onPointerDown={event => event.stopPropagation()}
+                    onClick={event => {
+                      event.stopPropagation();
+                      moveDecision.onCancel?.();
+                    }}
+                  >
+                    <span aria-hidden="true">×</span>
+                  </button>
+                )}
                 <button
                   type="button"
-                  className="move-decision__button move-decision__button--cancel"
-                  aria-label={moveDecision.cancelLabel ?? 'Plot Again'}
-                  title={moveDecision.cancelLabel ?? 'Plot Again'}
-                  onPointerDown={event => event.stopPropagation()}
-                  onClick={event => {
-                    event.stopPropagation();
-                    moveDecision.onCancel();
-                  }}
-                >
-                  <span aria-hidden="true">×</span>
-                </button>
-                <button
-                  type="button"
-                  className="move-decision__button move-decision__button--confirm"
-                  aria-label={moveDecision.confirmLabel ?? 'Confirm Move'}
-                  title={moveDecision.confirmLabel ?? 'Confirm Move'}
+                  className={moveDecision.confirmText ? 'hud__crowd-surf' : 'move-decision__button move-decision__button--confirm'}
+                  aria-label={moveDecision.confirmLabel ?? moveDecision.confirmText ?? 'Confirm Move'}
+                  title={moveDecision.confirmLabel ?? moveDecision.confirmText ?? 'Confirm Move'}
                   onPointerDown={event => event.stopPropagation()}
                   onClick={event => {
                     event.stopPropagation();
                     moveDecision.onConfirm();
                   }}
                 >
-                  <span aria-hidden="true">✓</span>
+                  {moveDecision.confirmText ?? <span aria-hidden="true">✓</span>}
                 </button>
               </div>
             </div>

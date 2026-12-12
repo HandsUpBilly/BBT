@@ -4,7 +4,11 @@ import type { LeaderboardEntry, Scenario, SeriesDefinition, SeriesLeaderboardEnt
 import { BrandLogo } from './BrandLogo';
 import { seriesLogoSource } from './seriesLogo';
 import { teamAccentRgb, teamPluralLabel } from './teamPresentation';
+import { puzzleObjectiveText } from './objectiveCopy';
 import { UI_COPY } from './uiCopy';
+import type { Presentation } from './stadium/usePresentation';
+import { ViewSwitch } from './stadium/ViewSwitch';
+import { Formation, StadiumHero } from './stadium/StadiumHome';
 import './ScenarioSelect.css';
 
 const LOCAL_SCORE_KEY = 'bbt.localScores.v1';
@@ -32,6 +36,7 @@ interface ScenarioProgress {
 }
 
 interface Props {
+  display?: Presentation;
   scenarios: Scenario[];
   series: SeriesDefinition[] | SeriesDefinition;
   onPlay: (scenario: Scenario) => void;
@@ -74,7 +79,7 @@ function progressFromEntries(
   let bestRank: number | null = null;
 
   entries.forEach((entry, index) => {
-    if (!localIdSet.has(entry.id) && entry.userId !== userId) return;
+    if (!localIdSet.has(entry.id) && (!userId || entry.userId !== userId)) return;
     if (bestPercent === null || entry.probability > bestPercent) {
       bestPercent = entry.probability;
       bestRank = index + 1;
@@ -105,6 +110,7 @@ function formatProgress(progress?: ScenarioProgress): string {
 }
 
 export function ScenarioSelect({
+  display,
   scenarios,
   series,
   onPlay,
@@ -166,10 +172,14 @@ export function ScenarioSelect({
           <button type="button" onClick={onAbout}>{UI_COPY.landing.about}</button>
         </nav>
         <div className="scenario-select__controls">
+          {display && <ViewSwitch display={display} />}
           {userMenu}
         </div>
       </header>
 
+      {display?.stadium ? (
+        <StadiumHero series={seriesList} onStart={onStartSeries} onHelp={onHelp} />
+      ) : (
       <div className="scenario-select__header">
         <h1 className="scenario-select__title">Turn 16</h1>
         <div className="scenario-select__brand">
@@ -179,6 +189,8 @@ export function ScenarioSelect({
           </div>
         </div>
       </div>
+
+      )}
 
       <div className="play-switch" role="tablist" aria-label={UI_COPY.landing.playModeLabel}>
         <button
@@ -212,6 +224,9 @@ export function ScenarioSelect({
             } as CSSProperties;
             return (
               <div className="series-row" key={item.id} style={seriesColourStyle}>
+                {display?.stadium && (
+                  <Formation scenario={scenarios.find(s => s.id === item.scenarioIds[0])} count={item.scenarioIds.length} />
+                )}
                 <div className="series-row__logo">
                   {logoSource ? (
                     <span className="series-row__crest">
@@ -227,7 +242,11 @@ export function ScenarioSelect({
                   <h2 className="series-row__title">{item.name}</h2>
                   <p className="series-row__desc">{item.description}</p>
                   <div className="series-row__matchup">{(item.teams ?? ['human', 'orc']).map(teamPluralLabel).join(' vs ')}</div>
-                  <div className="series-row__meta">{formatProgress(seriesProgress)}</div>
+                  <div className="series-row__meta">{display?.stadium
+                    ? progress
+                      ? item.scenarioIds.filter(id => scenarioProgress[id]?.played).length + ' / ' + item.scenarioIds.length + ' played'
+                      : UI_COPY.landing.checkingHistory
+                    : formatProgress(seriesProgress)}</div>
                 </div>
                 <div className="series-row__actions">
                   <button className="btn btn--primary" onClick={() => onStartSeries(item)}>
@@ -274,6 +293,7 @@ export function ScenarioSelect({
               const isTutorial = owningSeries?.label?.trim().toLocaleLowerCase() === 'tutorial';
               return (
                 <div key={s.id} className="challenge-tile">
+                  {display?.stadium && <Formation scenario={s} />}
                   <div className="challenge-tile__header">
                     <div className="challenge-tile__badges">
                       {owningSeries ? (
@@ -290,6 +310,7 @@ export function ScenarioSelect({
                   <div className="challenge-tile__body">
                     <div className="challenge-tile__name">{s.name}</div>
                     {isTutorial ? <div className="challenge-tile__context">{UI_COPY.landing.tutorialFinalPuzzle}</div> : null}
+                    <div><strong>Objective</strong> · {puzzleObjectiveText(s.objective)}</div>
                     <div className="challenge-tile__desc">{s.description}</div>
                     <div className="challenge-tile__meta">{formatProgress(scenarioProgress[s.id])}</div>
                   </div>
