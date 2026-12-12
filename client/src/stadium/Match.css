@@ -423,6 +423,8 @@
     grid-row: 1 / -1;
     grid-template-rows: subgrid;
     grid-template-columns: auto minmax(0, 1fr);
+    min-height: 0;
+    align-content: start;
     gap: 2px;
     padding: 3px 6px;
   }
