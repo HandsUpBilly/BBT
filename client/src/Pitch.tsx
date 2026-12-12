@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo } from 'react';
+import { createContext, memo, useCallback, useContext, useMemo } from 'react';
 import type { CSSProperties } from 'react';
 import type { GameState, Team, BlockOutcomeFace, Position } from './types';
 import { key, neighbours } from './bfs';
@@ -17,7 +17,12 @@ import { BlockFaceGraphic } from './BlockDiceGraphic';
 import { BLOCK_FACE_LABELS } from './blockFacePresentation';
 import { BallIcon as GrittyBallIcon } from './BallIcon';
 import { resolveEndZoneTeams, teamLabel } from './teamPresentation';
+import type { Presentation } from './stadium/usePresentation';
+import { Miniature } from './stadium/Miniature';
+import { PitchEffects } from './stadium/PitchEffects';
 import './Pitch.css';
+
+const ShowFigures = createContext(false);
 
 function BallIcon({ ghost, loose }: { ghost?: boolean; loose?: boolean }) {
   return (
@@ -36,6 +41,7 @@ const PITCH_DETAIL_CLASS: Record<TokenStyle, string> = {
 };
 
 function PieceIcon({ team, role, skills }: { team: Team; role?: string; skills: readonly string[] }) {
+  const figures = useContext(ShowFigures);
   const src = playerPortraitFor(team, role);
   const portraitClass = src.includes('-gritty.')
     ? 'piece__portrait'
@@ -54,6 +60,7 @@ function PieceIcon({ team, role, skills }: { team: Team; role?: string; skills: 
     <div className="piece__portrait-frame">
       <img className={portraitClass} src={src} alt="" draggable={false} />
       <span className="piece__team-tint" />
+      {figures && <Miniature team={team} role={role} />}
       <RoleGlyph role={role} fallback={DEFAULT_PLAYER_ROLE[team]} />
       <span className="piece__role-code">{roleCode}</span>
       <span className="piece__state-overlay" />
@@ -409,6 +416,8 @@ const Square = memo(function Square({
 });
 
 interface Props {
+  display?: Presentation;
+  viewedBranchId?: string;
   state: GameState;
   onSquareClick: (col: number, row: number) => void;
   onPieceClick: (col: number, row: number, anchor: MenuAnchor) => void;
@@ -471,7 +480,7 @@ const NO_BRANCH_GHOSTS: readonly BranchGhostView[] = [];
 export function Pitch({
   state, onSquareClick, onPieceClick, onSquareHover, onSquareLeave,
   orientation = 'landscape', tokenStyle = 'portrait', pitchSurface = 'grass', showCoordinates = true,
-  teams, branchGhosts, branchTree, onSelectBranch, moveDecision,
+  teams, branchGhosts, branchTree, onSelectBranch, moveDecision, display, viewedBranchId,
 }: Props) {
   const portrait = orientation === 'portrait';
   const stateTeams = Array.from(new Set(state.pieces.map(piece => piece.team)));
@@ -1001,7 +1010,13 @@ export function Pitch({
 
         {/* The field */}
           <div className="pitch__grid" style={gridStyle} role="group" aria-label="Pitch">
-            {squares}
+            <ShowFigures.Provider value={Boolean(display?.stadium && display.camera === 'table' && tokenStyle === 'portrait')}>
+              {squares}
+            </ShowFigures.Provider>
+            {display?.stadium && (
+              <PitchEffects key={viewedBranchId} state={state} portrait={portrait}
+                motion={display.motion} sound={display.sound} />
+            )}
             {branchTree && onSelectBranch && (
               <PitchSplitMarkers
                 tree={branchTree}

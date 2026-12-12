@@ -3,9 +3,11 @@ import { tutorialLessonFor } from './tutorialLessons';
 import type { TutorialDrillRecap } from './tutorialRecap';
 import { puzzleObjectiveText } from './objectiveCopy';
 import { UI_COPY } from './uiCopy';
+import { Formation } from './stadium/StadiumHome';
 import './TutorialPuzzleChooser.css';
 
 interface Props {
+  stadium?: boolean;
   seriesName: string;
   isTutorial: boolean;
   scenarios: readonly Scenario[];
@@ -17,7 +19,7 @@ interface Props {
 }
 
 export function TutorialPuzzleChooser({
-  seriesName, isTutorial, scenarios, completedScenarioIds, recaps = {}, onChoose, onLeaderboard, onLeave,
+  stadium, seriesName, isTutorial, scenarios, completedScenarioIds, recaps = {}, onChoose, onLeaderboard, onLeave,
 }: Props) {
   const completed = scenarios.filter(scenario => completedScenarioIds.has(scenario.id)).length;
   const remaining = scenarios.length - completed;
@@ -56,6 +58,7 @@ export function TutorialPuzzleChooser({
               key={scenario.id}
               className={`tutorial-chooser__card${isComplete ? ' tutorial-chooser__card--complete' : ''}`}
             >
+              {stadium && <Formation scenario={scenario} />}
               <div className="tutorial-chooser__top">
                 <div className="tutorial-chooser__number" aria-hidden="true">
                   {String(index + 1).padStart(2, '0')}

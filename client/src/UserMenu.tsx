@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PlayerAvatar } from './PlayerAvatar';
 import type { Presentation } from './stadium/usePresentation';
+import { unlockSound } from './stadium/sound';
 import './UserMenu.css';
 
 interface Props {
@@ -94,6 +95,13 @@ export function UserMenu({ display, name, avatar, country, onHelp, onSettings, o
               <button type="button" className="user-menu__item" role="menuitemcheckbox"
                 aria-checked={display.motion} onClick={() => display.change({ motion: !display.motion })}>
                 Animations {display.motion ? 'on' : 'off'}
+              </button>
+              <button type="button" className="user-menu__item" role="menuitemcheckbox"
+                aria-checked={display.sound} onClick={() => {
+                  if (!display.sound) unlockSound();
+                  display.change({ sound: !display.sound });
+                }}>
+                Sound {display.sound ? 'on' : 'off'}
               </button>
             </>
           )}

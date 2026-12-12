@@ -92,7 +92,9 @@ import './App.css';
 import './PlaybookTheme.css';
 import { usePresentation, type Presentation } from './stadium/usePresentation';
 import { ViewSwitch } from './stadium/ViewSwitch';
+import { Touchline } from './stadium/Touchline';
 import './stadium/Stadium.css';
+import './stadium/Table.css';
 
 const LOCAL_SCORE_KEY = 'bbt.localScores.v1';
 const GUEST_NAME_KEY = 'bbt.guestName.v1';
@@ -1533,6 +1535,7 @@ export default function App() {
       <div className="app app--home app--archive app--playbook" {...presentation}>
         {archiveControls}
         <TutorialPuzzleChooser
+          stadium={display.stadium}
           seriesName={activeSeries?.name ?? 'Series'}
           isTutorial={isTutorialSeries}
           scenarios={seriesScenarios}
@@ -1923,6 +1926,7 @@ export default function App() {
 
         {compact ? (
           <GameToolsMenu
+            display={display}
             onTutorialGuide={
               tutorialGuidanceAvailable
                 ? showCurrentTutorialGuidance
@@ -1989,6 +1993,8 @@ export default function App() {
       <div className="game-area">
         <main className={`pitch-wrapper${(prefs.boardSize ?? 'medium') !== 'medium' ? ` pitch-wrapper--${prefs.boardSize}` : ''}`}>
           <Pitch
+            display={display}
+            viewedBranchId={viewedBranchId}
             state={state}
             onSquareClick={handleSquareClick}
             onPieceClick={handlePieceClick}
@@ -2052,6 +2058,10 @@ export default function App() {
             scrolls rather than squeezing the board, and the cards go compact
             (see .side-col--comparing) so both usually fit without it. */}
         <div className={`side-col side-col--right${comparisonPiece ? ' side-col--comparing' : ''}`}>
+          {display.stadium && !compact && (
+            <Touchline display={display} name={activeScenario?.name} state={state}
+              committed={lastCommittedProb} projected={liveProbPct} />
+          )}
           {comparisonPiece ? (
             <div
               className="player-matchup"

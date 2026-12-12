@@ -22,7 +22,8 @@ function readPreferences(): Preferences {
       view: value?.view === 'stadium' ? 'stadium' : 'classic',
       camera: value?.camera === 'overhead' ? 'overhead' : 'table',
       motion: value?.motion !== false,
-      sound: value?.sound === true,
+      // Re-enable per visit, as the browser needs an explicit user gesture.
+      sound: false,
     };
   } catch { /* Storage may be disabled, corrupt or unavailable. */ }
   const link = new URLSearchParams(window.location.search).get('view');
@@ -48,9 +49,9 @@ export function usePresentation() {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}');
       const view = patch.view ?? (saved?.view === 'stadium' ? 'stadium' : 'classic');
-      localStorage.setItem(KEY, JSON.stringify({ ...next, view }));
+      localStorage.setItem(KEY, JSON.stringify({ view, motion: next.motion, camera: next.camera }));
     } catch {
-      try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* Memory only. */ }
+      try { localStorage.setItem(KEY, JSON.stringify({ ...next, sound: false })); } catch { /* Memory only. */ }
     }
   }
   return { ...prefs, stadium: prefs.view === 'stadium', change };
