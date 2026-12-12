@@ -159,7 +159,7 @@
   padding: 5px 13px 5px 5px;
 }
 
-.app--landing .scenario-select__user .user-menu__avatar {
+.app--landing .scenario-select__controls .user-menu__avatar {
   width: 34px;
   height: 34px;
   font-size: 0.78rem;

@@ -6,6 +6,29 @@ async function toggle(page: Page, name: string) {
   await page.getByRole('menuitem', { name, exact: true }).click();
 }
 
+test('Stadium fills a phone screen without pushing login below the fold', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const hero = page.locator('[data-stadium] .identity-gate__shell');
+  const login = page.getByRole('button', { name: 'Log in', exact: true });
+  const toggle = page.getByRole('group', { name: 'Interface' });
+  for (const [width, height] of [[320, 568], [390, 844], [430, 932], [844, 390], [568, 320]]) {
+    await page.setViewportSize({ width, height });
+    // WebKit can retain the preceding viewport's dynamic height for the
+    // first layout after resizing. Check each cold visit at its device size.
+    await page.goto('/');
+    await expect.poll(async () => Math.abs((await boxOf(hero)).height - height)).toBeLessThan(1);
+    const bounds = await boxOf(hero);
+    expect(Math.abs(bounds.top)).toBeLessThan(1);
+    expect(Math.abs(bounds.width - width)).toBeLessThan(1);
+    const artwork = await boxOf(hero.locator('.stadium-art'));
+    expect(artwork.top).toBeCloseTo(0, 0);
+    expect(artwork.height).toBeGreaterThan(height * .55);
+    await expect(toggle).toBeInViewport({ ratio: .99 });
+    await expect(login).toBeInViewport({ ratio: .99 });
+    expect(await hasHorizontalOverflow(page)).toBe(false);
+  }
+});
+
 test('Stadium default, saved preference, temporary links and Free Play', async ({ page }) => {
   await page.goto('/');
   const selector = page.getByRole('group', { name: 'Interface' });
@@ -32,6 +55,37 @@ test('Stadium default, saved preference, temporary links and Free Play', async (
   await selector.getByRole('button', { name: 'Classic' }).click();
   await expect(page.getByRole('tab', { name: 'Free Play' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('.challenge-tile').first()).toBeVisible();
+});
+
+test('returning from rankings keeps Free Play and leaving an empty series needs no warning', async ({ page }) => {
+  await page.route('**/api/leaderboard/*', route => route.fulfill({ json: [{
+    id: 'example', name: 'A long name on a phone', scenarioId: 'scenario-008', probability: 0.84,
+    diceCount: 3, moves: [], date: '2026-06-01T12:00:00.000Z',
+  }] }));
+  await page.goto('/');
+  await signInAsGuest(page, 'Menu Tester');
+  const free = page.getByRole('tab', { name: 'Free Play' });
+  await free.click();
+  const filter = page.getByRole('button', { name: 'Specials' });
+  await filter.click();
+  const card = page.locator('.challenge-tile', { hasText: 'The Broken Crown' });
+  await card.getByRole('button', { name: 'Rankings' }).click();
+  const back = page.getByRole('button', { name: '← Back' });
+  await expect(back).toBeInViewport();
+  const score = page.getByRole('button', { name: 'View play by A long name on a phone' });
+  await expect(score).toBeVisible();
+  await expect(page.locator('.lb-table__prob')).toHaveText('84%');
+  expect(await hasHorizontalOverflow(page)).toBe(false);
+  expect(await page.locator('.lb-table').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await back.click();
+  await expect(free).toHaveAttribute('aria-selected', 'true');
+  await expect(filter).toHaveAttribute('aria-pressed', 'true');
+  await expect(card).toBeInViewport();
+  await page.getByRole('button', { name: 'Start tutorial' }).click();
+  await expect(page.getByRole('progressbar', { name: 'Series progress' })).toHaveAttribute('value', '0');
+  await page.getByRole('button', { name: '← Main menu' }).click();
+  await expect(free).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
 });
 
 test('a plotted move survives floodlight and interface changes', async ({ page }) => {
@@ -116,8 +170,11 @@ test('an old Arena link opens Stadium with flat tokens, zoom and replay', async 
   const compact = await page.getByRole('button', { name: 'Game tools' }).isVisible();
   async function lens(desktop: string, mobile = desktop) {
     if (compact) {
-      await page.getByRole('button', { name: 'Game tools' }).click();
-      await page.getByRole('menuitem', { name: mobile, exact: true }).click();
+      const tools = page.getByRole('button', { name: 'Game tools' });
+      await tools.tap();
+      await expect(tools).toHaveAttribute('aria-expanded', 'true');
+      await page.getByRole('menuitem', { name: mobile, exact: true }).tap();
+      await expect(tools).toHaveAttribute('aria-expanded', 'false');
     } else {
       await page.getByRole('button', { name: desktop, exact: true }).click();
     }

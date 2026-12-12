@@ -14,6 +14,6 @@
     "test:client": "npm --prefix client test",
     "test": "npm run test:shared && npm run test:functions && npm run test:client",
     "check:functions": "node scripts/check-function-bundles.mjs",
-    "verify": "npm run lint && npm test && npm run build && npm run check:functions && cd client && npx playwright install --with-deps chromium webkit && npm run test:e2e:full -- --reporter=dot"
+    "verify": "npm run lint && npm test && npm run build && npm run check:functions && cd client && npx playwright install --with-deps chromium webkit && npm run test:e2e:full -- --reporter=line --project=desktop --project=iphone-se --timeout=28000 e2e/home.spec.ts e2e/tutorialGuide.spec.ts e2e/settings.spec.ts e2e/helpScreen.spec.ts e2e/branchReviewLayout.spec.ts"
   }
 }

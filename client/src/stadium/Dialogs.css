@@ -248,6 +248,27 @@
 .app[data-stadium] .identity-login__dialog { border-top: 2px solid var(--color-accent); }
 .app[data-stadium] .identity-login__close { top: 5px; right: 8px; }
 .app[data-stadium] .identity-login__options { margin-top: 18px; }
+.app[data-stadium] .identity-login__guest {
+  min-height: 46px;
+  width: 100%;
+  color: #ffce82;
+  font: 600 1.06rem var(--font-display);
+  border: 1px solid #806948;
+  border-radius: 5px;
+  background: #1b2924;
+}
+.app[data-stadium] .identity-login__guest:hover { background: #2a3e32; }
+.app[data-stadium] .identity-login__close { min-width: 48px; min-height: 44px; }
+.app[data-stadium] .choice-dialog--danger .modal__continue-btn {
+  background: var(--color-accent);
+  border-color: #ffce85;
+  color: #161b15;
+}
+.app[data-stadium] .choice-dialog--danger .modal__roll-btn--danger:not(:disabled) {
+  color: #ffc2b8;
+  background: #2c1918;
+  border-color: #86554a;
+}
 .app[data-stadium] .modal.about-dialog { width: min(420px,100%); gap: 10px; }
 .app[data-stadium] .modal.release-notes-dialog { width: min(600px,100%); }
 .app[data-stadium] .modal.report-problem-modal .report-problem-form__type--selected {
