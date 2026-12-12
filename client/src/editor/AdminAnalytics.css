@@ -188,3 +188,33 @@
   .growth__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
   .growth__metric h3 { font-size: .9rem; }
 }
+
+.growth [role="group"] { flex-wrap: wrap; }
+.growth-mix { margin: 16px 0 20px; }
+.growth-mix div:first-child, .growth-history__axis {
+  display: flex; justify-content: space-between; gap: 8px; font-size: .86rem; color: #a7e0d2;
+}
+.growth-mix b { color: var(--gold); }
+.growth-mix div:last-child { height: 7px; background: #6bb9a8; border-radius: 4px; margin-top: 6px; overflow: hidden; }
+.growth-mix i { display: block; background: var(--gold); height: 100%; }
+.growth-history { background: #081615; padding: clamp(10px, 2cqw, 18px); border-radius: 8px; border: 1px solid #365049; }
+.growth-history select { background: #18332e; color: #fff9e8; border: 1px solid #56786e; min-height: 44px; font-size: 1rem; padding: 6px 10px; border-radius: 5px; max-width: 100%; }
+.growth-history__value { display: grid; gap: 2px; }
+.growth-history__value span { color: var(--gold); font: 600 .85rem var(--font-display); text-transform: uppercase; letter-spacing: .05em; }
+.growth-history__plot {
+  position: relative; display: flex; gap: clamp(2px, .5cqw, 7px); height: 114px; margin: 16px 0 6px;
+  background: repeating-linear-gradient(to top, #34534c 0 1px, transparent 1px 33.333%);
+}
+.growth-history__plot div { display: flex; flex: 1; align-items: flex-end; border-bottom: 2px solid #54776f; }
+.growth-history__plot i { width: 100%; background: #68baa5; border-radius: 3px 3px 0 0; }
+.growth-history__plot div[data-missing=true] { background: repeating-linear-gradient(135deg, #223933 0 2px, transparent 2px 6px); }
+.growth-history__plot .is-selected { background-color: #ffd0871f; border-color: var(--gold); outline: 1px solid #e8bd76; }
+.growth-history__plot .is-selected i { background: var(--gold); }
+.growth-history__plot input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: crosshair; touch-action: pan-y; }
+.growth-history__plot:focus-within { outline: 2px solid #fff9e8; outline-offset: 4px; }
+.growth-history__axis { color: #cbdfd9; font-size: .8rem; }
+@container (max-width: 390px) {
+  .growth [role="group"] { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+  .growth-history__value { font-size: .88rem; }
+  .growth-history__axis { font-size: .72rem; }
+}

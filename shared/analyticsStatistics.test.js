@@ -78,3 +78,26 @@ test('missing login storage differs from an empty login list', () => {
   assert.equal(empty.growth[0].loginsAvailable, true);
   assert.equal(empty.growth[0].current.logins, 0);
 });
+
+test('last hour places activity on the correct side of each five-minute boundary', () => {
+  const now = '2026-08-19T12:00:00Z';
+  const sessions = ['11:00', '11:05', '11:06', '12:00', '12:01'].map((clock, index) => {
+    const at = '2026-08-19T' + clock + ':00Z';
+    return session(String(index), at, [{ startedAt: at, endedAt: at, outcome: 'completed' }], { visitor: 'new' });
+  });
+  const logins = [{ firstLoginAt: '2026-08-19T11:05:00Z', lastLoginAt: now, loginCount: 5 }];
+  const { growth } = buildEngagementAnalytics({ sessions, logins, generatedAt: now });
+  const hour = growth.find(row => row.days < 1);
+  assert.equal(hour.interval, 300000);
+  assert.equal(hour.previous.visits, 1);
+  assert.equal(hour.current.visits, 3);
+  assert.deepEqual(hour.history.map(row => row.visits), [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]);
+  assert.equal(hour.history[0].newPlayers, 1);
+  assert.equal(hour.undatedLogins, 3);
+  for (const period of growth) {
+    for (const key of ['visits', 'newVisitors', 'newPlayers', 'starts', 'completed', 'logins']) {
+      const dated = period.history.reduce((sum, row) => sum + row[key], 0);
+      assert.equal(dated + (key === 'logins' ? period.undatedLogins : 0), period.current[key]);
+    }
+  }
+});
