@@ -362,6 +362,21 @@ test('Stadium block preview keeps outcome odds and actions reachable', async ({ 
   // height while shrinking the columns back to Fit on portrait phones.
   await page.setViewportSize({ width: 430, height: 775 });
   await expect(page.locator('.pitch-split-point__trigger').first()).toBeVisible();
+  await expect(page.locator('.pitch--portrait')).toBeVisible();
+  const stay = page.getByRole('button', { name: 'Stay', exact: true });
+  const square = (id: string) => page.locator('[data-square="' + id + '"]');
+  await square('5F').press('Enter');
+  await stay.press('Enter');
+  await expect(stay).toHaveCount(0);
+  await square('7G').press('Enter');
+  await block.locator('input').press('Space');
+  await page.locator('.piece-menu__confirm').press('Enter');
+  await expect(square('6G')).toHaveClass(/square--block-target/);
+  await square('6G').press('Enter');
+  await play.press('Enter');
+  await expect(preview).toHaveCount(0);
+  await expect(intro).toHaveCount(0);
+  await expect(page.locator('.pitch-split-point__trigger')).toHaveCount(2);
   const wrapper = page.locator('.pitch-wrapper');
   const grid = page.locator('.pitch__grid');
   const shortcuts = page.getByRole('group', { name: 'Pitch shortcuts' });
@@ -390,6 +405,11 @@ test('Stadium block preview keeps outcome odds and actions reachable', async ({ 
       })));
     expect(distortion).toBeLessThan(1);
   }
+  await square('5G').press('Enter');
+  await stay.press('Enter');
+  await expect(stay).toHaveCount(0);
+  await expect(preview).toHaveCount(0);
+  await expect(intro).toHaveCount(0);
 });
 
 test('compact player stats keep the inspected square under the pointer', async ({ page }) => {
