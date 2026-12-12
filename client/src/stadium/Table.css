@@ -31,17 +31,35 @@
   border: 1px solid #31443f;
 }
 .app--game[data-stadium] .pitch-wrapper .pitch {
-  max-inline-size: min(100cqw, calc((100cqh - var(--pitch-gutter-h) - 4px) * var(--pitch-aspect) + var(--pitch-gutter-w)));
+  /* Give WebKit definite dimensions on both axes when leaving zoom.
+     Only the playing surface scales. Keep the two 2px borders and label
+     rails outside the cell calculation, including when the tree grows. */
+  --field-width: calc(min(
+    100cqw - var(--pitch-gutter-w) - 4px,
+    (100cqh - var(--pitch-gutter-h) - 5px) * var(--pitch-aspect)
+  ) * var(--stadium-zoom, 1));
+  width: calc(var(--field-width) + 4px + var(--pitch-gutter-w));
+  height: calc(var(--field-width) / var(--pitch-aspect) + 4px + var(--pitch-gutter-h));
+  aspect-ratio: auto;
+  min-width: 0;
+  min-height: 0;
 }
-/* With numbering off, remove both label gutters from the fit calculation.
-   Centre the grid so unused height cannot stretch the cells into rectangles. */
+/* With numbering off, remove both label gutters from the fit calculation. */
 .app--game[data-stadium] .pitch--coordinates-hidden {
   --pitch-gutter-w: 0px;
   --pitch-gutter-h: 0px;
 }
-.app--game[data-stadium] .pitch--coordinates-hidden .pitch__middle {
-  align-items: center;
+.app--game[data-stadium] .pitch__middle {
+  flex: none;
+  min-height: 0;
+  height: calc(100% - var(--pitch-gutter-h));
 }
+.app--game[data-stadium] .pitch__middle .pitch__grid {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+.app--game[data-stadium] .square { min-width: 0; min-height: 0; }
 .app--game[data-stadium] .pitch__grid {
   border-color: #dec493;
   box-shadow: 0 1px #936d48, 0 5px 14px #0009;
