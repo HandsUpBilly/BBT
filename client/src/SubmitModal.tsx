@@ -7,6 +7,7 @@ import { useModalFocus } from './useModalFocus';
 import './SubmitModal.css';
 
 interface Props {
+  replay?: boolean;
   scenario: Scenario;
   actionLog: ActionLogEntry[];
   orientation?: PitchOrientation;
@@ -26,7 +27,7 @@ interface Props {
   error?: string;
 }
 
-export function SubmitModal({ scenario, actionLog, orientation, onSubmit, onDismiss, seriesMode, continueLabel, onReviewBoard, defaultName = '', signedInName, error }: Props) {
+export function SubmitModal({ replay, scenario, actionLog, orientation, onSubmit, onDismiss, seriesMode, continueLabel, onReviewBoard, defaultName = '', signedInName, error }: Props) {
   const [name, setName] = useState(defaultName);
   const [submitting, setSubmitting] = useState(false);
   const titleId = useId();
@@ -71,7 +72,7 @@ export function SubmitModal({ scenario, actionLog, orientation, onSubmit, onDism
 
         <div className="submit-modal__content">
           {isFoul && <p className="submit-modal__prompt">Score is the calculated chance of a casualty. The game has not rolled an actual injury.</p>}
-          <ActionLogDetail scenario={scenario} actionLog={actionLog} variant="review" orientation={orientation} />
+          <ActionLogDetail replay={replay} scenario={scenario} actionLog={actionLog} variant="review" orientation={orientation} />
 
           {error && (
             <p className="submit-modal__error" role="alert">{error}</p>

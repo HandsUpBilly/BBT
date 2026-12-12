@@ -7,6 +7,35 @@ Primary files:
 - `client/src/UserMenu.tsx`
 - `client/src/types.ts`
 
+## Classic and Stadium
+
+The opt-in Stadium UI uses the same App instance, identity, scenario data,
+pitch controls, progress and game engine as Classic. Select it at sign-in,
+on the home masthead, or from the player menu. The desktop pitch also has
+a switch in its right rail. The default is Classic. Explicit choices of
+interface, camera and motion live in `bbt.presentation.v1` on this browser.
+A link with `?view=stadium` or `?view=classic` previews a view without
+changing the saved default. The switch works even without storage.
+
+Stadium draws a formation preview from the currently visible scenarios.
+Its 3D table uses a perspective transform on the actual pitch and locally
+shaded, depth-tested miniature sculpts inside Detailed tokens. Overhead
+restores a flat board and Detailed portraits. Tactical and Plain styles,
+coordinates, surface and size settings work with either camera. All views
+share the same 390 keyboard-labelled squares, legal actions and confirmation
+controls. The desktop rail compares current line probability with proposed
+route probability. Do not treat either as the combined universe score.
+
+Camera controls are in the player menu, the desktop rail and compact game
+tools. Sound is opt-in per visit. The OS reduced-motion setting takes
+priority over decorative animations. Animation completion never dispatches
+a game action. The post-game diagram has a user-started Replay control,
+pause and a step slider for both an ordinary run and an individual branch.
+Only the visible route is trimmed. Scoring and submission always consume
+the complete log. The top-level App and game controllers must not be keyed
+by view. Test with `cd client && npx playwright test e2e/stadium.spec.ts
+--project=desktop --project=iphone-se`.
+
 ## App Modes
 
 `AppMode` lives in `types.ts`.

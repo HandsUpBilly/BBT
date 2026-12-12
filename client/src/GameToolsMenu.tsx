@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { Presentation } from './stadium/usePresentation';
 import './GameToolsMenu.css';
 
 interface Props {
+  display?: Presentation;
   onTutorialGuide?: () => void;
   onRestart: () => void;
 }
 
 export function GameToolsMenu({
+  display,
   onTutorialGuide,
   onRestart,
 }: Props) {
@@ -52,6 +55,13 @@ export function GameToolsMenu({
       </button>
       {open && (
         <div className="game-tools-menu__dropdown" role="menu" aria-label="Game tools">
+          {display?.stadium && (
+            <button type="button" role="menuitem" onClick={() => run(() => display.change({
+              camera: display.camera === 'table' ? 'overhead' : 'table',
+            }))}>
+              {display.camera === 'table' ? 'Use overhead view' : 'Use 3D table'}
+            </button>
+          )}
           {onTutorialGuide && (
             <button type="button" role="menuitem" onClick={() => run(onTutorialGuide)}>
               Tutorial guide
