@@ -10,7 +10,9 @@ Primary files:
 ## Classic and Stadium
 
 Both interfaces share one App, identity, controller, active branch and plotted
-route. Classic remains the default. Switch at sign-in, in the home masthead,
+route. Stadium is the default on a fresh visit or when saved data is missing,
+invalid or inaccessible. An explicit Classic selection still takes precedence.
+Switch at sign-in, in the home masthead,
 in the player menu or in Stadium's desktop rail. Explicit interface, light
 and motion choices live in `bbt.presentation.v1` on this browser. A link with
 `?view=stadium` or `?view=classic` previews a view without changing the saved

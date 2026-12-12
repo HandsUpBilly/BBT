@@ -412,31 +412,31 @@
   .info-sheet__panel--player :is(.panel__crest, .panel__stat-icon) { display: none; }
   .info-sheet__panel--player .panel__skills { padding: 0 0 0 3px; }
   .info-sheet__panel--player .panel__skill { font-size: .74rem; }
-  /* Share the comparison rows so wrapped names and extra skills can never
-     push one player's values out of line with the other's. */
+  /* Both players use the same four rows. A wrapped name or multiple
+     skills on one side must not shift either set of values. */
   .info-sheet__panel--player:has(.panel__role-tag) {
+    grid-template-columns: 48px minmax(0, 1fr) 48px minmax(0, 1fr);
     grid-template-rows: repeat(4, max-content);
     align-content: start;
-    row-gap: 2px;
+    padding: 5px 6px;
+    gap: 2px 5px;
   }
-  .info-sheet__panel--player .panel:has(.panel__role-tag) {
-    grid-row: 1 / -1;
-    grid-template-rows: subgrid;
-    grid-template-columns: auto minmax(0, 1fr);
-    min-height: 0;
-    align-content: start;
-    gap: 2px;
-    padding: 3px 6px;
-  }
+  .info-sheet__panel--player .panel--acting { display: contents; --side: 1; }
+  .info-sheet__panel--player .panel--target { display: contents; --side: 3; }
   .info-sheet__panel--player .panel__role-tag {
-    grid-area: 1 / 1;
+    grid-area: 1 / var(--side);
     padding: 1px 4px;
     font-size: .68rem;
   }
-  .info-sheet__panel--player .panel:has(.panel__role-tag) .panel__role { grid-area: 1 / 2; text-align: right; }
-  .info-sheet__panel--player .panel:has(.panel__role-tag) .panel__name { grid-area: 2 / 1 / 3 / -1; }
+  .info-sheet__panel--player .panel:has(.panel__role-tag) .panel__role {
+    grid-area: 1 / calc(var(--side) + 1);
+    align-self: center;
+    text-align: right;
+  }
+  .info-sheet__panel--player .panel:has(.panel__role-tag) .panel__name { grid-area: 2 / var(--side) / 3 / span 2; }
   .info-sheet__panel--player .panel:has(.panel__role-tag) .panel__portrait-wrap { display: none; }
-  .info-sheet__panel--player .panel:has(.panel__role-tag) .panel__stats { grid-area: 3 / 1 / 4 / -1; }
+  .info-sheet__panel--player .panel:has(.panel__role-tag) .panel__stats { grid-area: 3 / var(--side) / 4 / span 2; }
+  .info-sheet__panel--player .panel:has(.panel__role-tag) .panel__skills { grid-area: 4 / var(--side) / 5 / span 2; }
 }
 
 .stadium-finish {

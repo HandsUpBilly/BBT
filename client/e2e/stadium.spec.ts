@@ -6,16 +6,23 @@ async function toggle(page: Page, name: string) {
   await page.getByRole('menuitem', { name, exact: true }).click();
 }
 
-test('Classic default, saved preference, temporary links and Free Play', async ({ page }) => {
+test('Stadium default, saved preference, temporary links and Free Play', async ({ page }) => {
   await page.goto('/');
   const selector = page.getByRole('group', { name: 'Interface' });
   await expect(selector.getByRole('button')).toHaveCount(2);
-  await expect(selector.getByRole('button', { name: 'Classic' })).toHaveAttribute('aria-pressed', 'true');
-  await selector.getByRole('button', { name: 'Stadium' }).click();
+  const stadium = selector.getByRole('button', { name: 'Stadium' });
+  const classic = selector.getByRole('button', { name: 'Classic' });
+  await expect(stadium).toHaveAttribute('aria-pressed', 'true');
+  await classic.click();
   await page.reload();
-  await expect(page.locator('[data-stadium]')).toBeVisible();
+  await expect(classic).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('/?view=stadium');
+  await expect(stadium).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('/');
+  await expect(classic).toHaveAttribute('aria-pressed', 'true');
+  await stadium.click();
   await page.goto('/?view=classic');
-  await expect(page.locator('[data-stadium]')).toHaveCount(0);
+  await expect(classic).toHaveAttribute('aria-pressed', 'true');
   await page.goto('/');
   await signInAsGuest(page, 'Stadium Tester');
   await expect(page.locator('.stadium-hero')).toBeVisible();
@@ -220,7 +227,7 @@ test('the scored universe card keeps its next action aligned, visible and focuse
 test('Stadium block preview keeps outcome odds and actions reachable', async ({ page }) => {
   test.setTimeout(120_000);
   await startScenario(page, /Loose Ball on the Goal Line|Things are getting serious/, 'Preview Tester');
-  await toggle(page, 'Switch to Stadium');
+  await expect(page.locator('[data-stadium]')).toBeVisible();
   await page.locator('.square[data-square="7F"]').press('Enter');
   const playerName = page.locator('.piece-menu__identity strong');
   await expect(playerName).toBeVisible();
@@ -279,7 +286,7 @@ test('compact player stats keep the inspected square under the pointer', async (
   const mouse = await canHover(page);
   await page.setViewportSize(mouse ? { width: 800, height: 1050 } : { width: 390, height: 844 });
   await startScenario(page, /Loose Ball on the Goal Line|Things are getting serious/, 'Stats Tester');
-  await toggle(page, 'Switch to Stadium');
+  await expect(page.locator('[data-stadium]')).toBeVisible();
   const grid = page.locator('.pitch__grid');
   const sheet = page.getByRole('region', { name: 'Player details' });
   const tab = sheet.locator('.info-sheet__tab');

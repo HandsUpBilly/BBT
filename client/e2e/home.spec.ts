@@ -23,7 +23,8 @@ function expectFooterAtPageBottom(footer: Awaited<ReturnType<typeof footerPlacem
 
 test.describe('home account controls', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/');
+    // These checks measure the Classic masthead artwork and controls.
+    await page.goto('/?view=classic');
     await signInAsGuest(page, 'E2E Tester');
   });
 

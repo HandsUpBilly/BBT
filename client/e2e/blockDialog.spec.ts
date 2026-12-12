@@ -7,7 +7,7 @@ import { boxOf, hasHorizontalOverflow, startScenario } from './helpers';
 test.setTimeout(90_000);
 
 test.beforeEach(async ({ page }) => {
-  await startScenario(page, 'Loose Ball on the Goal Line', 'Block Dialog Tester');
+  await startScenario(page, 'Loose Ball on the Goal Line', 'Block Dialog Tester', 'classic');
 
   // The playbook continuously animates on mobile, so WebKit never considers
   // these otherwise-actionable controls geometrically stable.

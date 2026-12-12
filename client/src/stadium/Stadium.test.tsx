@@ -21,23 +21,25 @@ afterEach(() => {
 });
 
 describe('Stadium presentation', () => {
-  it('defaults to Classic, honours a temporary link and stores only explicit choices', () => {
+  it('defaults to Stadium, honours a temporary link and stores only explicit choices', () => {
     const data = new Map<string, string>();
     vi.stubGlobal('localStorage', {
       getItem: (k: string) => data.get(k) ?? null,
       setItem: (k: string, v: string) => data.set(k, v),
     });
-    expect(renderHook(usePresentation).result.current.view).toBe('classic');
-    history.replaceState(null, '', '/?view=stadium&other=1#here');
+    expect(renderHook(usePresentation).result.current.view).toBe('stadium');
+    history.replaceState(null, '', '/?view=classic&other=1#here');
     const { result } = renderHook(usePresentation);
-    expect(result.current.stadium).toBe(true);
+    expect(result.current.stadium).toBe(false);
     expect(data.size).toBe(0);
     act(() => result.current.change({ lights: false }));
     history.replaceState(null, '', '/');
-    expect(renderHook(usePresentation).result.current.view).toBe('classic');
+    expect(renderHook(usePresentation).result.current.view).toBe('stadium');
     history.replaceState(null, '', '/?view=stadium&other=1#here');
     act(() => result.current.change({ view: 'classic' }));
     expect(location.search + location.hash).toBe('?view=classic&other=1#here');
+    history.replaceState(null, '', '/');
+    expect(renderHook(usePresentation).result.current.view).toBe('classic');
     act(() => result.current.change({ view: 'stadium' }));
     history.replaceState(null, '', '/');
     expect(renderHook(usePresentation).result.current).toMatchObject({ view: 'stadium', lights: false });
@@ -49,8 +51,14 @@ describe('Stadium presentation', () => {
       setItem() { throw Error('blocked'); },
     });
     const { result } = renderHook(usePresentation);
-    act(() => result.current.change({ view: 'stadium' }));
-    expect(result.current.stadium).toBe(true);
+    expect(result.current.view).toBe('stadium');
+    act(() => result.current.change({ view: 'classic' }));
+    expect(result.current.stadium).toBe(false);
+  });
+
+  it.each(['broken JSON', '{"view":"unknown"}'])('uses Stadium with invalid storage (%s)', value => {
+    vi.stubGlobal('localStorage', { getItem: () => value });
+    expect(renderHook(usePresentation).result.current.view).toBe('stadium');
   });
 
   it('does not count a different guest as the current player', () => {
