@@ -295,3 +295,26 @@
   .app[data-stadium] .lb-table__dice::before { content: 'Rolls '; }
   .app[data-stadium] .lb-table__date { grid-area: 2 / 3; text-align: left; }
 }
+
+/* Use the same corner brackets as the formation viewer for pointer inspection.
+   They never change the size of a square or replace the movement overlays. */
+@media (hover: hover) and (pointer: fine) {
+  .app--game[data-stadium] .square:hover .square__overlay::after {
+    content: '';
+    position: absolute;
+    inset: 1px;
+    border: 2px solid #ffefb9;
+    box-shadow: inset 0 0 0 1px #102422a6;
+    mask: linear-gradient(90deg, #000 28%, transparent 28% 72%, #000 72%),
+      linear-gradient(#000 28%, transparent 28% 72%, #000 72%);
+    mask-composite: intersect;
+    pointer-events: none;
+  }
+}
+.app--game[data-stadium] .pitch--detailed .square__path-trail-line {
+  stroke-width: 8;
+  filter: drop-shadow(0 2px 2px #001a13) drop-shadow(0 0 1px #001a13);
+}
+.app--game[data-stadium] .pitch--detailed .piece--carrier:not(.piece--selected) {
+  box-shadow: 0 0 0 1px #3a230d, 0 0 0 3px #ffcb58, 0 2px 5px 3px #071e15aa;
+}
