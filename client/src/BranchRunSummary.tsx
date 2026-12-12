@@ -12,6 +12,7 @@ import './SubmitModal.css'; // shared modal-backdrop/modal styles
 import './BranchRunSummary.css';
 
 interface Props {
+  replay?: boolean;
   scenarioName: string;
   scenario: Scenario;
   orientation?: PitchOrientation;
@@ -57,7 +58,7 @@ function diceRollSummary(outcomes: BranchStripEntry['outcomes']): string {
  * only carries the summary numbers the list itself needs.
  */
 export function BranchRunSummary({
-  scenarioName, scenario, orientation, run, summary, branches, onSubmit, onDismiss, defaultName, signedInName, error,
+  replay, scenarioName, scenario, orientation, run, summary, branches, onSubmit, onDismiss, defaultName, signedInName, error,
   seriesMode = false, continueLabel, onReviewBoard,
 }: Props) {
   const titleId = useId();
@@ -116,6 +117,8 @@ export function BranchRunSummary({
             </header>
             <div className="branch-summary__detail-scroll" data-testid="branch-detail-scroll">
               <ActionLogDetail
+                replay={replay}
+                key={detail.id}
                 scenario={scenario}
                 actionLog={run.lines[detail.id].state.actionLog}
                 variant="review"

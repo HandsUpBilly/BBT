@@ -29,7 +29,10 @@ route probability. Do not treat either as the combined universe score.
 Camera controls are in the player menu, the desktop rail and compact game
 tools. Sound is opt-in per visit. The OS reduced-motion setting takes
 priority over decorative animations. Animation completion never dispatches
-a game action. The top-level App and game controllers must not be keyed
+a game action. The post-game diagram has a user-started Replay control,
+pause and a step slider for both an ordinary run and an individual branch.
+Only the visible route is trimmed. Scoring and submission always consume
+the complete log. The top-level App and game controllers must not be keyed
 by view. Test with `cd client && npx playwright test e2e/stadium.spec.ts
 --project=desktop --project=iphone-se`.
 

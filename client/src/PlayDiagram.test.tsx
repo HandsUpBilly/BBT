@@ -1,6 +1,7 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { PlayDiagram } from './PlayDiagram';
+import { ActionLogDetail } from './ActionLogDetail';
 import { buildMovementRoutes } from './playDiagramRoutes';
 import type { ActionLogEntry, Scenario } from './types';
 
@@ -95,6 +96,22 @@ describe('buildMovementRoutes', () => {
 });
 
 describe('PlayDiagram', () => {
+  it('scrubs recorded moves without altering the score or the source actions', () => {
+    const original = JSON.stringify(actionLog);
+    const { container } = render(<ActionLogDetail replay scenario={scenario} actionLog={actionLog} />);
+    const routes = () => container.querySelectorAll('[data-route-kind]');
+    const total = routes().length;
+    const slider = screen.getByRole('slider', { name: 'Replay step' });
+    fireEvent.click(screen.getByRole('button', { name: 'Replay' }));
+    expect(routes()).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
+    fireEvent.change(slider, { target: { value: '1' } });
+    expect(routes()).toHaveLength(1);
+    fireEvent.change(slider, { target: { value: String(actionLog.length) } });
+    expect(routes()).toHaveLength(total);
+    expect(JSON.stringify(actionLog)).toEqual(original);
+  });
+
   it('renders the starting formation and the actions from this completed run', () => {
     const { container } = render(<PlayDiagram scenario={scenario} actionLog={actionLog} />);
 

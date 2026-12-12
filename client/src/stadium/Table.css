@@ -185,3 +185,45 @@
   to { rotate: x 0deg; scale: 1; }
 }
 @keyframes stadium-score { from { opacity: .3; transform: scale(.91); } }
+
+.app[data-stadium] .play-diagram {
+  border-top-color: var(--color-accent);
+  background: var(--color-surface-1);
+}
+.app[data-stadium] .play-diagram__board { fill: #173b30; stroke: #d1b980; }
+.route-replay {
+  display: grid;
+  grid-template-columns: auto minmax(44px, 1fr) auto;
+  align-items: center;
+  gap: 6px 12px;
+  color: var(--color-text);
+  font: 600 .94rem var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+.app[data-stadium] .route-replay button {
+  padding: 6px 12px;
+  border: 1px solid var(--color-accent);
+  color: var(--color-accent);
+  background: var(--color-surface-2);
+  border-radius: var(--radius-button);
+  cursor: pointer;
+  min-height: 44px;
+}
+.route-replay input { min-width: 0; width: 100%; height: 44px; accent-color: var(--color-accent); cursor: pointer; }
+.route-replay span { grid-column: 1 / -1; overflow-wrap: anywhere; }
+
+/* A guide and an open action chooser must never share a hit target. On
+   narrow phones the menu has its own scrollable area above the guidance. */
+@media (max-width: 700px) {
+  .app[data-stadium]:has(.tutorial-context-caption--action-menu) .piece-menu {
+    top: max(8px, calc((100dvh - 520px) / 2)) !important;
+    max-height: min(52dvh, 265px);
+  }
+  .app[data-stadium] .tutorial-context-caption--action-menu {
+    max-height: calc(100dvh - max(8px, (100dvh - 520px) / 2) - min(52dvh, 265px) - 24px);
+    overflow: auto;
+  }
+}
+.app[data-stadium] .tutorial-context-caption button { min-width: 64px; min-height: 44px; }
+.app[data-stadium] .piece-menu__confirm:not(:disabled) { background: #ffc26a; color: #081614; }
+.app[data-stadium] .piece-menu__item--emphasized { color: #ffdfaa; }

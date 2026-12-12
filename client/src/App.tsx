@@ -2098,6 +2098,7 @@ export default function App() {
       {/* Touchdown — show summary and submit score */}
       {!branchedBoards.hasSplit && branchedBoards.complete && effectiveAppMode === 'series-puzzle' && seriesRun && activeScenario && !reviewingCompletedBoard && (
         <SubmitModal
+          replay={display.stadium}
           scenario={activeScenario}
           actionLog={state.actionLog}
           orientation={pitchOrientation}
@@ -2116,6 +2117,7 @@ export default function App() {
       {branchedBoards.hasSplit && branchedBoards.complete && effectiveAppMode === 'series-puzzle'
         && seriesRun && activeScenario && !reviewingCompletedBoard && (
         <BranchRunSummary
+          replay={display.stadium}
           scenarioName={activeScenario.name}
           scenario={activeScenario}
           orientation={pitchOrientation}
@@ -2149,6 +2151,7 @@ export default function App() {
       )}
       {!branchedBoards.hasSplit && state.phase !== 'playing' && effectiveAppMode === 'puzzle' && activeScenario && (
         <SubmitModal
+          replay={display.stadium}
           scenario={activeScenario}
           actionLog={state.actionLog}
           orientation={pitchOrientation}
@@ -2164,6 +2167,7 @@ export default function App() {
       {branchedBoards.hasSplit && branchedBoards.complete && !branchSummaryDismissed
         && effectiveAppMode === 'puzzle' && activeScenario && (
         <BranchRunSummary
+          replay={display.stadium}
           scenarioName={activeScenario.name}
           scenario={activeScenario}
           orientation={pitchOrientation}
