@@ -1856,6 +1856,19 @@ export default function App() {
   // Only meaningful once a dice roll is actually in play — hide the pointless 100% default.
   const showSuccessChance = liveProbPct < 100;
 
+  // Use the existing activation rewind. Never offer it during targeting,
+  // after resolving a block or while choosing a branch or a push.
+  const replan = () => {
+    disarm();
+    hookSquareLeave();
+    handleResetMovement();
+  };
+  const allowReplan = !!(state.phase === 'playing' && state.selectedPieceId && state.activationSnapshot
+    && (state.committedPath.length || activeArmedMove || activeFinishedMove)
+    && !state.pendingBlockResolution && !state.blockChoice && !state.isBlockTargeting
+    && !state.isPassTargeting && !state.isHandoffTargeting && !state.isFoulTargeting
+    && state.actionLog.slice(state.activationLogStart).every(e => e.kind === 'move'));
+
   // Rendered in one place, mounted in one of two. On touch the status line
   // moves out of the HUD to just above the commit bar: it is guidance about
   // what to do next, so it belongs near the thumb, and pulling it out of the
@@ -1912,7 +1925,13 @@ export default function App() {
   const tutorialGuidanceAvailable = !editorPreviewScenario && activeTutorialConcepts.length > 0;
 
   return (
-    <ArenaContext.Provider value={display.view === 'arena'}>
+    <ArenaContext.Provider value={display.view === 'arena' ? {
+      motion: display.motion,
+      rankings: activeScenario ? progress?.scenarios[activeScenario.id] : undefined,
+      localIds: activeScenario && runFinished ? readLocalScores()[activeScenario.id] ?? [] : [],
+      userId: currentUser?.id,
+      compare: !editorPreviewScenario && !branchedBoards.hasSplit && runFinished,
+    } : null}>
     <div className={`app app--game app--playbook${compact ? ' app--compact' : ''}`} {...presentation}>
       <header className="hud">
         <button className="hud__back" onClick={handleBackClick} aria-label={`Back to ${backLabel}`}>
@@ -2043,11 +2062,7 @@ export default function App() {
             } : finishedPreview ? {
               position: finishedPreview,
               probability: showSuccessChance ? liveProbPct : null,
-              onCancel: () => {
-                disarm();
-                hookSquareLeave();
-                handleResetMovement();
-              },
+              onCancel: replan,
               onConfirm: () => {
                 const usedConcepts: TutorialConceptId[] = ['movement', 'route-confirmation'];
                 if (previewProb < 1) usedConcepts.push('cumulative-probability');
@@ -2062,6 +2077,17 @@ export default function App() {
             } : undefined}
           />
         </main>
+        {compact && display.view === 'arena' && (
+          <div className="arena-thumbs" role="group" aria-label="Pitch shortcuts">
+            <button type="button" onClick={() => display.change({ zoom: display.zoom === 2 ? 1 : 2 })}>
+              {display.zoom === 2 ? 'Fit pitch' : 'Zoom 2×'}
+            </button>
+            <button type="button" onClick={() => display.change({ reverse: !display.reverse })}
+              aria-pressed={Boolean(display.reverse)}>Swap ends</button>
+            <button type="button" disabled={!allowReplan} onClick={replan}>Clear route</button>
+            <output aria-label="Route odds">{liveProbPct}%</output>
+          </div>
+        )}
 
         {/* Two cards while a two-player action is being aimed. The rail
             scrolls rather than squeezing the board, and the cards go compact
@@ -2069,7 +2095,8 @@ export default function App() {
         <div className={`side-col side-col--right${comparisonPiece ? ' side-col--comparing' : ''}`}>
           {display.stadium && !compact && (
             <Touchline display={display} name={activeScenario?.name} state={state}
-              committed={lastCommittedProb} projected={liveProbPct} />
+              committed={lastCommittedProb} projected={liveProbPct}
+              onReplan={allowReplan ? replan : undefined} />
           )}
           {comparisonPiece ? (
             <div

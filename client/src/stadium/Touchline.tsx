@@ -9,10 +9,12 @@ interface Props {
   state: GameState;
   committed: number;
   projected: number;
+  onReplan?: () => void;
 }
 
-export function Touchline({ display, name, state, committed, projected }: Props) {
+export function Touchline({ display, name, state, committed, projected, onReplan }: Props) {
   const available = state.pieces.filter(p => p.team === state.activeTeam && !p.activated && !p.down);
+  const active = state.pieces.find(p => p.id === state.selectedPieceId);
   return (
     <section className="touchline" aria-label="Pitch overview">
       <ViewSwitch display={display} />
@@ -46,6 +48,12 @@ export function Touchline({ display, name, state, committed, projected }: Props)
           <span style={{ width: projected + '%' }} />
         </div>
       </div>
+      {display.view === 'arena' && active && (
+        <div className="arena-route">
+          <span>{state.remainingMa} MA · {state.remainingGfi} rushes left</span>
+          <button className="arena-replan" type="button" disabled={!onReplan} onClick={onReplan}>Clear route</button>
+        </div>
+      )}
     </section>
   );
 }

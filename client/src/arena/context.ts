@@ -1,4 +1,11 @@
 import { createContext } from 'react';
+import type { LeaderboardEntry } from '../types';
 
-// Shared with player panels in desktop, touch and summary layouts.
-export const ArenaContext = createContext(false);
+export interface ArenaSession {
+  motion: boolean;
+  rankings?: LeaderboardEntry[];
+  localIds: string[];
+  userId?: string;
+  compare: boolean;
+}
+export const ArenaContext = createContext<ArenaSession | null>(null);

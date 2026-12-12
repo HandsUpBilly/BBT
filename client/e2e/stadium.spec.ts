@@ -130,4 +130,39 @@ test('Arena keeps coordinates playable while swapping ends and zooming', async (
   await expect(model).toHaveAttribute('data-painted', 'true');
   await expect(waypoint).toHaveClass(/square--path/);
   expect(await hasHorizontalOverflow(page)).toBe(false);
+  await page.getByRole('button', {name: 'Clear route'}).click();
+  await expect(waypoint).not.toHaveClass(/square--path/);
+  await expect(carrier.locator('.piece--selected')).toBeVisible();
+
+  // Choose a real reachable end-zone square, independent of the defence.
+  const goal = await page.locator('.square--endzone-human.square--reachable').evaluateAll(cells =>
+    cells.map(el => ({ name: el.getAttribute('data-square'), col: Number(el.getAttribute('data-col')) }))
+      .sort((a,b) => Math.abs(a.col-7) - Math.abs(b.col-7))[0]?.name);
+  expect(goal).toBeTruthy();
+  const endpoint = page.locator('[data-square="'+goal+'"]');
+  const dismissHint = async () => {
+    const dismiss = page.locator('.tutorial-context-caption button').first();
+    if (await dismiss.isVisible()) await dismiss.click();
+  };
+  await dismissHint();
+  for (let tap = 0; tap < 2; tap++) {
+    if (compact) await endpoint.tap();
+    else await endpoint.click();
+    await dismissHint();
+  }
+  await page.getByRole('button',{name:'Confirm Move', exact:true}).click();
+  const replay = page.getByRole('region',{name:'Review your play'});
+  await expect(replay).toBeVisible();
+  await expect(replay.locator('canvas[data-painted]').first()).toBeAttached();
+  const slider = replay.getByRole('slider',{name:'Replay step'});
+  const total = Number(await slider.getAttribute('max'));
+  expect(total).toBeGreaterThan(0);
+  await replay.getByRole('button',{name:'Replay',exact:true}).click();
+  await expect(slider).toHaveValue('0');
+  await expect.poll(async () => Number(await slider.inputValue())).toBeGreaterThan(0);
+  await replay.getByRole('button',{name:'Pause',exact:true}).click();
+  await replay.getByRole('button',{name:'Routes',exact:true}).click();
+  await expect(replay.locator('.play-diagram')).toBeVisible();
+  await replay.getByRole('button',{name:'3D',exact:true}).click();
+  await expect(replay.locator('.arena-film__screen')).toBeVisible();
 });
