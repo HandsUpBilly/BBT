@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import {
-  startGame, boxOf, clippedSquares, hasHorizontalOverflow, undersizedTapTargets,
+  startGame, startScenario, boxOf, clippedSquares, hasHorizontalOverflow, undersizedTapTargets,
   isPortrait, isTouch, isCompact, MIN_SQUARE_SIZE_PORTRAIT, MIN_SQUARE_SIZE_LANDSCAPE, MIN_TAP_TARGET,
 } from './helpers';
 
@@ -70,22 +70,23 @@ test.describe('game screen layout', () => {
     ).toEqual([]);
   });
 
-  test('the report launcher stays visually tucked away', async ({ page }) => {
-    if (await isCompact(page)) {
-      await page.getByRole('button', { name: 'Game tools' }).click();
-    }
-    const reportButton = (await isCompact(page))
-      ? page.getByRole('menuitem', { name: 'Report a problem' })
-      : page.getByRole('button', { name: 'Report a problem' });
-    const box = await boxOf(reportButton);
-    const background = await reportButton.evaluate((button) => getComputedStyle(button).backgroundColor);
-
+  test('the player menu opens a usable report form', async ({ page }) => {
+    const report = page.getByRole('menuitem', { name: 'Report an issue' });
+    await expect(report).toBeHidden();
+    await page.getByRole('button', { name: /Player menu for/ }).click();
+    await expect(report).toBeVisible();
+    const box = await boxOf(report);
     if (await isTouch(page) || await isCompact(page)) {
-      expect(Math.min(box.width, box.height), 'touch hit target').toBeGreaterThanOrEqual(MIN_TAP_TARGET);
-    } else {
-      expect(Math.max(box.width, box.height), 'pointer-sized launcher').toBeLessThanOrEqual(32);
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(MIN_TAP_TARGET);
     }
-    expect(background, 'idle launcher background').toBe('rgba(0, 0, 0, 0)');
+    await report.click();
+    const dialog = page.getByRole('dialog', { name: 'Report a problem' });
+    await expect(dialog).toBeVisible();
+    const form = await boxOf(dialog);
+    expect(form.left).toBeGreaterThanOrEqual(-1);
+    expect(form.right).toBeLessThanOrEqual(page.viewportSize()!.width + 1);
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toBeHidden();
   });
 
   test('chrome stays within its budget', async ({ page }) => {
@@ -178,4 +179,13 @@ test.describe('modals fit the viewport', () => {
     expect(overflowing.right).toBeLessThanOrEqual(viewport.width + 1);
     expect(overflowing.left).toBeGreaterThanOrEqual(-1);
   });
+});
+
+test('Stadium keeps every square visible and square at normal zoom', async ({ page }) => {
+  await startScenario(page, 'Things are getting serious', 'Pitch QA', 'stadium');
+  await expect(page.locator('[data-stadium]')).toBeVisible();
+  expect(await hasHorizontalOverflow(page)).toBe(false);
+  expect((await clippedSquares(page)).count).toBe(0);
+  const cell = await boxOf(page.locator('.square[data-square="7F"]'));
+  expect(Math.abs(cell.width - cell.height)).toBeLessThan(1);
 });

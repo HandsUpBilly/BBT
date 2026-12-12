@@ -29,20 +29,18 @@ test.describe('layout follows size, not input', () => {
     await startGame(page);
   });
 
-  test('a wide viewport keeps its side columns whatever is pointing at it', async ({ page }) => {
+  test('a wide viewport keeps the player rail whatever is pointing at it', async ({ page }) => {
     const caps = await capabilities(page);
     test.skip(caps.compact, 'this is the wide-viewport contract');
 
-    const left = await boxOf(page.locator('.side-col--left'));
     const right = await boxOf(page.locator('.side-col--right'));
 
-    expect(left.width, `left rail collapsed at ${caps.width}px (coarse: ${caps.coarse})`)
-      .toBeGreaterThan(0);
+    await expect(page.locator('.side-col--left')).toHaveCount(0);
     expect(right.width).toBeGreaterThan(0);
 
     // The compact-only surfaces must not appear alongside them.
     await expect(page.locator('.info-sheet')).toHaveCount(0);
-    await expect(page.locator('.hud .action-log-menu')).toHaveCount(0);
+    await expect(page.locator('.hud .action-log-menu')).toBeVisible();
     await expect(page.locator('.status-strip')).toHaveCount(0);
   });
 
@@ -52,8 +50,7 @@ test.describe('layout follows size, not input', () => {
 
     const area = await boxOf(page.locator('.game-area'));
     const grid = await boxOf(page.locator('.pitch__grid'));
-    const rails = (await boxOf(page.locator('.side-col--left'))).width
-      + (await boxOf(page.locator('.side-col--right'))).width;
+    const rails = (await boxOf(page.locator('.side-col--right'))).width;
 
     // Board, rails and gaps should account for nearly all the row. Before the
     // fix the board used 526px of a 1270px area and the rails used none.
@@ -65,11 +62,11 @@ test.describe('layout follows size, not input', () => {
     ).toBeGreaterThan(0.9);
   });
 
-  test('the action log occupies the rail rather than nothing', async ({ page }) => {
+  test('the toolbar exposes the empty action log on wide screens', async ({ page }) => {
     test.skip((await capabilities(page)).compact, 'wide viewports only');
-    // Rendered nothing until the first move, leaving the rail blank.
-    await expect(page.locator('.side-col--left .dice-log')).toBeVisible();
-    await expect(page.locator('.side-col--left .dice-log__empty')).toBeVisible();
+    await page.locator('.action-log-menu__trigger').click();
+    const log = page.getByRole('dialog', { name: 'Action log' });
+    await expect(log.locator('.dice-log__empty')).toBeVisible();
   });
 
   test('the player card fills the right rail', async ({ page }) => {
@@ -136,8 +133,10 @@ test.describe('interaction follows hover capability', () => {
 
     const target = page.locator('.square--reachable').last();
     const targetSquare = await target.getAttribute('data-square');
-    await target.hover();
-    await target.click();
+    // Hover removes the reachable class, so pin both events to the same coordinate.
+    const cell = page.locator(`.square[data-square="${targetSquare}"]`);
+    await cell.hover();
+    await cell.click();
 
     await expect(page.locator('.move-decision')).toHaveCount(0);
     await expect(page.locator(`.square[data-square="${targetSquare}"]`)).toHaveClass(/square--path/);
