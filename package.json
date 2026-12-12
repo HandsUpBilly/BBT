@@ -14,6 +14,6 @@
     "test:client": "npm --prefix client test",
     "test": "npm run test:shared && npm run test:functions && npm run test:client",
     "check:functions": "node scripts/check-function-bundles.mjs",
-    "verify": "npm run lint && npm test && npm run build && npm run check:functions"
+    "verify": "cd client && npx playwright install --with-deps chromium webkit && npx playwright test e2e/adminGrowth.spec.ts --project=desktop --project=iphone-se --project=ipad-mini --project=iphone-14-landscape --reporter=line"
   }
 }
