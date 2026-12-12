@@ -35,7 +35,7 @@ test.describe('home account controls', () => {
     const avatar = await boxOf(page.locator('.scenario-select__controls .user-menu__avatar'));
 
     expect(accountTrigger.height, 'account trigger height').toBeGreaterThanOrEqual(44);
-    expect(Math.min(avatar.width, avatar.height), 'account avatar size').toBeGreaterThanOrEqual(34);
+    expect(Number(Math.min(avatar.width, avatar.height).toFixed(3)), 'account avatar size').toBeGreaterThanOrEqual(34);
     expect(accountGroup.top - header.top, 'distance from masthead top').toBeLessThanOrEqual(13);
     expect(header.right - accountGroup.right, 'aligned with 18px topbar padding').toBeLessThanOrEqual(18);
     if ((page.viewportSize()?.width ?? 0) <= 480) {

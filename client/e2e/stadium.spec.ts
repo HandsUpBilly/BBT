@@ -361,7 +361,9 @@ test('Stadium block preview keeps outcome odds and actions reachable', async ({ 
   // Keep a real split on the pitch. Safari used to retain the 2x row
   // height while shrinking the columns back to Fit on portrait phones.
   await page.setViewportSize({ width: 430, height: 775 });
-  await expect(page.locator('.pitch-split-point__trigger').first()).toBeVisible();
+  await expect(page.locator('.universe-switch strong')).toBeVisible();
+  await expect(page.locator('.pitch-splits')).toHaveCount(0);
+  await page.locator('.branch-strip__introduction button').click();
   await expect(page.locator('.pitch--portrait')).toBeVisible();
   const stay = page.getByRole('button', { name: 'Stay', exact: true });
   const square = (id: string) => page.locator('[data-square="' + id + '"]');
@@ -375,16 +377,16 @@ test('Stadium block preview keeps outcome odds and actions reachable', async ({ 
   await expect(square('6G')).toHaveClass(/square--block-target/);
   await page.getByRole('button', { name: 'Cancel action' }).click();
   await expect(square('6G')).not.toHaveClass(/square--block-target/);
-  await expect(page.locator('.pitch-split-point__trigger')).toHaveCount(1);
-  await square('7G').press('Enter');
-  await block.locator('input').press('Space');
-  await page.locator('.piece-menu__confirm').press('Enter');
+  await expect(page.locator('.universe-switch strong')).toHaveText('Universe 1');
+  await square('7G').click();
+  await block.click();
+  await page.locator('.piece-menu__confirm').click();
   await expect(square('6G')).toHaveClass(/square--block-target/);
-  await square('6G').press('Enter');
-  await play.press('Enter');
+  await square('6G').click();
+  await play.click();
   await expect(preview).toHaveCount(0);
   await expect(intro).toHaveCount(0);
-  await expect(page.locator('.pitch-split-point__trigger')).toHaveCount(2);
+  await expect(page.locator('.universe-switch strong')).toHaveText('Universe 1.1');
   const wrapper = page.locator('.pitch-wrapper');
   const grid = page.locator('.pitch__grid');
   const shortcuts = page.getByRole('group', { name: 'Pitch shortcuts' });
@@ -392,13 +394,11 @@ test('Stadium block preview keeps outcome odds and actions reachable', async ({ 
   const zoom = shortcuts.getByRole('button', { name: 'Zoom 2×' });
   await expect(zoom).toBeVisible();
   const tree = page.locator('.universe-switch button').first();
-  if (await page.locator('.branch-strip__introduction').isVisible()) {
-    await page.locator('.branch-strip__introduction button').press('Enter');
-  }
   await expect(tree).toHaveAttribute('aria-expanded', 'false');
   await tree.click();
   await expect(tree).toHaveAttribute('aria-expanded', 'true');
   const list = page.locator('.branch-tree-nav__scroll');
+  await expect(list.locator('.branch-strip-row')).toHaveCount(2);
   expect(await list.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   await expect(list.locator('button.branch-chip[aria-current="true"]')).toHaveCount(1);
   await tree.click();

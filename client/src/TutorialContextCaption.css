@@ -32,7 +32,6 @@
 .tutorial-context-caption--pitch::after { left: calc(50% - 5px); bottom: -6px; transform: rotate(225deg); }
 
 .tutorial-context-caption__label {
-  pointer-events: auto;
   display: block;
   margin-bottom: 0.2rem;
   color: var(--color-accent);
@@ -47,6 +46,7 @@
 .tutorial-context-caption p { margin: 0.38rem 0 0; line-height: 1.35; }
 .tutorial-context-caption__suggestion { color: var(--color-text-muted); }
 .tutorial-context-caption button {
+  pointer-events: auto;
   display: block;
   margin: 0.55rem 0 0 auto;
   padding: 0.25rem 0;
