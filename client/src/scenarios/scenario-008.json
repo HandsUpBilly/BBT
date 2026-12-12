@@ -15,7 +15,7 @@
     "block",
     "blitz"
   ],
-  "freePlay": false,
+  "freePlay": true,
   "published": true,
   "ballPosition": null,
   "pieces": [

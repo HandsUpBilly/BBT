@@ -56,7 +56,8 @@ function surf(scenario: Scenario, plan: string, route: number[][]) {
 
 test('tactical routes cover every puzzle in Series 2 and 3', () => {
   const seriesIds = [...trollToll.scenarioIds, ...bloodFeud.scenarioIds];
-  expect(Object.keys(plans).sort()).toEqual(seriesIds.sort());
+  // Puzzles retired from a series to Free Play keep their routes and checks.
+  expect(Object.keys(plans)).toEqual(expect.arrayContaining(seriesIds));
 });
 
 for (const [id, candidates] of Object.entries(plans)) {
