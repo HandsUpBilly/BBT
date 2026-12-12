@@ -419,3 +419,49 @@
   animation: none !important;
   transition: none !important;
 }
+.app[data-stadium] .challenge-section__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.app[data-stadium] .challenge-section__title { font: 600 1.45rem/1.2 var(--font-display); }
+.app[data-stadium] .challenge-section__subtitle { font-size: .95rem; color: #bfcfc8; }
+.app[data-stadium] .challenge-count {
+  flex-shrink: 0;
+  color: #ffcf82;
+  font: 600 1.05rem var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+.app[data-stadium] .challenge-filter {
+  display: inline-flex;
+  align-self: flex-start;
+  max-width: 100%;
+  width: fit-content;
+  padding: 3px;
+  border: 1px solid #38514b;
+  background: #081513;
+  border-radius: 6px;
+}
+.app[data-stadium] .challenge-filter__button {
+  flex: 1 0 auto;
+  padding: 6px clamp(8px, 2vw, 20px);
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  font: 600 .94rem var(--font-display);
+  color: #c1d2cb;
+}
+.app[data-stadium] .challenge-filter__button[aria-pressed=true],
+.app[data-stadium] .help-screen__tabs button[aria-selected=true] {
+  color: #ffdf9f;
+  border-color: #b99150;
+  background: #362e20;
+}
+.app[data-stadium] .help-screen__tabs button { min-height: 44px; }
+.app[data-stadium] .help-screen__page p { font-size: 1rem; line-height: 1.5; }
+.app[data-stadium] .help-screen__figure figcaption { font-size: .92rem; color: #bad1c7; }
+@media (max-width: 480px) {
+  .app[data-stadium] .challenge-filter { width: 100%; }
+  .app[data-stadium] .challenge-filter__button { font-size: .87rem; letter-spacing: .04em; }
+}

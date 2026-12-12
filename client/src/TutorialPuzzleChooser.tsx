@@ -1,7 +1,7 @@
 import type { Scenario } from './types';
 import { tutorialLessonFor } from './tutorialLessons';
 import type { TutorialDrillRecap } from './tutorialRecap';
-import { puzzleObjectiveText } from './objectiveCopy';
+import { matchDescription, puzzleObjectiveText } from './objectiveCopy';
 import { UI_COPY } from './uiCopy';
 import { Formation } from './stadium/StadiumHome';
 import './TutorialPuzzleChooser.css';
@@ -30,7 +30,9 @@ export function TutorialPuzzleChooser({
         <button type="button" className="lb-back-btn" onClick={onLeave}>← Main menu</button>
         <p className="tutorial-chooser__eyebrow">{seriesName}</p>
         <h1>{isTutorial ? 'Choose a Tutorial drill' : 'Choose a match'}</h1>
-        {isTutorial ? (
+        {stadium ? (
+          <p>Play in any order. Replay a {isTutorial ? 'drill' : 'match'} to replace its score before you finish the series.</p>
+        ) : isTutorial ? (
           <p>
             Play the drills in any order. Before finishing the series, you can replay
             a completed drill and replace its earlier result. One result from each drill
@@ -45,6 +47,7 @@ export function TutorialPuzzleChooser({
         )}
         <div className="tutorial-chooser__progress" role="status">
           {completed} complete · {remaining} remaining
+          {stadium && <progress aria-label="Series progress" value={completed} max={scenarios.length || 1} />}
         </div>
       </header>
 
@@ -67,7 +70,7 @@ export function TutorialPuzzleChooser({
                   <p className="tutorial-chooser__lesson">{lesson?.title ?? (isTutorial ? 'Open play' : 'Series match')}</p>
                   <h2>{scenario.name}</h2>
                   <div><strong>Objective</strong> · {puzzleObjectiveText(scenario.objective)}</div>
-                  <p>{scenario.description}</p>
+                  <p>{stadium ? matchDescription(scenario.description, scenario.objective) : scenario.description}</p>
                   {recap && (
                     <section className="tutorial-chooser__recap" aria-label={`${scenario.name} last run recap`}>
                       <strong>Last run</strong>
@@ -81,6 +84,7 @@ export function TutorialPuzzleChooser({
                 <button
                   type="button"
                   className={`btn ${isComplete ? 'btn--secondary' : 'btn--primary'}`}
+                  aria-description={scenario.name}
                   onClick={() => onChoose(scenario)}
                 >
                   {isComplete ? 'Replay' : 'Play'}

@@ -24,7 +24,7 @@ export function useModalFocus<T extends HTMLElement>(onClose?: () => void) {
 
     // Focus the first control, or the dialog itself if it has none.
     const focusables = () => Array.from(container?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []);
-    const initial = focusables()[0] ?? container;
+    const initial = container?.querySelector<HTMLElement>('[data-initial-focus]') ?? focusables()[0] ?? container;
     initial?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {

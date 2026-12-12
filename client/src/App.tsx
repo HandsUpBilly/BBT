@@ -11,7 +11,7 @@ import type { PieceMenuAction } from './PieceMenu';
 import type { MenuAnchor } from './menuPosition';
 import { PlayerPanel } from './PlayerPanel';
 import { puzzleObjectiveText } from './objectiveCopy';
-import { ScenarioSelect } from './ScenarioSelect';
+import { ScenarioSelect, type PickerSelection } from './ScenarioSelect';
 import { SubmitModal } from './SubmitModal';
 import { RunOutcomeDialog } from './RunOutcomeDialog';
 import { Leaderboard } from './Leaderboard';
@@ -377,6 +377,8 @@ export default function App() {
   const [settingsReturnMode, setSettingsReturnMode] = useState<AppMode>('home');
   const [helpReturnMode, setHelpReturnMode] = useState<AppMode>('home');
   const [appMode, setAppMode] = useState<AppMode>('home');
+  const [pickerSelection, setPickerSelection] = useState<PickerSelection>({ view: 'series', filter: 'all' });
+  const menuScroll = useRef(0);
   // Re-fetch whenever the player lands on the home/select screen (including on
   // first load) so a scenario saved while this tab was open — or before
   // this tab was ever opened — shows up without a hard refresh. Cheap no-op if
@@ -607,11 +609,20 @@ export default function App() {
   // Defense in depth: render home if stale client state somehow points at the
   // editor before the server has confirmed access for the current identity.
   const effectiveAppMode = appMode === 'admin' && !isAdmin ? 'home' : appMode;
+  const detailId = effectiveAppMode === 'leaderboard' ? selectedEntry?.id
+    : effectiveAppMode === 'series-leaderboard' ? selectedSeriesEntry?.id
+    : effectiveAppMode === 'puzzle' || effectiveAppMode === 'series-puzzle' ? activeScenario?.id : undefined;
   useLayoutEffect(() => {
-    if (effectiveAppMode !== 'puzzle' && effectiveAppMode !== 'series-puzzle'
-      && effectiveAppMode !== 'series-select') return;
-    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-  }, [effectiveAppMode, activeScenario?.id]);
+    // Archive screens need their own heading and Back button in view.
+    // Remember the menu while a match, rankings or preferences are open.
+    const home = effectiveAppMode === 'home';
+    if (effectiveAppMode === 'admin') return;
+    window.scrollTo({ top: home ? menuScroll.current : 0, left: 0, behavior: 'auto' });
+    if (!home) return;
+    const remember = () => { menuScroll.current = window.scrollY; };
+    window.addEventListener('scroll', remember, { passive: true });
+    return () => window.removeEventListener('scroll', remember);
+  }, [effectiveAppMode, detailId]);
   const reportScenario = effectiveAppMode === 'puzzle' || effectiveAppMode === 'series-puzzle' || effectiveAppMode === 'leaderboard'
     ? activeScenario
     : null;
@@ -1512,6 +1523,8 @@ export default function App() {
       <div className="app app--home app--landing app--playbook" {...presentation}>
         <ScenarioSelect
           display={display}
+          selection={pickerSelection}
+          onSelectionChange={setPickerSelection}
           scenarios={scenarioData.scenarios}
           series={scenarioData.series}
           onPlay={startPuzzle}
@@ -1557,7 +1570,7 @@ export default function App() {
             else chooseSeriesPuzzle(scenario);
           }}
           onLeaderboard={scenario => goLeaderboard(scenario, 'series-select')}
-          onLeave={requestLeaveSeries}
+          onLeave={seriesRun.results.length ? requestLeaveSeries : confirmLeaveSeriesYes}
         />
         {pendingTutorialReplay && (
           <ReplayGuidanceDialog
@@ -1575,6 +1588,7 @@ export default function App() {
             title={isTutorialSeries ? 'Leave tutorial series?' : 'Leave series?'}
             message={`Your completed ${isTutorialSeries ? 'drills' : 'matches'} in this series run will be lost.`}
             confirmLabel="Leave"
+            destructive
             cancelLabel="Keep Choosing"
             onConfirm={confirmLeaveSeriesYes}
             onCancel={confirmLeaveSeriesNo}
@@ -2258,6 +2272,7 @@ export default function App() {
           title="Leave series?"
           message="Your progress in this series run will be lost."
           confirmLabel="Leave"
+          destructive
           cancelLabel="Keep Playing"
           onConfirm={confirmLeaveSeriesYes}
           onCancel={confirmLeaveSeriesNo}

@@ -1,5 +1,5 @@
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Leaderboard } from './Leaderboard';
 import type { LeaderboardEntry, Scenario } from './types';
 
@@ -31,11 +31,14 @@ describe('Leaderboard public profiles', () => {
       },
     };
 
+    const onRowClick = vi.fn();
     const { container } = render(
-      <Leaderboard scenario={scenario} onBack={() => undefined} initialEntries={[entry]} />,
+      <Leaderboard scenario={scenario} onBack={() => undefined} initialEntries={[entry]} onRowClick={onRowClick} />,
     );
 
     expect(screen.getByText('Wales')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'View play by Coach Billy' }));
+    expect(onRowClick).toHaveBeenCalledExactlyOnceWith(entry);
     expect(container.querySelector<HTMLImageElement>('.lb-table__avatar')?.src)
       .toContain('/api/avatar/google-user-1?v=2026-08-31T12%3A00%3A00.000Z');
   });

@@ -29,15 +29,15 @@ test.describe('home account controls', () => {
   });
 
   test('the account trigger is prominent and anchored in the masthead corner', async ({ page }) => {
-    const header = await boxOf(page.locator('.scenario-select__header'));
-    const accountGroup = await boxOf(page.locator('.scenario-select__user'));
+    const header = await boxOf(page.locator('.scenario-select__topbar'));
+    const accountGroup = await boxOf(page.locator('.scenario-select__controls'));
     const accountTrigger = await boxOf(page.getByRole('button', { name: /player menu for/i }));
-    const avatar = await boxOf(page.locator('.scenario-select__user .user-menu__avatar'));
+    const avatar = await boxOf(page.locator('.scenario-select__controls .user-menu__avatar'));
 
     expect(accountTrigger.height, 'account trigger height').toBeGreaterThanOrEqual(44);
     expect(Math.min(avatar.width, avatar.height), 'account avatar size').toBeGreaterThanOrEqual(34);
     expect(accountGroup.top - header.top, 'distance from masthead top').toBeLessThanOrEqual(13);
-    expect(header.right - accountGroup.right, 'distance from masthead right').toBeLessThanOrEqual(13);
+    expect(header.right - accountGroup.right, 'aligned with 18px topbar padding').toBeLessThanOrEqual(18);
     if ((page.viewportSize()?.width ?? 0) <= 480) {
       await expect(page.locator('.scenario-select__version')).toBeHidden();
     }
