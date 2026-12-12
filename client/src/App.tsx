@@ -2062,7 +2062,7 @@ export default function App() {
             showCoordinates={prefs.showCoordinates ?? true}
             teams={activeScenario?.teams}
             branchGhosts={branchedBoards.ghosts}
-            branchTree={branchedBoards.tree}
+            branchTree={compact && display.stadium ? null : branchedBoards.tree}
             onSelectBranch={branchedBoards.handleSelectBranch}
             moveDecision={crowdSurfTarget && crowdSurfPosition ? {
               position: crowdSurfPosition,
