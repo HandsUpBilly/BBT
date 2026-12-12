@@ -328,7 +328,6 @@
   .app[data-stadium] .identity-gate__shell::after, .stadium-hero::after {
     background: linear-gradient(0deg, #081513 0 calc(100% - min(46vw, 277px)), transparent calc(100% - min(24vw, 165px)));
   }
-  .app[data-stadium] .identity-gate__shell { margin-top: 78px; }
   .app[data-stadium] .identity-gate__panel, .app[data-stadium] .stadium-hero__copy {
     width: 100%;
     padding: 0 18px 24px;
@@ -341,6 +340,68 @@
   .app[data-stadium] .stadium-hero__actions .btn { font-size: .91rem; gap: 7px; padding-inline: 10px; }
   .app[data-stadium] .stadium-kicker { font-size: .79rem; }
   .app[data-stadium] .play-switch { margin: 6px 0 14px; }
+}
+/* The signed-out screen occupies the visible viewport. Only the signed-in
+   hero remains a short banner above the match list. */
+@media (max-width: 760px), (max-width: 1024px) and (max-height: 540px) {
+  .app--landing[data-stadium]:has(> .identity-gate) { padding: 0; gap: 0; }
+  .app[data-stadium] .identity-gate { position: relative; align-items: stretch; }
+  .app[data-stadium] .identity-gate__shell {
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+  }
+  .app[data-stadium] .identity-gate > .view-switch {
+    top: max(14px, env(safe-area-inset-top));
+    right: max(16px, env(safe-area-inset-right));
+    box-shadow: 0 3px 18px #02090980;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .app[data-stadium] .identity-gate__shell {
+    --scene-height: min(66dvh, 138vw);
+    padding-top: max(160px, 37svh);
+    background: radial-gradient(ellipse at 5% 75%, #15312d, #061311 75%);
+  }
+  .app[data-stadium] .identity-gate .stadium-art {
+    height: var(--scene-height);
+    object-position: 80% 46%;
+    mask-image: linear-gradient(black 64%, transparent);
+  }
+  .app[data-stadium] .identity-gate__shell::after {
+    background: linear-gradient(#030b0bac, transparent 20%, transparent 40%, #030b0b55 68%, transparent);
+  }
+  .app[data-stadium] .identity-gate__panel {
+    gap: clamp(12px, 2dvh, 22px);
+    padding: 0 6vw max(5dvh, calc(18px + env(safe-area-inset-bottom)));
+  }
+  .app[data-stadium] .identity-gate__panel .brand-logo {
+    width: min(68%, 32dvh, 295px);
+    margin: 0;
+    filter: drop-shadow(0 3px 10px #010909b0);
+  }
+  .app[data-stadium] .identity-gate .stadium-intro { font-size: clamp(1rem, 4.6vw, 1.24rem); }
+  .app[data-stadium] .identity-gate .identity-gate__login {
+    width: 100%;
+    min-height: clamp(50px, 7dvh, 62px);
+    font-size: 1.13rem;
+  }
+}
+@media (max-width: 1024px) and (max-height: 540px) and (orientation: landscape) {
+  .app[data-stadium] .identity-gate__shell { align-items: center; padding: 0; }
+  .app[data-stadium] .identity-gate .stadium-art { height: 100%; object-position: 68% 46%; }
+  .app[data-stadium] .identity-gate__shell::after {
+    background: linear-gradient(90deg, #04100ffa, #04100fb3 36%, transparent 70%);
+  }
+  .app[data-stadium] .identity-gate__panel {
+    width: 44%;
+    margin-left: max(4vw, env(safe-area-inset-left));
+    padding: 16px 0;
+    gap: 10px;
+  }
+  .app[data-stadium] .identity-gate__panel .brand-logo { width: min(63%, 46dvh); margin: 0; }
+  .app[data-stadium] .identity-gate .stadium-kicker { font-size: .73rem; }
+  .app[data-stadium] .identity-gate .stadium-intro { font-size: .98rem; }
 }
 @media (max-width: 660px) {
   .app[data-stadium] .play-section:has(.series-row), .app[data-stadium] .challenge-tile-grid { grid-template-columns: 1fr; }
