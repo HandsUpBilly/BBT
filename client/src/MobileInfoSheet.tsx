@@ -44,9 +44,11 @@ export function MobileInfoSheet({ piece, comparisonPiece, open, onToggle }: Prop
           className={`info-sheet__tab${open ? ' info-sheet__tab--active' : ''}`}
           onClick={onToggle}
         >
-          {comparisonPiece && piece
-            ? `${piece.name} vs ${comparisonPiece.name}`
-            : piece ? `Stats: ${piece.name}` : 'Tap a player for stats'}
+          <span>
+            {comparisonPiece && piece
+              ? `${piece.name} vs ${comparisonPiece.name}`
+              : piece ? `Stats: ${piece.name}` : 'Tap a player for stats'}
+          </span>
         </button>
       </div>
 

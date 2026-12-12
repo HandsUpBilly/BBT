@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { boxOf, clippedSquares, hasHorizontalOverflow, signInAsGuest, startScenario } from './helpers';
+import { boxOf, canHover, clippedSquares, hasHorizontalOverflow, signInAsGuest, startScenario } from './helpers';
 
 async function toggle(page: Page, name: string) {
   await page.getByRole('button', { name: /Player menu for/ }).click();
@@ -231,6 +231,11 @@ test('Stadium block preview keeps outcome odds and actions reachable', async ({ 
   await page.locator('.piece-menu__confirm').press('Enter');
   const target = page.locator('.square[data-square="6F"]');
   await expect(target).toHaveClass(/square--block-target/);
+  const boardBeforeComparison = await boxOf(page.locator('.pitch__grid'));
+  await target.focus();
+  const cards = page.locator('.info-sheet:visible .panel, .side-col--right:visible .panel');
+  await expect(cards).toHaveCount(2);
+  expect(await boxOf(page.locator('.pitch__grid'))).toEqual(boardBeforeComparison);
   await target.click({ force: true });
   const preview = page.locator('.block-split');
   const play = preview.getByRole('button', { name: 'Play outcomes' });
@@ -254,4 +259,49 @@ test('Stadium block preview keeps outcome odds and actions reachable', async ({ 
   await expect(outcomes.last()).toContainText('Universe 2');
   await page.keyboard.press('Escape');
   await expect(intro).toHaveCount(0);
+});
+
+test('compact player stats keep the inspected square under the pointer', async ({ page }) => {
+  test.setTimeout(90_000);
+  // Both layouts have room above the pitch minimum. A sheet that grows on
+  // inspection would borrow height from the board on either one.
+  const mouse = await canHover(page);
+  await page.setViewportSize(mouse ? { width: 800, height: 1050 } : { width: 390, height: 844 });
+  await startScenario(page, /Loose Ball on the Goal Line|Things are getting serious/, 'Stats Tester');
+  await toggle(page, 'Switch to Stadium');
+  const grid = page.locator('.pitch__grid');
+  const sheet = page.getByRole('region', { name: 'Player details' });
+  const tab = sheet.locator('.info-sheet__tab');
+  const player = page.locator('.square[data-square="6F"]');
+  await expect(sheet).toBeVisible();
+  await expect(tab).toHaveAttribute('aria-expanded', 'false');
+  const pitchBefore = await boxOf(grid);
+  const cellBefore = await boxOf(player);
+  const sheetBefore = await boxOf(sheet);
+  const x = cellBefore.left + cellBefore.width / 2;
+  const y = cellBefore.top + cellBefore.height / 2;
+  const assertStable = async () => {
+    expect(await boxOf(grid)).toEqual(pitchBefore);
+    expect(await boxOf(player)).toEqual(cellBefore);
+    expect(await boxOf(sheet)).toEqual(sheetBefore);
+    expect(await page.evaluate(({ x, y }) =>
+      document.elementFromPoint(x, y)?.closest('.square')?.getAttribute('data-square'),
+    { x, y })).toBe('6F');
+  };
+  if (mouse) await page.mouse.move(x, y);
+  else await page.touchscreen.tap(x, y);
+  await expect(tab).toHaveAttribute('aria-expanded', 'true');
+  await expect(sheet.locator('.panel__name')).toHaveText('Nobgul Linebasher');
+  await expect(sheet.locator('.panel__stat-label')).toHaveText(['MA', 'ST', 'AG', 'PA', 'AV']);
+  await expect(sheet.locator('.panel__stats')).toBeInViewport();
+  await assertStable();
+  // Focus uses the same inspection path, even without a mouse or pen.
+  await page.locator('.square[data-square="6G"]').focus();
+  await expect(sheet.locator('.panel__name')).toHaveText('Muzgash Skullkrak');
+  await assertStable();
+  await tab.click();
+  await expect(tab).toHaveAttribute('aria-expanded', 'false');
+  await assertStable();
+  expect((await clippedSquares(page)).count).toBe(0);
+  expect(await hasHorizontalOverflow(page)).toBe(false);
 });

@@ -248,7 +248,10 @@ public avatars).
   or similar touchscreen reports `(any-hover: none)`. Touch pointer-enter is
   ignored and still uses tap-to-inspect. In compact layouts a genuine hover
   opens the stats sheet and preserves the last hovered player when the pointer
-  leaves the small token.
+  leaves the small token. Compact Stadium reserves the stats area even when
+  collapsed, so inspection, focus and comparison cannot resize the pitch or
+  displace a pointer target. Long skill lists scroll inside the sheet. Short
+  landscape viewports retain their existing grid column beside the board.
 - **`UserMenu`'s avatar falls back to initials on load failure**, not just on
   absence — a corrupted or future-format data URL degrades the same way a
   missing one does, rather than rendering a broken image icon.
