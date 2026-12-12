@@ -368,6 +368,14 @@ test('Stadium block preview keeps outcome odds and actions reachable', async ({ 
   await square('5F').press('Enter');
   await stay.press('Enter');
   await expect(stay).toHaveCount(0);
+  // Changing one's mind before declaring the second block must leave the first intact.
+  await square('7G').click();
+  await block.click();
+  await page.locator('.piece-menu__confirm').click();
+  await expect(square('6G')).toHaveClass(/square--block-target/);
+  await page.getByRole('button', { name: 'Cancel action' }).click();
+  await expect(square('6G')).not.toHaveClass(/square--block-target/);
+  await expect(page.locator('.pitch-split-point__trigger')).toHaveCount(1);
   await square('7G').press('Enter');
   await block.locator('input').press('Space');
   await page.locator('.piece-menu__confirm').press('Enter');
