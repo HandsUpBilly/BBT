@@ -45,8 +45,7 @@ test.describe('Puzzle Creator workbench', () => {
     await playerTab.click({ force: true });
     await expect(page.getByRole('heading', { name: 'Selected Player' })).toBeVisible();
 
-    await page.getByRole('tab', { name: 'Series', exact: true }).click({ force: true });
-    await expect(page.getByLabel('Series name')).toBeVisible();
+
 
     await page.getByRole('tab', { name: /^Review/ }).click({ force: true });
     await expect(page.getByRole('heading', { name: 'Review Draft' })).toBeVisible();
@@ -54,5 +53,9 @@ test.describe('Puzzle Creator workbench', () => {
 
     await page.getByRole('tab', { name: 'Roster', exact: true }).click({ force: true });
     await expect(page.getByRole('heading', { name: 'Player Roster' })).toBeVisible();
+
+    await page.getByRole('tab', { name: 'Series Creator', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Series Creator' })).toBeVisible();
+    await expect(page.getByLabel('Title', { exact: true })).toBeVisible();
   });
 });
