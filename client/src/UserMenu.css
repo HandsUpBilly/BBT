@@ -209,3 +209,8 @@
     min-width: 0;
   }
 }
+
+@media (pointer: coarse), (max-width: 1024px) {
+  .user-menu .user-menu__item { min-height: 44px; }
+  .user-menu .user-menu__dropdown { max-height: calc(100dvh - 72px - env(safe-area-inset-top)); overflow-y: auto; }
+}

@@ -56,7 +56,7 @@ test.describe('action log', () => {
     await page.locator('.action-log-menu__trigger').tap();
     await expect(page.locator('.action-log-menu__dropdown')).toBeVisible();
 
-    await page.locator('.status-strip').tap();
+    await page.locator('.hud').tap({ position: { x: 2, y: 2 } });
     await expect(page.locator('.action-log-menu__dropdown')).toBeHidden();
   });
 
