@@ -1,21 +1,28 @@
 import { expect, test, type Page } from '@playwright/test';
-import { boxOf, clippedSquares, hasHorizontalOverflow, signInAsGuest } from './helpers';
+import { boxOf, canHover, clippedSquares, hasHorizontalOverflow, signInAsGuest, startScenario } from './helpers';
 
 async function toggle(page: Page, name: string) {
   await page.getByRole('button', { name: /Player menu for/ }).click();
   await page.getByRole('menuitem', { name, exact: true }).click();
 }
 
-test('Classic default, saved preference, temporary links and Free Play', async ({ page }) => {
+test('Stadium default, saved preference, temporary links and Free Play', async ({ page }) => {
   await page.goto('/');
   const selector = page.getByRole('group', { name: 'Interface' });
   await expect(selector.getByRole('button')).toHaveCount(2);
-  await expect(selector.getByRole('button', { name: 'Classic' })).toHaveAttribute('aria-pressed', 'true');
-  await selector.getByRole('button', { name: 'Stadium' }).click();
+  const stadium = selector.getByRole('button', { name: 'Stadium' });
+  const classic = selector.getByRole('button', { name: 'Classic' });
+  await expect(stadium).toHaveAttribute('aria-pressed', 'true');
+  await classic.click();
   await page.reload();
-  await expect(page.locator('[data-stadium]')).toBeVisible();
+  await expect(classic).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('/?view=stadium');
+  await expect(stadium).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('/');
+  await expect(classic).toHaveAttribute('aria-pressed', 'true');
+  await stadium.click();
   await page.goto('/?view=classic');
-  await expect(page.locator('[data-stadium]')).toHaveCount(0);
+  await expect(classic).toHaveAttribute('aria-pressed', 'true');
   await page.goto('/');
   await signInAsGuest(page, 'Stadium Tester');
   await expect(page.locator('.stadium-hero')).toBeVisible();
@@ -88,6 +95,7 @@ test('a plotted move survives floodlight and interface changes', async ({ page }
 });
 
 test('an old Arena link opens Stadium with flat tokens, zoom and replay', async ({ page }) => {
+  test.setTimeout(120_000);
   await page.goto('/?view=arena');
   await signInAsGuest(page, 'Replay Tester');
   const selector = page.getByRole('group', { name: 'Interface' });
@@ -170,16 +178,171 @@ test('an old Arena link opens Stadium with flat tokens, zoom and replay', async 
   await expect(page.locator('.stadium-finish__lights')).toBeVisible();
   expect(await hasHorizontalOverflow(page)).toBe(false);
   await expect(replay.locator('canvas')).toHaveCount(0);
-  await expect(replay.locator('.film-player img').first()).toBeVisible();
+  const modes = replay.getByRole('group', { name: 'Replay mode' });
+  await expect(modes.getByRole('button').first()).toHaveText('Routes');
+  await expect(modes.getByRole('button', { name: 'Routes' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(replay.locator('.play-diagram__svg')).toBeVisible();
+  await expect(replay.locator('.stadium-film__screen')).toHaveCount(0);
+  const route = replay.locator('[data-route-kind="movement"]').first();
+  const points = await route.getAttribute('points');
+  expect(points?.split(' ').length).toBeGreaterThan(1);
   const slider = replay.getByRole('slider',{name:'Replay step'});
+  await expect(slider).toHaveValue('1');
   const total = Number(await slider.getAttribute('max'));
-  expect(total).toBeGreaterThan(0);
+  expect(total).toBeGreaterThan(1);
   await replay.getByRole('button',{name:'Replay',exact:true}).click();
-  await expect(slider).toHaveValue('0');
-  await expect.poll(async () => Number(await slider.inputValue())).toBeGreaterThan(0);
+  await expect.poll(async () => Number(await slider.inputValue())).toBeGreaterThan(1);
   await replay.getByRole('button',{name:'Pause',exact:true}).click();
-  await replay.getByRole('button',{name:'Routes',exact:true}).click();
-  await expect(replay.locator('.play-diagram')).toBeVisible();
-  await replay.getByRole('button',{name:'Pitch',exact:true}).click();
-  await expect(replay.locator('.stadium-film__screen')).toBeVisible();
+  await expect(replay.locator('.play-diagram__cursor')).toBeVisible();
+  await expect(route).toHaveAttribute('points', points!);
+  const paused = await slider.inputValue();
+  await modes.getByRole('button',{name:'Pitch',exact:true}).click();
+  await expect(replay.locator('.film-player img').first()).toBeVisible();
+  await expect(slider).toHaveValue(paused);
+  await modes.getByRole('button',{name:'Routes',exact:true}).click();
+  await slider.press('End');
+  await expect(slider).toHaveValue(String(total));
+  await expect(route).toHaveAttribute('points', points!);
+  await slider.press('Home');
+  await expect(slider).toHaveValue('1');
+  await expect(replay.locator('.play-diagram__cursor')).toHaveCount(0);
+  await expect(route).toHaveAttribute('points', points!);
+});
+
+test('the scored universe card keeps its next action aligned, visible and focused', async ({ page }) => {
+  await page.goto('/?view=stadium');
+  await expect(page.locator('.view-switch')).toBeVisible();
+  await page.evaluate(async () => {
+    document.getElementById('root')!.style.display = 'none';
+    const fixture = '/src/test/stadiumResultFixture.tsx';
+    await import(fixture);
+  });
+  const result = page.getByRole('dialog', { name: 'Universe 1.1 scored' });
+  const play = result.getByRole('button', { name: 'Play universe 1.2' });
+  await expect(play).toBeFocused();
+  await expect(result.locator('.block-die-icon__art')).toBeVisible();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Escape');
+  await expect(play).toBeFocused();
+  for (const size of [page.viewportSize()!, { width: 320, height: 568 }, { width: 568, height: 320 }]) {
+    await page.setViewportSize(size);
+    const card = await boxOf(result);
+    const button = await boxOf(play);
+    const row = await boxOf(result.locator('.universe-outcome'));
+    expect(card.width).toBeLessThanOrEqual(441);
+    expect(card.top).toBeGreaterThanOrEqual(0);
+    expect(card.bottom).toBeLessThanOrEqual(size.height + 1);
+    expect(Math.abs(row.left - button.left)).toBeLessThan(2);
+    expect(Math.abs(row.right - button.right)).toBeLessThan(2);
+    expect(button.height).toBeGreaterThanOrEqual(44);
+    expect(button.bottom).toBeLessThanOrEqual(card.bottom);
+    expect(await result.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  }
+  await play.click();
+  await expect(result).toHaveCount(0);
+});
+
+test('Stadium block preview keeps outcome odds and actions reachable', async ({ page }) => {
+  test.setTimeout(120_000);
+  await startScenario(page, /Loose Ball on the Goal Line|Things are getting serious/, 'Preview Tester');
+  await expect(page.locator('[data-stadium]')).toBeVisible();
+  await page.locator('.square[data-square="7F"]').press('Enter');
+  const playerName = page.locator('.piece-menu__identity strong');
+  await expect(playerName).toBeVisible();
+  expect(await playerName.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  const block = page.locator('.piece-menu__item', { hasText: 'Block' });
+  await block.locator('input').check({ force: true });
+  await expect(block.locator('input')).toBeChecked();
+  await page.locator('.piece-menu__confirm').press('Enter');
+  const target = page.locator('.square[data-square="6F"]');
+  await expect(target).toHaveClass(/square--block-target/);
+  const boardBeforeComparison = await boxOf(page.locator('.pitch__grid'));
+  // Move off the picker and onto the target after the picker restores focus.
+  await expect(page.locator('.piece-menu')).toHaveCount(0);
+  await page.locator('.square[data-square="7F"]').focus();
+  await target.focus();
+  await expect(target).toBeFocused();
+  const sheet = page.locator('.info-sheet');
+  const cards = (await sheet.isVisible() ? sheet : page.locator('.side-col--right')).locator('.panel');
+  await expect(cards).toHaveCount(2);
+  expect(await boxOf(page.locator('.pitch__grid'))).toEqual(boardBeforeComparison);
+  if (await page.locator('.info-sheet').isVisible()) {
+    const stats = await Promise.all([0, 1].map(async index => {
+      const card = cards.nth(index);
+      const name = await boxOf(card.locator('.panel__name'));
+      const line = await boxOf(card.locator('.panel__stats'));
+      expect(name.bottom).toBeLessThanOrEqual(line.top + 1);
+      expect((await boxOf(card.locator('.panel__role-tag'))).bottom).toBeLessThanOrEqual(name.top + 1);
+      return line;
+    }));
+    expect(Math.abs(stats[0].top - stats[1].top)).toBeLessThan(1);
+  }
+  await target.click({ force: true });
+  const preview = page.locator('.block-split');
+  const play = preview.getByRole('button', { name: 'Play outcomes' });
+  await expect(play).toBeVisible({ timeout: 30_000 });
+  await expect(preview.locator('.block-split__row--dead .block-split__chance')).toBeVisible();
+  await expect(preview.locator('.block-split__dice-graphic .block-die-icon').first()).toBeVisible();
+  for (const size of [page.viewportSize()!, { width: 568, height: 320 }]) {
+    await page.setViewportSize(size);
+    await preview.evaluate(el => { el.scrollTop = 0; });
+    await expect(play).toBeInViewport({ ratio: 0.99 });
+    await expect(preview.getByRole('button', { name: 'Cancel' })).toBeInViewport({ ratio: 0.99 });
+    expect(await preview.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  }
+  await play.click();
+  await expect(preview).toHaveCount(0);
+  const intro = page.locator('.universe-intro');
+  await expect(intro).toBeVisible();
+  const outcomes = intro.locator('.universe-outcome');
+  await expect(outcomes).toHaveCount(2);
+  await expect(outcomes.first()).toContainText('Pushed + Down');
+  await expect(outcomes.last()).toContainText('Universe 2');
+  await page.keyboard.press('Escape');
+  await expect(intro).toHaveCount(0);
+});
+
+test('compact player stats keep the inspected square under the pointer', async ({ page }) => {
+  test.setTimeout(90_000);
+  // Both layouts have room above the pitch minimum. A sheet that grows on
+  // inspection would borrow height from the board on either one.
+  const mouse = await canHover(page);
+  await page.setViewportSize(mouse ? { width: 800, height: 1050 } : { width: 390, height: 844 });
+  await startScenario(page, /Loose Ball on the Goal Line|Things are getting serious/, 'Stats Tester');
+  await expect(page.locator('[data-stadium]')).toBeVisible();
+  const grid = page.locator('.pitch__grid');
+  const sheet = page.getByRole('region', { name: 'Player details' });
+  const tab = sheet.locator('.info-sheet__tab');
+  const player = page.locator('.square[data-square="6F"]');
+  await expect(sheet).toBeVisible();
+  await expect(tab).toHaveAttribute('aria-expanded', 'false');
+  const pitchBefore = await boxOf(grid);
+  const cellBefore = await boxOf(player);
+  const sheetBefore = await boxOf(sheet);
+  const x = cellBefore.left + cellBefore.width / 2;
+  const y = cellBefore.top + cellBefore.height / 2;
+  const assertStable = async () => {
+    expect(await boxOf(grid)).toEqual(pitchBefore);
+    expect(await boxOf(player)).toEqual(cellBefore);
+    expect(await boxOf(sheet)).toEqual(sheetBefore);
+    expect(await page.evaluate(({ x, y }) =>
+      document.elementFromPoint(x, y)?.closest('.square')?.getAttribute('data-square'),
+    { x, y })).toBe('6F');
+  };
+  if (mouse) await page.mouse.move(x, y);
+  else await page.touchscreen.tap(x, y);
+  await expect(tab).toHaveAttribute('aria-expanded', 'true');
+  await expect(sheet.locator('.panel__name')).toHaveText('Nobgul Linebasher');
+  await expect(sheet.locator('.panel__stat-label')).toHaveText(['MA', 'ST', 'AG', 'PA', 'AV']);
+  await expect(sheet.locator('.panel__stats')).toBeInViewport();
+  await assertStable();
+  // Focus uses the same inspection path, even without a mouse or pen.
+  await page.locator('.square[data-square="6G"]').focus();
+  await expect(sheet.locator('.panel__name')).toHaveText('Muzgash Skullkrak');
+  await assertStable();
+  await tab.click();
+  await expect(tab).toHaveAttribute('aria-expanded', 'false');
+  await assertStable();
+  expect((await clippedSquares(page)).count).toBe(0);
+  expect(await hasHorizontalOverflow(page)).toBe(false);
 });

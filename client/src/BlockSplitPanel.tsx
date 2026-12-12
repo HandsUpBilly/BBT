@@ -1,4 +1,5 @@
-import { useId } from 'react';
+import { useContext, useId } from 'react';
+import { StadiumContext } from './stadium/context';
 import { blockStateProbabilities, type BlockResolution } from './blockBranching';
 import { BOARD_STATE_LABELS } from './branchRun';
 import { BLOCK_OUTCOME_FACES } from './bfs';
@@ -45,6 +46,7 @@ export function BlockSplitPanel({
   attackerStrength, attackerAssists, defenderStrength, defenderAssists,
   diceCount, picker, resolution, onAccept, onReject,
 }: Props) {
+  const stadium = useContext(StadiumContext);
   const titleId = useId();
   const ref = useModalFocus<HTMLDivElement>(onReject);
 
@@ -69,10 +71,11 @@ export function BlockSplitPanel({
         aria-labelledby={titleId}
         tabIndex={-1}
       >
+        {stadium && <span className="block-split__kicker">Block preview</span>}
         <h2 id={titleId} className="modal__title">{attackerName} blocks {defenderName}</h2>
         <BlockDiceGraphic
           count={diceCount} favor={picker}
-          className="block-split__dice-graphic" size={64}
+          className="block-split__dice-graphic" size={stadium ? undefined : 64}
         />
         <p className="block-split__possible">Possible outcomes</p>
 
@@ -104,31 +107,41 @@ export function BlockSplitPanel({
                 <strong>{BOARD_STATE_LABELS[state.kind]}</strong>
                 <small>{state.faces.map(face => BLOCK_FACE_LABELS[face]).join(', ')}</small>
               </span>
+              {stadium && <ChanceBar value={probabilities[i]} />}
               <span className="block-split__row-prob">{pct(probabilities[i])}</span>
             </div>
           ))}
           {deadFaceCount > 0 && (
             <div className="block-split__row block-split__row--dead">
               <span className="block-split__row-label">
-                <strong>Turnover: drive ends here</strong>
+                <strong>{stadium ? 'Turnover' : 'Turnover: drive ends here'}</strong>
                 <small>{turnoverFaces.map(face => BLOCK_FACE_LABELS[face]).join(', ')}</small>
               </span>
+              {stadium && <ChanceBar value={deadProbability} />}
               <span className="block-split__row-prob">{pct(deadProbability)}</span>
             </div>
           )}
         </div>
 
         <p className="block-split__note">
-          PARALLEL UNIVERSES: Each live result creates a new board. These
-          percentages treat every result as equal. They change when one
-          continuation becomes stronger than another.
+          {stadium
+            ? 'Each live result opens a universe. The odds assume equal chances of success and update as you play.'
+            : 'PARALLEL UNIVERSES: Each live result creates a new board. These percentages treat every result as equal. They change when one continuation becomes stronger than another.'}
         </p>
 
         <div className="submit-modal__actions">
-          <button className="modal__roll-btn" onClick={onAccept}>Progress</button>
+          <button className="modal__roll-btn" onClick={onAccept}>{stadium ? 'Play outcomes' : 'Progress'}</button>
           <button className="modal__continue-btn" onClick={onReject}>Cancel</button>
         </div>
       </div>
     </div>
+  );
+}
+
+function ChanceBar({ value }: { value: number }) {
+  return (
+    <span className="block-split__chance" aria-hidden="true">
+      <span style={{ width: `${value * 100}%` }} />
+    </span>
   );
 }

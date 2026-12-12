@@ -86,11 +86,13 @@ interface Props {
   caption?: ReactNode;
   scenario: Scenario;
   actionLog: readonly DiagramLogEntry[];
+  activePosition?: Position;
   /** The pitch orientation the run was reviewed under. Defaults to landscape. */
   orientation?: PitchOrientation;
 }
 
-export function PlayDiagram({ caption, scenario, actionLog, orientation = 'landscape' }: Props) {
+export function PlayDiagram({ caption, scenario, actionLog, activePosition, orientation = 'landscape' }: Props) {
+  const cursor = activePosition && point(activePosition, orientation);
   const markerPrefix = useId().replaceAll(':', '');
   const movementMarker = `${markerPrefix}-movement-arrow`;
   const ballMarker = `${markerPrefix}-ball-arrow`;
@@ -264,6 +266,12 @@ export function PlayDiagram({ caption, scenario, actionLog, orientation = 'lands
             );
           })}
         </g>
+        {cursor && (
+          <g className="play-diagram__cursor" aria-hidden="true" fill="none">
+            <circle cx={cursor.x} cy={cursor.y} r="10" stroke="#091713" strokeWidth="5" />
+            <circle cx={cursor.x} cy={cursor.y} r="10" stroke="#ffd071" strokeWidth="2.8" />
+          </g>
+        )}
       </svg>
       <figcaption>{caption ?? 'Starting formation and every route committed in this run.'}</figcaption>
     </figure>

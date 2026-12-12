@@ -15,7 +15,7 @@
     "block",
     "blitz"
   ],
-  "freePlay": false,
+  "freePlay": true,
   "published": true,
   "ballPosition": null,
   "pieces": [
@@ -425,6 +425,28 @@
       "position": {
         "col": 12,
         "row": 5
+      },
+      "hasBall": false
+    },
+    {
+      "id": "scenario-008-b11",
+      "team": "black-orc",
+      "role": "goblin",
+      "name": "Nizz Grubsnatcher",
+      "ma": 6,
+      "st": 2,
+      "ag": 3,
+      "pa": 4,
+      "av": 7,
+      "skills": [
+        "Dodge",
+        "Right Stuff",
+        "Stunty",
+        "Thick Skull"
+      ],
+      "position": {
+        "col": 5,
+        "row": 7
       },
       "hasBall": false
     }

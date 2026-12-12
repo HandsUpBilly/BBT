@@ -269,6 +269,66 @@
         "row": 2
       },
       "hasBall": false
+    },
+    {
+      "id": "b7",
+      "team": "black-orc",
+      "role": "black-orc",
+      "name": "Uzgul Grimtusk",
+      "ma": 4,
+      "st": 4,
+      "ag": 2,
+      "pa": 5,
+      "av": 9,
+      "skills": [
+        "Brawler",
+        "Grab"
+      ],
+      "position": {
+        "col": 6,
+        "row": 6
+      },
+      "hasBall": false
+    },
+    {
+      "id": "b8",
+      "team": "black-orc",
+      "role": "black-orc",
+      "name": "Kragga Chainfist",
+      "ma": 4,
+      "st": 4,
+      "ag": 2,
+      "pa": 5,
+      "av": 9,
+      "skills": [
+        "Brawler",
+        "Grab"
+      ],
+      "position": {
+        "col": 1,
+        "row": 0
+      },
+      "hasBall": false
+    },
+    {
+      "id": "b9",
+      "team": "black-orc",
+      "role": "black-orc",
+      "name": "Borzag Blackhide",
+      "ma": 4,
+      "st": 4,
+      "ag": 2,
+      "pa": 5,
+      "av": 9,
+      "skills": [
+        "Brawler",
+        "Grab"
+      ],
+      "position": {
+        "col": 8,
+        "row": 7
+      },
+      "hasBall": false
     }
   ]
 }
