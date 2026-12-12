@@ -1,12 +1,14 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ActionLogEntry, Position, Scenario } from '../types';
-import type { ArenaSession } from './context';
+import type { StadiumSession } from './context';
 import { PlayDiagram } from '../PlayDiagram';
-import { Model } from './Model';
+import { playerPortraitFor } from '../playerPortraits';
+import type { PitchOrientation } from '../Pitch';
 import { benchmarks, onPitch, storyboard } from './storyboard';
 
 interface Props {
-  session: ArenaSession;
+  session: StadiumSession;
+  orientation?: PitchOrientation;
   scenario: Scenario;
   log: ActionLogEntry[];
   describe: (e: ActionLogEntry) => string;
@@ -21,7 +23,7 @@ const routine = (e: ActionLogEntry) => e.kind === 'move' && !e.isGfi && e.dodgeT
 
 // Replaying a submitted score must never alter either its ledger or the board.
 // The comparison uses only the public route recorded with a ranked score.
-export function Film({ session, scenario, log, describe }: Props) {
+export function Film({ session, scenario, log, describe, orientation }: Props) {
   const frames = useMemo(() => storyboard(scenario, log), [scenario,log]);
   const { leader, personal } = benchmarks(session.rankings ?? [], session.localIds, session.userId);
   const [tab, setTab] = useState<'film'|'routes'|'compare'>('film');
@@ -55,45 +57,34 @@ export function Film({ session, scenario, log, describe }: Props) {
   useLayoutEffect(() => {
     if (!session.motion || !running || !entry || !field.current
       || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    const actor = field.current.querySelector('.film-player--active canvas');
-    const action = entry.kind === 'move' ? 'run' :
-      entry.kind === 'block' || entry.kind === 'foul' ? 'hit' :
-      entry.kind === 'pass-catch' ? 'ready' : 'throw';
-    const duration = Math.min(520,delay*.92);
-    const id = requestAnimationFrame(() => {
-      actor?.dispatchEvent(new CustomEvent('arena-pose',{detail:{action, duration}}));
-    });
+    const duration = Math.min(520, delay * .92);
     const ball = field.current.querySelector<HTMLElement>('.film-ball');
     const flight = entry.kind === 'pass' && ball?.animate ? ball.animate([
       { ...place(entry.from), scale: '1' },
       { left: (x(entry.from)+x(entry.to))/2+'%', top: Math.max(2,(y(entry.from)+y(entry.to))/2-14)+'%', scale: '1.6' },
       { ...place(entry.to), scale: '1' },
     ],{ duration, easing: 'ease-in-out' }) : null;
-    return () => {
-      cancelAnimationFrame(id);
-      flight?.cancel();
-      actor?.dispatchEvent(new CustomEvent('arena-pose',{detail:{duration:0}}));
-    };
+    return () => flight?.cancel();
   }, [session.motion,running,entry,delay]);
 
   const seek = (step: number) => { setRunning(false); setStep(step); };
   const show = (next: typeof tab) => { setRunning(false); setTab(next); };
   const mode = frames ? tab : tab === 'film' ? 'routes' : tab;
   return (
-    <section className="arena-film" aria-label="Review your play">
-      <header className="arena-film__header">
+    <section className="stadium-film" aria-label="Review your play">
+      <header className="stadium-film__header">
         <strong>{best ? 'New personal best' : session.compare ? 'Your score' : 'This line'} · {pct(probability)}</strong>
         <div role="group" aria-label="Replay mode">
-          {frames && <button type="button" aria-pressed={mode === 'film'} onClick={() => show('film')}>3D</button>}
+          {frames && <button type="button" aria-pressed={mode === 'film'} onClick={() => show('film')}>Pitch</button>}
           <button type="button" aria-pressed={mode === 'routes'} onClick={() => show('routes')}>Routes</button>
           {canCompare && <button type="button" aria-pressed={mode === 'compare'} onClick={() => show('compare')}>Compare</button>}
         </div>
       </header>
       {mode === 'compare' && leader ? (
-        <div className="arena-comparison">
-          <PlayDiagram scenario={scenario} actionLog={log} caption={'Your route · '+pct(probability)} />
+        <div className="stadium-comparison">
+          <PlayDiagram scenario={scenario} orientation={orientation} actionLog={log} caption={'Your route · '+pct(probability)} />
           {leader.playLog?.length
-            ? <PlayDiagram scenario={scenario} actionLog={leader.playLog}
+            ? <PlayDiagram scenario={scenario} orientation={orientation} actionLog={leader.playLog}
                 caption={'Top route · '+leader.name+' · '+pct(leader.probability)} />
             : <p>Top score · {leader.name} · {pct(leader.probability)}. No route was saved with this score.</p>}
           {personal && <p>Your previous best · {pct(personal.probability)}</p>}
@@ -101,21 +92,22 @@ export function Film({ session, scenario, log, describe }: Props) {
       ) : (
         <>
           {mode === 'film' && current ? (
-            <div className="arena-film__screen" data-running={running}>
-              <div className="arena-film__pitch" ref={field}
+            <div className="stadium-film__screen" data-running={running}>
+              <div className="stadium-film__pitch" ref={field}
                 style={{ transform:angle, transitionDuration: Math.min(480,delay)+'ms' }} aria-hidden="true">
                 {current.players.map(p => (
                   <div key={p.id} className={'film-player'+(p.id === current.actor ? ' film-player--active' : '')}
                     style={{ ...place(p.position), opacity: onPitch(p.position) ? 1 : 0,
                       transitionDuration: Math.min(400,delay*.92)+'ms' }}>
-                    <Model team={p.team} role={p.role} down={p.down} carrier={p.hasBall} size={88} />
+                    <img src={playerPortraitFor(p.team, p.role)} alt="" draggable={false}
+                      data-team={p.team} data-down={p.down} />
                   </div>
                 ))}
                 {current.ball && onPitch(current.ball) && <i className="film-ball" style={place(current.ball)} />}
               </div>
             </div>
-          ) : <PlayDiagram scenario={scenario} actionLog={log.slice(0,n)} caption="Plotted route" />}
-          <div className="arena-film__controls">
+          ) : <PlayDiagram scenario={scenario} orientation={orientation} actionLog={log.slice(0,n)} caption="Plotted route" />}
+          <div className="stadium-film__controls">
             <button type="button" onClick={() => {
               if (complete && !running) setStep(0);
               setRunning(!running);

@@ -7,53 +7,41 @@ Primary files:
 - `client/src/UserMenu.tsx`
 - `client/src/types.ts`
 
-## Classic, Stadium and Arena
+## Classic and Stadium
 
-The opt-in Stadium UI uses the same App instance, identity, scenario data,
-pitch controls, progress and game engine as Classic. Select it at sign-in,
-on the home masthead, or from the player menu. The desktop pitch also has
-a switch in its right rail. The default is Classic. Explicit choices of
-interface, camera and motion live in `bbt.presentation.v1` on this browser.
-A link with `?view=arena`, `?view=stadium` or `?view=classic` previews a view without
-changing the saved default. The switch works even without storage.
+Both interfaces share one App, identity, controller, active branch and plotted
+route. Classic remains the default. Switch at sign-in, in the home masthead,
+in the player menu or in Stadium's desktop rail. Explicit interface, light
+and motion choices live in `bbt.presentation.v1` on this browser. A link with
+`?view=stadium` or `?view=classic` previews a view without changing the saved
+default. Old `?view=arena` links and Arena preferences open Stadium. The
+switch also works in memory when local storage is blocked.
 
-Stadium draws a formation preview from the currently visible scenarios.
-Its 3D table uses a perspective transform on the actual pitch and locally
-shaded, depth-tested miniature sculpts inside Detailed tokens. Overhead
-restores a flat board and Detailed portraits. Tactical and Plain styles,
-coordinates, surface and size settings work with either camera. All views
+Stadium draws a formation preview from the visible scenarios. The flat
+pitch uses the original player portraits, skill rings and markers. Tactical
+and Plain styles, surface, coordinates and board size still work. Both views
 share the same 390 keyboard-labelled squares, legal actions and confirmation
-controls. The desktop rail compares current line probability with proposed
-route probability. Do not treat either as the combined universe score.
+controls. In the player menu, Floodlights toggles the stands and illumination
+independently of Animations. Sound is opt-in per visit. The OS reduced-motion
+setting takes priority. Animation completion never dispatches a game action.
 
-Arena uses Stadium's colour scheme. Its Detailed 3D camera projects a
-jointed model into each token with a local triangle rasterizer, loaded
-on demand. The underlying portrait is the loading and canvas fallback.
-Model frames are cached up to a fixed limit. The right rail has an
-interactive miniature. The same controls appear with player stats on touch.
+Stadium offers Fit, 1.5×, 2× and Swap ends. Zoom temporarily overrides
+the saved board size until the next size change or reload. Reversal changes
+the display order of both axes and the direction of trajectory artwork.
+Keyboard and pointer handlers still receive canonical state coordinates.
+Clear route uses the normal movement rewind with targeting and resolved
+blocks excluded. On phones the shortcuts sit below the portrait pitch.
+The desktop rail shows both committed and projected line probabilities.
 
-Within Arena, Fit, 1.5× and 2× replace the saved board-size override.
-Zoom and Swap ends are session controls. Reversal changes the display
-order of both axes and the direction of the trajectory artwork. Keyboard
-and pointer handlers still receive canonical state coordinates. Clear
-route uses the normal movement rewind with targeting and resolved
-blocks excluded. The compact portrait shortcut bar sits below the pitch.
+The post-play Pitch replay uses flat portraits and reconstructs positions
+from the starting roster and the recorded action log, including each push
+link. Pitch and Routes share a timeline. The ledger and submitted score
+are independent of playback. Only a completed single-line puzzle with
+cached rankings offers leaderboard comparison. A ranked entry without a
+stored route is shown as a score only. Never compare an individual branch
+probability against a whole-policy score.
 
-Arena's post-play film reconstructs positions from the starting roster and
-the recorded action log, including each push link. The original ledger
-and submitted score are independent of playback. Only a completed
-single-line puzzle with cached rankings offers leaderboard comparison.
-A ranked entry without a stored route is shown as a score only. Never
-compare an individual branch probability against a whole-policy score.
-
-Camera controls are in the player menu, the desktop rail and compact game
-tools. Sound is opt-in per visit. The OS reduced-motion setting takes
-priority over decorative animations. Animation completion never dispatches
-a game action. The post-game diagram has a user-started Replay control,
-pause and a step slider for both an ordinary run and an individual branch.
-Only the visible route is trimmed. Scoring and submission always consume
-the complete log. The top-level App and game controllers must not be keyed
-by view. Test with `cd client && npx playwright test e2e/stadium.spec.ts
+Test with `cd client && npx playwright test e2e/stadium.spec.ts
 --project=desktop --project=iphone-se`.
 
 ## App Modes

@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ArenaContext } from './arena/context';
-import { benchmarks, storyboard } from './arena/storyboard';
+import { StadiumContext } from './stadium/context';
+import { benchmarks, storyboard } from './stadium/storyboard';
 import { PlayDiagram } from './PlayDiagram';
 import { ActionLogDetail } from './ActionLogDetail';
 import { buildMovementRoutes } from './playDiagramRoutes';
@@ -74,7 +74,7 @@ const actionLog: ActionLogEntry[] = [
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
-describe('Arena playback', () => {
+describe('Stadium playback', () => {
   it('steps through the catch and both displacements without changing an earlier frame', () => {
     const extra = { ...scenario.pieces[2], id: 'screen', name: 'Screen', position: { col: 6, row: 11 } };
     const board = { ...scenario, pieces: [...scenario.pieces,extra] };
@@ -89,19 +89,20 @@ describe('Arena playback', () => {
   });
 
   it('compares only recorded routes and keeps the film score immutable on a rewind', () => {
-    vi.spyOn(HTMLCanvasElement.prototype,'getContext').mockReturnValue(null);
     const leader = {
       id: 'someone', name: 'Other', scenarioId: scenario.id, diceCount: 1, moves: [],
       date: '2026-01-01', probability: .88, playLog: actionLog.slice(0,2),
     };
     const prior = { ...leader, id: 'mine', name: 'Me', probability: .04 };
     expect(benchmarks([leader],[]).personal).toBeUndefined();
-    const {container} = render(<ArenaContext.Provider value={{
+    const {container} = render(<StadiumContext.Provider value={{
       motion: false, rankings: [prior,leader], localIds: ['mine'], compare: true,
     }}>
       <ActionLogDetail replay scenario={scenario} actionLog={actionLog} />
-    </ArenaContext.Provider>);
+    </StadiumContext.Provider>);
     expect(screen.getByText(/New personal best/)).toBeTruthy();
+    expect(container.querySelectorAll('.film-player img')).toHaveLength(scenario.pieces.length);
+    expect(container.querySelector('canvas')).toBeNull();
     fireEvent.change(screen.getByRole('slider', { name: 'Replay step' }),{target:{ value:'0' }});
     expect(screen.getByText('Starting formation')).toBeTruthy();
     expect(container.querySelector('.submit-modal__cum-value')?.textContent).toBe('7.4%');
@@ -109,7 +110,7 @@ describe('Arena playback', () => {
     expect(screen.getByText(/Top route · Other · 88.0%/)).toBeTruthy();
     expect(screen.getByText(/previous best · 4.0%/)).toBeTruthy();
     expect(container.querySelectorAll('.play-diagram')).toHaveLength(2);
-    fireEvent.click(screen.getByRole('button',{name:'3D'}));
+    fireEvent.click(screen.getByRole('button',{name:'Pitch'}));
     expect(screen.getByText('Starting formation')).toBeTruthy();
   });
 });

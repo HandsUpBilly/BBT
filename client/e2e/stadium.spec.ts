@@ -9,6 +9,7 @@ async function toggle(page: Page, name: string) {
 test('Classic default, saved preference, temporary links and Free Play', async ({ page }) => {
   await page.goto('/');
   const selector = page.getByRole('group', { name: 'Interface' });
+  await expect(selector.getByRole('button')).toHaveCount(2);
   await expect(selector.getByRole('button', { name: 'Classic' })).toHaveAttribute('aria-pressed', 'true');
   await selector.getByRole('button', { name: 'Stadium' }).click();
   await page.reload();
@@ -16,7 +17,7 @@ test('Classic default, saved preference, temporary links and Free Play', async (
   await page.goto('/?view=classic');
   await expect(page.locator('[data-stadium]')).toHaveCount(0);
   await page.goto('/');
-  await signInAsGuest(page, 'Table Tester');
+  await signInAsGuest(page, 'Stadium Tester');
   await expect(page.locator('.stadium-hero')).toBeVisible();
   expect(await hasHorizontalOverflow(page)).toBe(false);
   await page.getByRole('tab', { name: 'Free Play' }).click();
@@ -26,7 +27,7 @@ test('Classic default, saved preference, temporary links and Free Play', async (
   await expect(page.locator('.challenge-tile').first()).toBeVisible();
 });
 
-test('a selected player survives both cameras and both interfaces', async ({ page }) => {
+test('a plotted move survives floodlight and interface changes', async ({ page }) => {
   await page.goto('/?view=stadium');
   await signInAsGuest(page, 'Pitch Tester');
   await page.getByRole('button', { name: 'Start tutorial' }).click();
@@ -35,8 +36,11 @@ test('a selected player survives both cameras and both interfaces', async ({ pag
   await page.getByRole('button', { name: 'Dismiss drill objective' }).click();
   await expect(page.locator('.square')).toHaveCount(390);
   const carrier = page.locator('.square:has(.piece--carrier)').first();
-  const figure = carrier.locator('canvas.miniature');
-  await expect(figure).toHaveAttribute('data-painted', 'true');
+  const portrait = carrier.locator('img.piece__portrait');
+  await expect(portrait).toBeVisible();
+  await expect(page.locator('.pitch canvas')).toHaveCount(0);
+  await expect(page.locator('.stadium-lamps')).toHaveCount(2);
+  const face = await portrait.getAttribute('src');
   expect(await hasHorizontalOverflow(page)).toBe(false);
   expect((await clippedSquares(page)).count).toBe(0);
   expect((await boxOf(carrier)).width).toBeGreaterThan(16);
@@ -56,33 +60,45 @@ test('a selected player survives both cameras and both interfaces', async ({ pag
     await waypoint.tap();
   }
   await expect(waypoint).toHaveClass(/square--path/);
-  await toggle(page, 'Use overhead view');
-  await expect(page.locator('.app')).toHaveAttribute('data-stadium', 'overhead');
-  await expect(figure).toHaveCount(0);
+  const menu = page.getByRole('button', { name: /Player menu for/ });
+  const lights = page.getByRole('menuitemcheckbox', { name: /Floodlights/ });
+  const bounds = await boxOf(carrier);
+  await menu.click();
+  await lights.click();
+  await expect(lights).toHaveAttribute('aria-checked', 'false');
+  await expect(page.locator('.stadium-seats')).toHaveCount(0);
+  await expect(waypoint).toHaveClass(/square--path/);
+  expect(await boxOf(carrier)).toEqual(bounds);
+  await lights.click();
+  await expect(lights).toHaveAttribute('aria-checked', 'true');
+  await menu.click();
   await toggle(page, 'Switch to Classic');
   await expect(page.locator('[data-stadium]')).toHaveCount(0);
   await expect(carrier.locator('.piece--selected')).toBeVisible();
   await expect(waypoint).toHaveClass(/square--path/);
   await toggle(page, 'Switch to Stadium');
-  await toggle(page, 'Use 3D table');
-  await expect(figure).toHaveAttribute('data-painted', 'true');
+  await expect(portrait).toHaveAttribute('src', face!);
+  await expect(page.locator('.stadium-seats')).toBeVisible();
   await expect(carrier.locator('.piece--selected')).toBeVisible();
   await expect(waypoint).toHaveClass(/square--path/);
   expect((await clippedSquares(page)).count).toBe(0);
 });
 
-test('Arena keeps coordinates playable while swapping ends and zooming', async ({ page }) => {
+test('an old Arena link opens Stadium with flat tokens, zoom and replay', async ({ page }) => {
   await page.goto('/?view=arena');
-  await signInAsGuest(page, 'Arena Tester');
+  await signInAsGuest(page, 'Replay Tester');
   const selector = page.getByRole('group', { name: 'Interface' });
-  await expect(selector.getByRole('button', { name: 'Arena' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(selector.getByRole('button', { name: 'Arena' })).toHaveCount(0);
+  await expect(selector.getByRole('button', { name: 'Stadium' })).toHaveAttribute('aria-pressed', 'true');
   expect(await hasHorizontalOverflow(page)).toBe(false);
   await page.getByRole('button', { name: 'Start tutorial' }).click();
   await page.locator('.tutorial-chooser__card').first().getByRole('button', { name: 'Play', exact: true }).click();
   await page.getByRole('button', { name: 'Dismiss drill objective' }).click();
   const carrier = page.locator('.square:has(.piece--carrier)').first();
-  const model = carrier.locator('.arena-model');
-  await expect(model).toHaveAttribute('data-painted', 'true');
+  const portrait = carrier.locator('img.piece__portrait');
+  await expect(portrait).toBeVisible();
+  const face = await portrait.getAttribute('src');
+  await expect(page.locator('.pitch canvas')).toHaveCount(0);
   const firstWidth = (await boxOf(carrier)).width;
   expect(firstWidth).toBeGreaterThan(16);
   expect((await clippedSquares(page)).count).toBe(0);
@@ -96,11 +112,7 @@ test('Arena keeps coordinates playable while swapping ends and zooming', async (
     }
   }
   if (!compact) {
-    const side = page.locator('.arena-studio canvas');
-    await expect(side).toHaveAttribute('data-painted', 'true');
-    const pixels = await side.evaluate(el => (el as HTMLCanvasElement).toDataURL());
-    await page.getByRole('button', { name: 'Turn miniature right' }).click();
-    await expect.poll(() => side.evaluate((el, before) => (el as HTMLCanvasElement).toDataURL() !== before, pixels)).toBe(true);
+    await expect(page.locator('.side-col--right .panel__portrait')).toHaveAttribute('src', face!);
   }
   await carrier.click();
   await page.locator('.piece-menu__item', { hasText: 'Move' }).first().click();
@@ -122,12 +134,10 @@ test('Arena keeps coordinates playable while swapping ends and zooming', async (
   await expect(carrier).toBeInViewport();
   await lens('Fit', 'Fit pitch');
   await lens('Swap ends');
-  await toggle(page, 'Switch to Stadium');
-  await expect(carrier.locator('canvas.miniature')).toHaveAttribute('data-painted','true');
   await toggle(page, 'Switch to Classic');
-  await expect(carrier.locator('canvas')).toHaveCount(0);
-  await toggle(page, 'Switch to Arena');
-  await expect(model).toHaveAttribute('data-painted', 'true');
+  await expect(page.locator('.stadium-seats')).toHaveCount(0);
+  await toggle(page, 'Switch to Stadium');
+  await expect(portrait).toHaveAttribute('src', face!);
   await expect(waypoint).toHaveClass(/square--path/);
   expect(await hasHorizontalOverflow(page)).toBe(false);
   await page.getByRole('button', {name: 'Clear route'}).click();
@@ -153,9 +163,11 @@ test('Arena keeps coordinates playable while swapping ends and zooming', async (
   await page.getByRole('button',{name:'Confirm Move', exact:true}).click();
   const replay = page.getByRole('region',{name:'Review your play'});
   await expect(replay).toBeVisible();
-  await expect(page.locator('.arena-finish canvas')).toHaveAttribute('data-painted','true');
+  await expect(page.locator('.stadium-finish img')).toHaveAttribute('src', face!);
+  await expect(page.locator('.stadium-finish__lights')).toBeVisible();
   expect(await hasHorizontalOverflow(page)).toBe(false);
-  await expect(replay.locator('canvas[data-painted]').first()).toBeAttached();
+  await expect(replay.locator('canvas')).toHaveCount(0);
+  await expect(replay.locator('.film-player img').first()).toBeVisible();
   const slider = replay.getByRole('slider',{name:'Replay step'});
   const total = Number(await slider.getAttribute('max'));
   expect(total).toBeGreaterThan(0);
@@ -165,6 +177,6 @@ test('Arena keeps coordinates playable while swapping ends and zooming', async (
   await replay.getByRole('button',{name:'Pause',exact:true}).click();
   await replay.getByRole('button',{name:'Routes',exact:true}).click();
   await expect(replay.locator('.play-diagram')).toBeVisible();
-  await replay.getByRole('button',{name:'3D',exact:true}).click();
-  await expect(replay.locator('.arena-film__screen')).toBeVisible();
+  await replay.getByRole('button',{name:'Pitch',exact:true}).click();
+  await expect(replay.locator('.stadium-film__screen')).toBeVisible();
 });

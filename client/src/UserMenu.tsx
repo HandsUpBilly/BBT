@@ -72,25 +72,21 @@ export function UserMenu({ display, name, avatar, country, onHelp, onSettings, o
               {country && <span className="user-menu__dropdown-country">{country}</span>}
             </span>
           </div>
-          {display && (['classic', 'stadium', 'arena'] as const).filter(view => display.view !== view).map(view => (
+          {display && (['classic', 'stadium'] as const).filter(view => display.view !== view).map(view => (
             <button key={view} type="button" className="user-menu__item" role="menuitem"
               onClick={() => {
                 display.change({ view });
                 close();
                 triggerRef.current?.focus();
               }}>
-              Switch to {view === 'classic' ? 'Classic' : view === 'stadium' ? 'Stadium' : 'Arena'}
+              Switch to {view === 'classic' ? 'Classic' : 'Stadium'}
             </button>
           ))}
           {display?.stadium && (
             <>
-              <button type="button" className="user-menu__item" role="menuitem"
-                onClick={() => {
-                  display.change({ camera: display.camera === 'table' ? 'overhead' : 'table' });
-                  close();
-                  triggerRef.current?.focus();
-                }}>
-                {display.camera === 'table' ? 'Use overhead view' : 'Use 3D table'}
+              <button type="button" className="user-menu__item" role="menuitemcheckbox"
+                aria-checked={display.lights} onClick={() => display.change({ lights: !display.lights })}>
+                Floodlights {display.lights ? 'on' : 'off'}
               </button>
               <button type="button" className="user-menu__item" role="menuitemcheckbox"
                 aria-checked={display.motion} onClick={() => display.change({ motion: !display.motion })}>

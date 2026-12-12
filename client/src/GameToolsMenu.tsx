@@ -56,13 +56,6 @@ export function GameToolsMenu({
       {open && (
         <div className="game-tools-menu__dropdown" role="menu" aria-label="Game tools">
           {display?.stadium && (
-            <button type="button" role="menuitem" onClick={() => run(() => display.change({
-              camera: display.camera === 'table' ? 'overhead' : 'table',
-            }))}>
-              {display.camera === 'table' ? 'Use overhead view' : 'Use 3D table'}
-            </button>
-          )}
-          {display?.view === 'arena' && (
             <>
               <button type="button" role="menuitem" onClick={() => run(() =>
                 display.change({ zoom: display.zoom === 2 ? 1 : 2 }))}>

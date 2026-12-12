@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState, type ReactNode } from 'react';
-import { ArenaContext } from './arena/context';
-import { Film } from './arena/Film';
+import { StadiumContext } from './stadium/context';
+import { Film } from './stadium/Film';
 import { PlayDiagram } from './PlayDiagram';
 import type { PitchOrientation } from './Pitch';
 import type { ActionLogEntry, Scenario } from './types';
@@ -78,7 +78,7 @@ function capitalize(s: string): string {
  * to read an `ActionLogEntry[]` back into a human account of the play.
  */
 export function ActionLogDetail({ replay, scenario, actionLog, diagramAside, variant = 'default', orientation }: Props) {
-  const arena = useContext(ArenaContext);
+  const session = useContext(StadiumContext);
   const riskyMoves = actionLog.filter(e =>
     e.kind === 'handoff' || e.kind === 'pass' || e.kind === 'pass-catch' || e.kind === 'block' || e.kind === 'foul' ||
     e.isGfi || e.dodgeTarget !== null || (e.kind === 'move' && !!e.pickupTarget)
@@ -90,9 +90,9 @@ export function ActionLogDetail({ replay, scenario, actionLog, diagramAside, var
   return (
     <div className={`action-log-detail action-log-detail--${variant}`}>
       <div className={`action-log-detail__diagrams${diagramAside ? ' action-log-detail__diagrams--paired' : ''}`}>
-        {arena && replay && actionLog.length > 0
+        {session && replay && actionLog.length > 0
           ? <Film key={scenario.id + JSON.stringify(actionLog.map(e => [e.kind,e.to,e.kind === 'block' && e.resolvedFace]))}
-              session={arena} scenario={scenario} log={actionLog} describe={actionLabel} />
+              session={session} orientation={orientation} scenario={scenario} log={actionLog} describe={actionLabel} />
           : replay && actionLog.length > 0
           ? <RouteReplay scenario={scenario} actionLog={actionLog} orientation={orientation} />
           : <PlayDiagram scenario={scenario} actionLog={actionLog} orientation={orientation} />}

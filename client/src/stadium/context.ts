@@ -1,7 +1,7 @@
 import { createContext } from 'react';
 import type { LeaderboardEntry, PlayerPiece } from '../types';
 
-export interface ArenaSession {
+export interface StadiumSession {
   motion: boolean;
   rankings?: LeaderboardEntry[];
   localIds: string[];
@@ -9,4 +9,4 @@ export interface ArenaSession {
   compare: boolean;
   scorer?: PlayerPiece;
 }
-export const ArenaContext = createContext<ArenaSession | null>(null);
+export const StadiumContext = createContext<StadiumSession | null>(null);

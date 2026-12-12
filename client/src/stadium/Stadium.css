@@ -22,7 +22,6 @@
 .app .view-switch button:hover { color: white; }
 .app .view-switch [aria-pressed="true"] { background: #34403d; color: white; }
 .app .view-switch button:nth-child(2)[aria-pressed="true"] { background: #f4b455; color: #151915; }
-.app .view-switch button:nth-child(3)[aria-pressed="true"] { background: #a6ead5; color: #09251e; }
 .identity-gate > .view-switch {
   position: absolute;
   z-index: 3;
@@ -288,7 +287,7 @@
   width: 68%;
   max-width: 280px;
   position: absolute;
-  transform: perspective(550px) rotateX(42deg) rotateZ(-9deg);
+  transform: scale(.84) rotate(-4deg);
   filter: drop-shadow(0 5px 0 #061411) drop-shadow(0 10px 12px #030706);
 }
 .formation span {
@@ -349,10 +348,12 @@
 @media (prefers-reduced-motion: no-preference) {
   [data-motion="on"] .formation svg { transition: transform .36s ease; }
   [data-motion="on"] :is(.series-row,.challenge-tile):is(:hover,:focus-within) .formation svg {
-    transform: perspective(550px) rotateX(10deg) rotateZ(0deg);
+    transform: scale(.95);
   }
+  [data-motion="on"][data-lights="on"] .stadium-art { animation: stadium-kickoff 800ms ease-out both; }
   [data-motion="on"] .stadium-hero__copy { animation: scenario-enter .45s ease-out both; }
 }
+@keyframes stadium-kickoff { from { filter: brightness(.68); } }
 [data-motion="off"] *, [data-motion="off"] *::before, [data-motion="off"] *::after {
   animation: none !important;
   transition: none !important;

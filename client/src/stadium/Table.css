@@ -27,23 +27,11 @@
   container-type: size;
   min-width: 0;
   min-height: 240px;
-  background:
-    radial-gradient(ellipse at 24% 0, #7cbaca32, transparent 42%),
-    radial-gradient(ellipse at 83% 0, #facb7e29, transparent 40%),
-    repeating-linear-gradient(0deg, #0003 0 2px, transparent 2px 6px),
-    repeating-linear-gradient(100deg, #8cd2c50e 0 2px, transparent 2px 10px), #0c1919;
+  background: #0c1919;
   border: 1px solid #31443f;
 }
 .app--game[data-stadium] .pitch-wrapper .pitch {
   max-inline-size: min(100cqw, calc((100cqh - var(--pitch-gutter-h) - 4px) * var(--pitch-aspect) + var(--pitch-gutter-w)));
-}
-.app--game[data-stadium="table"] .pitch-wrapper:not(.pitch-wrapper--large) .pitch {
-  --zoom: 1;
-  transform: perspective(300cqh) rotateX(18deg) scale(calc(.94 * var(--zoom)));
-}
-.app--game[data-stadium="table"] .pitch-wrapper.pitch-wrapper--small .pitch { --zoom: .78; }
-.app--game[data-stadium="table"] .pitch-wrapper--large .pitch {
-  transform: perspective(450cqh) rotateX(10deg) scale(1.35);
 }
 .app--game[data-stadium] .pitch__grid {
   border-color: #dec493;
@@ -55,9 +43,6 @@
   inset: 0;
   pointer-events: none;
   z-index: 1;
-  background:
-    radial-gradient(ellipse at 45% 45%, transparent 44%, #05171150 110%),
-    linear-gradient(135deg, #d5fff913, transparent 35%, transparent 70%, #ffc2810d);
   box-shadow: inset 0 0 16px #00100744;
 }
 .app--game[data-stadium] :is(.pitch__row-label, .pitch__col-label) {
@@ -86,13 +71,6 @@
   box-shadow: 0 0 0 2px #fff4b6, 0 0 0 4px #ffaa44, 0 0 16px #ffb343;
 }
 .app--game[data-stadium] .piece--carrier:not(.piece--selected) { box-shadow: 0 0 0 2px #ffb948, 0 0 9px #ffc453; }
-.app--game[data-stadium] .piece--activated .miniature { filter: saturate(.35); }
-.miniature { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.piece__portrait-frame:has(.miniature[data-painted]) {
-  background: radial-gradient(ellipse at 50% 80%, #153228, #081111);
-  box-shadow: inset 0 0 0 1px #faedbb85;
-}
-.piece__portrait-frame:has(.miniature[data-painted]) :is(.piece__portrait,.piece__team-tint) { visibility: hidden; }
 .stadium-flight {
   position: absolute;
   z-index: 19;
@@ -106,7 +84,6 @@
   border: 1px solid #ffebbd;
   border-radius: 50%;
 }
-.app--game[data-stadium] .side-col--right { width: clamp(196px, 17vw, 270px); gap: 10px; }
 .app--game[data-stadium] .panel--empty { display: none; }
 .touchline {
   flex: none;
@@ -114,18 +91,8 @@
   width: 100%;
   gap: 8px;
 }
-.touchline .view-switch, .touchline__camera { display: flex; }
-.touchline .view-switch button, .touchline__camera button { flex: 1; }
-.app[data-stadium] .touchline__camera button {
-  cursor: pointer;
-  color: var(--color-text-muted);
-  font: 600 .95rem var(--font-display);
-  background: var(--color-surface-1);
-  border: 1px solid var(--color-border);
-  border-radius: 3px;
-  min-height: 44px;
-}
-.app[data-stadium] .touchline__camera [aria-pressed="true"] { border-color: #8cc3ae; color: #c7f6e2; background: #1e4034; }
+.touchline .view-switch { display: flex; }
+.touchline .view-switch button { flex: 1; }
 .touchline__summary {
   padding: 14px;
   background: linear-gradient(130deg, #203830, #10221e);
@@ -163,26 +130,15 @@
 .app--compact.app--game[data-stadium] .pitch-wrapper { padding: 3px; }
 .app--compact.app--game[data-stadium] .hud__objective { font-size: .9rem; }
 .app--compact.app--game[data-stadium] .user-menu__item { min-height: 44px; }
-.app--compact.app--game[data-stadium="table"] .pitch-wrapper:not(.pitch-wrapper--large) .pitch {
-  transform: perspective(520cqh) rotateX(7deg) scale(calc(.985 * var(--zoom)));
-}
-@media (orientation: portrait) {
-  .app--compact.app--game[data-stadium] .game-area { min-height: min(520px, 151vw); }
-}
 @media (prefers-reduced-motion: no-preference) {
-  .app[data-motion="on"] .pitch { transition: transform 300ms ease-out; }
   .app[data-motion="on"] .touchline__bar span { transition: width 170ms ease-out; }
   .app[data-motion="on"] :is(.square__roll-die, .square__block-dice) { animation: stadium-die .32s ease-out; }
-  .app[data-motion="on"] :is(.piece--selected, .piece--carrier):not(.piece--down) .miniature {
-    animation: stadium-ready 2.8s ease-in-out infinite;
-  }
   .app[data-motion="on"] .submit-modal__masthead-art { animation: stadium-score .48s ease-out; }
 }
-@keyframes stadium-ready { 50% { transform: translateY(-3%) scale(1.035); } }
 @keyframes stadium-die {
-  from { rotate: x 100deg; scale: .8; }
-  70% { rotate: x -15deg; scale: 1.08; }
-  to { rotate: x 0deg; scale: 1; }
+  from { opacity: .5; scale: .8; }
+  70% { scale: 1.08; }
+  to { scale: 1; }
 }
 @keyframes stadium-score { from { opacity: .3; transform: scale(.91); } }
 
