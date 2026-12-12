@@ -434,6 +434,28 @@
         "row": 6
       },
       "hasBall": false
+    },
+    {
+      "id": "scenario-009-b11",
+      "team": "black-orc",
+      "role": "goblin",
+      "name": "Nizz Grubsnatcher",
+      "ma": 6,
+      "st": 2,
+      "ag": 3,
+      "pa": 4,
+      "av": 7,
+      "skills": [
+        "Dodge",
+        "Right Stuff",
+        "Stunty",
+        "Thick Skull"
+      ],
+      "position": {
+        "col": 3,
+        "row": 7
+      },
+      "hasBall": false
     }
   ]
 }

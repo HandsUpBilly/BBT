@@ -171,6 +171,26 @@
         "row": 14
       },
       "hasBall": false
+    },
+    {
+      "id": "b4",
+      "team": "black-orc",
+      "role": "black-orc",
+      "name": "Uzgul Grimtusk",
+      "ma": 4,
+      "st": 4,
+      "ag": 2,
+      "pa": 5,
+      "av": 9,
+      "skills": [
+        "Brawler",
+        "Grab"
+      ],
+      "position": {
+        "col": 0,
+        "row": 11
+      },
+      "hasBall": false
     }
   ]
 }

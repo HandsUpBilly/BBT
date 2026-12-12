@@ -1,6 +1,6 @@
 // GENERATED FILE — do not edit.
 // Produced by scripts/generate-scenario-seed.mjs from:
-//   client/src/scenarios/*.json  (22 files)
+//   client/src/scenarios/*.json  (23 files)
 //   client/src/series/*.json  (3 files)
 // Regenerate with: npm run generate:seed
 
@@ -200,6 +200,46 @@ export const STATIC_SCENARIOS = [
           "row": 2
         },
         "hasBall": false
+      },
+      {
+        "id": "b5",
+        "team": "black-orc",
+        "role": "black-orc",
+        "name": "Uzgul Grimtusk",
+        "ma": 4,
+        "st": 4,
+        "ag": 2,
+        "pa": 5,
+        "av": 9,
+        "skills": [
+          "Brawler",
+          "Grab"
+        ],
+        "position": {
+          "col": 6,
+          "row": 4
+        },
+        "hasBall": false
+      },
+      {
+        "id": "b6",
+        "team": "black-orc",
+        "role": "black-orc",
+        "name": "Kragga Chainfist",
+        "ma": 4,
+        "st": 4,
+        "ag": 2,
+        "pa": 5,
+        "av": 9,
+        "skills": [
+          "Brawler",
+          "Grab"
+        ],
+        "position": {
+          "col": 1,
+          "row": 1
+        },
+        "hasBall": false
       }
     ]
   },
@@ -396,6 +436,57 @@ export const STATIC_SCENARIOS = [
           "row": 24
         },
         "hasBall": false
+      },
+      {
+        "id": "h5",
+        "team": "human",
+        "role": "lineman",
+        "name": "Wilhelm Ironside",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 8,
+        "skills": [],
+        "position": {
+          "col": 13,
+          "row": 22
+        },
+        "hasBall": false
+      },
+      {
+        "id": "h6",
+        "team": "human",
+        "role": "lineman",
+        "name": "Gustav Hammerfall",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 8,
+        "skills": [],
+        "position": {
+          "col": 6,
+          "row": 19
+        },
+        "hasBall": false
+      },
+      {
+        "id": "h7",
+        "team": "human",
+        "role": "lineman",
+        "name": "Ernst Ploughshare",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 8,
+        "skills": [],
+        "position": {
+          "col": 8,
+          "row": 20
+        },
+        "hasBall": false
       }
     ]
   },
@@ -550,6 +641,26 @@ export const STATIC_SCENARIOS = [
         "position": {
           "col": 4,
           "row": 10
+        },
+        "hasBall": false
+      },
+      {
+        "id": "b4",
+        "team": "black-orc",
+        "role": "black-orc",
+        "name": "Uzgul Grimtusk",
+        "ma": 4,
+        "st": 4,
+        "ag": 2,
+        "pa": 5,
+        "av": 9,
+        "skills": [
+          "Brawler",
+          "Grab"
+        ],
+        "position": {
+          "col": 0,
+          "row": 13
         },
         "hasBall": false
       }
@@ -750,6 +861,26 @@ export const STATIC_SCENARIOS = [
           "row": 2
         },
         "hasBall": false
+      },
+      {
+        "id": "b5",
+        "team": "black-orc",
+        "role": "black-orc",
+        "name": "Uzgul Grimtusk",
+        "ma": 4,
+        "st": 4,
+        "ag": 2,
+        "pa": 5,
+        "av": 9,
+        "skills": [
+          "Brawler",
+          "Grab"
+        ],
+        "position": {
+          "col": 7,
+          "row": 7
+        },
+        "hasBall": false
       }
     ]
   },
@@ -946,6 +1077,40 @@ export const STATIC_SCENARIOS = [
           "row": 24
         },
         "hasBall": false
+      },
+      {
+        "id": "h5",
+        "team": "human",
+        "role": "lineman",
+        "name": "Wilhelm Ironside",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 8,
+        "skills": [],
+        "position": {
+          "col": 6,
+          "row": 19
+        },
+        "hasBall": false
+      },
+      {
+        "id": "h6",
+        "team": "human",
+        "role": "lineman",
+        "name": "Gustav Hammerfall",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 8,
+        "skills": [],
+        "position": {
+          "col": 14,
+          "row": 21
+        },
+        "hasBall": false
       }
     ]
   },
@@ -1101,6 +1266,66 @@ export const STATIC_SCENARIOS = [
         "position": {
           "col": 10,
           "row": 11
+        },
+        "hasBall": false
+      },
+      {
+        "id": "b4",
+        "team": "black-orc",
+        "role": "black-orc",
+        "name": "Uzgul Grimtusk",
+        "ma": 4,
+        "st": 4,
+        "ag": 2,
+        "pa": 5,
+        "av": 9,
+        "skills": [
+          "Brawler",
+          "Grab"
+        ],
+        "position": {
+          "col": 11,
+          "row": 9
+        },
+        "hasBall": false
+      },
+      {
+        "id": "b5",
+        "team": "black-orc",
+        "role": "black-orc",
+        "name": "Kragga Chainfist",
+        "ma": 4,
+        "st": 4,
+        "ag": 2,
+        "pa": 5,
+        "av": 9,
+        "skills": [
+          "Brawler",
+          "Grab"
+        ],
+        "position": {
+          "col": 12,
+          "row": 8
+        },
+        "hasBall": false
+      },
+      {
+        "id": "b6",
+        "team": "black-orc",
+        "role": "black-orc",
+        "name": "Borzag Blackhide",
+        "ma": 4,
+        "st": 4,
+        "ag": 2,
+        "pa": 5,
+        "av": 9,
+        "skills": [
+          "Brawler",
+          "Grab"
+        ],
+        "position": {
+          "col": 12,
+          "row": 14
         },
         "hasBall": false
       }
@@ -1338,6 +1563,46 @@ export const STATIC_SCENARIOS = [
           "row": 2
         },
         "hasBall": false
+      },
+      {
+        "id": "b6",
+        "team": "black-orc",
+        "role": "black-orc",
+        "name": "Uzgul Grimtusk",
+        "ma": 4,
+        "st": 4,
+        "ag": 2,
+        "pa": 5,
+        "av": 9,
+        "skills": [
+          "Brawler",
+          "Grab"
+        ],
+        "position": {
+          "col": 7,
+          "row": 6
+        },
+        "hasBall": false
+      },
+      {
+        "id": "b7",
+        "team": "black-orc",
+        "role": "black-orc",
+        "name": "Kragga Chainfist",
+        "ma": 4,
+        "st": 4,
+        "ag": 2,
+        "pa": 5,
+        "av": 9,
+        "skills": [
+          "Brawler",
+          "Grab"
+        ],
+        "position": {
+          "col": 7,
+          "row": 8
+        },
+        "hasBall": false
       }
     ]
   },
@@ -1554,6 +1819,57 @@ export const STATIC_SCENARIOS = [
         "position": {
           "col": 8,
           "row": 24
+        },
+        "hasBall": false
+      },
+      {
+        "id": "h5",
+        "team": "human",
+        "role": "lineman",
+        "name": "Wilhelm Ironside",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 8,
+        "skills": [],
+        "position": {
+          "col": 8,
+          "row": 18
+        },
+        "hasBall": false
+      },
+      {
+        "id": "h6",
+        "team": "human",
+        "role": "lineman",
+        "name": "Gustav Hammerfall",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 8,
+        "skills": [],
+        "position": {
+          "col": 5,
+          "row": 18
+        },
+        "hasBall": false
+      },
+      {
+        "id": "h7",
+        "team": "human",
+        "role": "lineman",
+        "name": "Ernst Ploughshare",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 8,
+        "skills": [],
+        "position": {
+          "col": 8,
+          "row": 16
         },
         "hasBall": false
       }
@@ -1793,6 +2109,46 @@ export const STATIC_SCENARIOS = [
           "row": 1
         },
         "hasBall": false
+      },
+      {
+        "id": "b6",
+        "team": "black-orc",
+        "role": "black-orc",
+        "name": "Uzgul Grimtusk",
+        "ma": 4,
+        "st": 4,
+        "ag": 2,
+        "pa": 5,
+        "av": 9,
+        "skills": [
+          "Brawler",
+          "Grab"
+        ],
+        "position": {
+          "col": 7,
+          "row": 6
+        },
+        "hasBall": false
+      },
+      {
+        "id": "b7",
+        "team": "black-orc",
+        "role": "black-orc",
+        "name": "Kragga Chainfist",
+        "ma": 4,
+        "st": 4,
+        "ag": 2,
+        "pa": 5,
+        "av": 9,
+        "skills": [
+          "Brawler",
+          "Grab"
+        ],
+        "position": {
+          "col": 4,
+          "row": 5
+        },
+        "hasBall": false
       }
     ]
   },
@@ -1967,6 +2323,26 @@ export const STATIC_SCENARIOS = [
         "position": {
           "col": 5,
           "row": 14
+        },
+        "hasBall": false
+      },
+      {
+        "id": "b4",
+        "team": "black-orc",
+        "role": "black-orc",
+        "name": "Uzgul Grimtusk",
+        "ma": 4,
+        "st": 4,
+        "ag": 2,
+        "pa": 5,
+        "av": 9,
+        "skills": [
+          "Brawler",
+          "Grab"
+        ],
+        "position": {
+          "col": 0,
+          "row": 11
         },
         "hasBall": false
       }
@@ -2182,6 +2558,57 @@ export const STATIC_SCENARIOS = [
         "position": {
           "col": 11,
           "row": 24
+        },
+        "hasBall": false
+      },
+      {
+        "id": "h5",
+        "team": "human",
+        "role": "lineman",
+        "name": "Wilhelm Ironside",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 8,
+        "skills": [],
+        "position": {
+          "col": 6,
+          "row": 19
+        },
+        "hasBall": false
+      },
+      {
+        "id": "h6",
+        "team": "human",
+        "role": "lineman",
+        "name": "Gustav Hammerfall",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 8,
+        "skills": [],
+        "position": {
+          "col": 7,
+          "row": 20
+        },
+        "hasBall": false
+      },
+      {
+        "id": "h7",
+        "team": "human",
+        "role": "lineman",
+        "name": "Ernst Ploughshare",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 8,
+        "skills": [],
+        "position": {
+          "col": 5,
+          "row": 19
         },
         "hasBall": false
       }
@@ -2456,6 +2883,66 @@ export const STATIC_SCENARIOS = [
         "position": {
           "col": 8,
           "row": 2
+        },
+        "hasBall": false
+      },
+      {
+        "id": "b7",
+        "team": "black-orc",
+        "role": "black-orc",
+        "name": "Uzgul Grimtusk",
+        "ma": 4,
+        "st": 4,
+        "ag": 2,
+        "pa": 5,
+        "av": 9,
+        "skills": [
+          "Brawler",
+          "Grab"
+        ],
+        "position": {
+          "col": 6,
+          "row": 6
+        },
+        "hasBall": false
+      },
+      {
+        "id": "b8",
+        "team": "black-orc",
+        "role": "black-orc",
+        "name": "Kragga Chainfist",
+        "ma": 4,
+        "st": 4,
+        "ag": 2,
+        "pa": 5,
+        "av": 9,
+        "skills": [
+          "Brawler",
+          "Grab"
+        ],
+        "position": {
+          "col": 1,
+          "row": 0
+        },
+        "hasBall": false
+      },
+      {
+        "id": "b9",
+        "team": "black-orc",
+        "role": "black-orc",
+        "name": "Borzag Blackhide",
+        "ma": 4,
+        "st": 4,
+        "ag": 2,
+        "pa": 5,
+        "av": 9,
+        "skills": [
+          "Brawler",
+          "Grab"
+        ],
+        "position": {
+          "col": 8,
+          "row": 7
         },
         "hasBall": false
       }
@@ -3682,8 +4169,8 @@ export const STATIC_SCENARIOS = [
           "Grab"
         ],
         "position": {
-          "col": 7,
-          "row": 4
+          "col": 10,
+          "row": 7
         },
         "hasBall": false
       },
@@ -4116,7 +4603,7 @@ export const STATIC_SCENARIOS = [
       "block",
       "blitz"
     ],
-    "freePlay": false,
+    "freePlay": true,
     "published": true,
     "ballPosition": null,
     "pieces": [
@@ -4528,6 +5015,28 @@ export const STATIC_SCENARIOS = [
           "row": 5
         },
         "hasBall": false
+      },
+      {
+        "id": "scenario-008-b11",
+        "team": "black-orc",
+        "role": "goblin",
+        "name": "Nizz Grubsnatcher",
+        "ma": 6,
+        "st": 2,
+        "ag": 3,
+        "pa": 4,
+        "av": 7,
+        "skills": [
+          "Dodge",
+          "Right Stuff",
+          "Stunty",
+          "Thick Skull"
+        ],
+        "position": {
+          "col": 5,
+          "row": 7
+        },
+        "hasBall": false
       }
     ]
   },
@@ -4922,7 +5431,7 @@ export const STATIC_SCENARIOS = [
         ],
         "position": {
           "col": 1,
-          "row": 5
+          "row": 4
         },
         "hasBall": false
       },
@@ -4965,6 +5474,28 @@ export const STATIC_SCENARIOS = [
         "position": {
           "col": 6,
           "row": 6
+        },
+        "hasBall": false
+      },
+      {
+        "id": "scenario-009-b11",
+        "team": "black-orc",
+        "role": "goblin",
+        "name": "Nizz Grubsnatcher",
+        "ma": 6,
+        "st": 2,
+        "ag": 3,
+        "pa": 4,
+        "av": 7,
+        "skills": [
+          "Dodge",
+          "Right Stuff",
+          "Stunty",
+          "Thick Skull"
+        ],
+        "position": {
+          "col": 3,
+          "row": 7
         },
         "hasBall": false
       }
@@ -5424,6 +5955,483 @@ export const STATIC_SCENARIOS = [
         "hasBall": false
       }
     ]
+  },
+  {
+    "id": "scenario-011",
+    "name": "The Toll Bridge",
+    "description": "Brakk has planted himself in the middle of the pitch and every lane past him costs something. Pay the troll with a dodge through the screen, or take the long way round on either flank.",
+    "activeTeam": "imperial-nobility",
+    "teams": [
+      "imperial-nobility",
+      "black-orc"
+    ],
+    "objective": "touchdown",
+    "enabledActions": [
+      "move",
+      "handoff",
+      "pass",
+      "block",
+      "blitz"
+    ],
+    "freePlay": false,
+    "published": true,
+    "ballPosition": null,
+    "pieces": [
+      {
+        "id": "scenario-011-i1",
+        "team": "imperial-nobility",
+        "role": "thrower",
+        "name": "Leopold von Draken",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 2,
+        "av": 8,
+        "skills": [
+          "Give and Go",
+          "Pass",
+          "Pro"
+        ],
+        "position": {
+          "col": 7,
+          "row": 9
+        },
+        "hasBall": true
+      },
+      {
+        "id": "scenario-011-i2",
+        "team": "imperial-nobility",
+        "role": "noble-blitzer",
+        "name": "Lukas Silberhand",
+        "ma": 7,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 8,
+        "skills": [
+          "Block",
+          "Catch",
+          "Pro"
+        ],
+        "position": {
+          "col": 2,
+          "row": 7
+        },
+        "hasBall": false
+      },
+      {
+        "id": "scenario-011-i3",
+        "team": "imperial-nobility",
+        "role": "noble-blitzer",
+        "name": "Ulrich Adlerkron",
+        "ma": 7,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 8,
+        "skills": [
+          "Block",
+          "Catch",
+          "Pro"
+        ],
+        "position": {
+          "col": 12,
+          "row": 7
+        },
+        "hasBall": false
+      },
+      {
+        "id": "scenario-011-i4",
+        "team": "imperial-nobility",
+        "role": "bodyguard",
+        "name": "Otto Eisenhelm",
+        "ma": 5,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 8,
+        "skills": [
+          "Stand Firm",
+          "Wrestle"
+        ],
+        "position": {
+          "col": 6,
+          "row": 6
+        },
+        "hasBall": false
+      },
+      {
+        "id": "scenario-011-i5",
+        "team": "imperial-nobility",
+        "role": "bodyguard",
+        "name": "Mathias Falken",
+        "ma": 5,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 8,
+        "skills": [
+          "Stand Firm",
+          "Wrestle"
+        ],
+        "position": {
+          "col": 8,
+          "row": 6
+        },
+        "hasBall": false
+      },
+      {
+        "id": "scenario-011-i6",
+        "team": "imperial-nobility",
+        "role": "bodyguard",
+        "name": "Alaric Goldcrest",
+        "ma": 5,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 8,
+        "skills": [
+          "Stand Firm",
+          "Wrestle"
+        ],
+        "position": {
+          "col": 5,
+          "row": 7
+        },
+        "hasBall": false
+      },
+      {
+        "id": "scenario-011-i7",
+        "team": "imperial-nobility",
+        "role": "ogre",
+        "name": "Grod Ribcracker",
+        "ma": 5,
+        "st": 5,
+        "ag": 2,
+        "pa": 5,
+        "av": 9,
+        "skills": [
+          "Bone Head",
+          "Loner (3+)",
+          "Mighty Blow",
+          "Thick Skull",
+          "Throw Team Mate"
+        ],
+        "position": {
+          "col": 7,
+          "row": 8
+        },
+        "hasBall": false
+      },
+      {
+        "id": "scenario-011-i8",
+        "team": "imperial-nobility",
+        "role": "retainer",
+        "name": "Konrad Hochmark",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 7,
+        "skills": [
+          "Fend"
+        ],
+        "position": {
+          "col": 4,
+          "row": 9
+        },
+        "hasBall": false
+      },
+      {
+        "id": "scenario-011-i9",
+        "team": "imperial-nobility",
+        "role": "retainer",
+        "name": "Rudolf Drachenfels",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 7,
+        "skills": [
+          "Fend"
+        ],
+        "position": {
+          "col": 10,
+          "row": 9
+        },
+        "hasBall": false
+      },
+      {
+        "id": "scenario-011-i10",
+        "team": "imperial-nobility",
+        "role": "retainer",
+        "name": "Viktor Sternbach",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 7,
+        "skills": [
+          "Fend"
+        ],
+        "position": {
+          "col": 1,
+          "row": 10
+        },
+        "hasBall": false
+      },
+      {
+        "id": "scenario-011-i11",
+        "team": "imperial-nobility",
+        "role": "retainer",
+        "name": "Dietrich Wolfram",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 7,
+        "skills": [
+          "Fend"
+        ],
+        "position": {
+          "col": 13,
+          "row": 10
+        },
+        "hasBall": false
+      },
+      {
+        "id": "scenario-011-b1",
+        "team": "black-orc",
+        "role": "troll",
+        "name": "Brakk Stonegut",
+        "ma": 4,
+        "st": 5,
+        "ag": 1,
+        "pa": 5,
+        "av": 9,
+        "skills": [
+          "Always Hungry",
+          "Mighty Blow",
+          "Projectile Vomit",
+          "Really Stupid",
+          "Regeneration",
+          "Throw Team Mate"
+        ],
+        "position": {
+          "col": 7,
+          "row": 5
+        },
+        "hasBall": false
+      },
+      {
+        "id": "scenario-011-b2",
+        "team": "black-orc",
+        "role": "black-orc",
+        "name": "Drazh Necksnappa",
+        "ma": 4,
+        "st": 4,
+        "ag": 2,
+        "pa": 5,
+        "av": 9,
+        "skills": [
+          "Brawler",
+          "Grab"
+        ],
+        "position": {
+          "col": 5,
+          "row": 4
+        },
+        "hasBall": false
+      },
+      {
+        "id": "scenario-011-b3",
+        "team": "black-orc",
+        "role": "black-orc",
+        "name": "Uzgul Grimtusk",
+        "ma": 4,
+        "st": 4,
+        "ag": 2,
+        "pa": 5,
+        "av": 9,
+        "skills": [
+          "Brawler",
+          "Grab"
+        ],
+        "position": {
+          "col": 9,
+          "row": 4
+        },
+        "hasBall": false
+      },
+      {
+        "id": "scenario-011-b4",
+        "team": "black-orc",
+        "role": "black-orc",
+        "name": "Kragga Chainfist",
+        "ma": 4,
+        "st": 4,
+        "ag": 2,
+        "pa": 5,
+        "av": 9,
+        "skills": [
+          "Brawler",
+          "Grab"
+        ],
+        "position": {
+          "col": 6,
+          "row": 2
+        },
+        "hasBall": false
+      },
+      {
+        "id": "scenario-011-b5",
+        "team": "black-orc",
+        "role": "black-orc",
+        "name": "Borzag Blackhide",
+        "ma": 4,
+        "st": 4,
+        "ag": 2,
+        "pa": 5,
+        "av": 9,
+        "skills": [
+          "Brawler",
+          "Grab"
+        ],
+        "position": {
+          "col": 8,
+          "row": 2
+        },
+        "hasBall": false
+      },
+      {
+        "id": "scenario-011-b6",
+        "team": "black-orc",
+        "role": "goblin",
+        "name": "Krib Toepoker",
+        "ma": 6,
+        "st": 2,
+        "ag": 3,
+        "pa": 4,
+        "av": 7,
+        "skills": [
+          "Dodge",
+          "Right Stuff",
+          "Stunty",
+          "Thick Skull"
+        ],
+        "position": {
+          "col": 2,
+          "row": 3
+        },
+        "hasBall": false
+      },
+      {
+        "id": "scenario-011-b7",
+        "team": "black-orc",
+        "role": "goblin",
+        "name": "Nizz Grubsnatcher",
+        "ma": 6,
+        "st": 2,
+        "ag": 3,
+        "pa": 4,
+        "av": 7,
+        "skills": [
+          "Dodge",
+          "Right Stuff",
+          "Stunty",
+          "Thick Skull"
+        ],
+        "position": {
+          "col": 12,
+          "row": 3
+        },
+        "hasBall": false
+      },
+      {
+        "id": "scenario-011-b8",
+        "team": "black-orc",
+        "role": "black-orc",
+        "name": "Grishnak Redmaw",
+        "ma": 4,
+        "st": 4,
+        "ag": 2,
+        "pa": 5,
+        "av": 9,
+        "skills": [
+          "Brawler",
+          "Grab"
+        ],
+        "position": {
+          "col": 3,
+          "row": 5
+        },
+        "hasBall": false
+      },
+      {
+        "id": "scenario-011-b9",
+        "team": "black-orc",
+        "role": "black-orc",
+        "name": "Gorbag Ironjaw",
+        "ma": 4,
+        "st": 4,
+        "ag": 2,
+        "pa": 5,
+        "av": 9,
+        "skills": [
+          "Brawler",
+          "Grab"
+        ],
+        "position": {
+          "col": 11,
+          "row": 5
+        },
+        "hasBall": false
+      },
+      {
+        "id": "scenario-011-b10",
+        "team": "black-orc",
+        "role": "goblin",
+        "name": "Nizz Grubsnatcher",
+        "ma": 6,
+        "st": 2,
+        "ag": 3,
+        "pa": 4,
+        "av": 7,
+        "skills": [
+          "Dodge",
+          "Right Stuff",
+          "Stunty",
+          "Thick Skull"
+        ],
+        "position": {
+          "col": 6,
+          "row": 8
+        },
+        "hasBall": false
+      },
+      {
+        "id": "scenario-011-b11",
+        "team": "black-orc",
+        "role": "goblin",
+        "name": "Zag Nosebiter",
+        "ma": 6,
+        "st": 2,
+        "ag": 3,
+        "pa": 4,
+        "av": 7,
+        "skills": [
+          "Dodge",
+          "Right Stuff",
+          "Stunty",
+          "Thick Skull"
+        ],
+        "position": {
+          "col": 2,
+          "row": 5
+        },
+        "hasBall": false
+      }
+    ]
   }
 ];
 
@@ -5478,7 +6486,7 @@ export const STATIC_SERIES = [
     "description": "The Imperial Nobility and Reikland Reavers take on the Black Orcs across eight one-turn challenges. Break through defensive screens, move the ball across the pitch and push rivals into the crowd.",
     "scenarioIds": [
       "scenario-007",
-      "scenario-008",
+      "scenario-011",
       "scenario-009",
       "scenario-010",
       "blood-feud-01",

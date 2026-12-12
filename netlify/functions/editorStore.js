@@ -84,6 +84,14 @@ async function migrateNewSeries(store, series) {
   return updated;
 }
 
+// The exact lineups this one-off migration moves between. Pinned rather than
+// derived from the current seed, which later releases may reorder; those
+// changes reach Blobs through v3 reconciliation, not this legacy import.
+const PRE_BALANCE_SECOND_IDS = ['scenario-007', 'scenario-008', 'scenario-009', 'scenario-010'];
+const BALANCED_MOVED_IDS = ['blood-feud-01', 'blood-feud-04', 'blood-feud-05', 'blood-feud-06'];
+const BALANCED_SECOND_IDS = [...PRE_BALANCE_SECOND_IDS, ...BALANCED_MOVED_IDS];
+const BALANCED_THIRD_IDS = NEW_BLOOD_FEUD_IDS.filter(id => !BALANCED_MOVED_IDS.includes(id));
+
 // The first expansion can already be saved in Blobs. Move memberships in one
 // write and leave manually reordered or reassigned lineups alone.
 async function migrateBalancedSeries(store, series) {
@@ -93,8 +101,8 @@ async function migrateBalancedSeries(store, series) {
   const secondSeed = STATIC_SERIES.find(item => item.id === 'troll-toll');
   const thirdSeed = STATIC_SERIES.find(item => item.id === 'blood-feud');
   if (!secondSeed || !thirdSeed) return series;
-  const oldSecondIds = secondSeed.scenarioIds.filter(id => !NEW_BLOOD_FEUD_IDS.includes(id));
-  const movedIds = secondSeed.scenarioIds.filter(id => NEW_BLOOD_FEUD_IDS.includes(id));
+  const oldSecondIds = PRE_BALANCE_SECOND_IDS;
+  const movedIds = BALANCED_MOVED_IDS;
   const hasOrder = (item, ids) => item.scenarioIds.length === ids.length
     && ids.every((id, index) => item.scenarioIds[index] === id);
   const second = series.find(item => hasOrder(item, oldSecondIds));
@@ -104,7 +112,7 @@ async function migrateBalancedSeries(store, series) {
 
   if (!second || !third || ownsMovedPuzzle) return series;
   // On a first-time expansion the third series is already built from the new seed.
-  if (!hasOrder(third, NEW_BLOOD_FEUD_IDS) && !hasOrder(third, thirdSeed.scenarioIds)) return series;
+  if (!hasOrder(third, NEW_BLOOD_FEUD_IDS) && !hasOrder(third, BALANCED_THIRD_IDS)) return series;
 
   const updated = series.map(item => {
     if (item === second) {
@@ -112,7 +120,7 @@ async function migrateBalancedSeries(store, series) {
         ...item,
         description: item.description === 'Imperial Nobility face the Black Orcs across four one-turn tactical matches. Break a close-marked carrier free, dismantle a defensive screen, throw a rival into the crowd and find a final scoring route. Every match offers multiple tactical approaches.'
           ? secondSeed.description : item.description,
-        scenarioIds: secondSeed.scenarioIds,
+        scenarioIds: BALANCED_SECOND_IDS,
       };
     }
     if (item === third) {
@@ -120,7 +128,7 @@ async function migrateBalancedSeries(store, series) {
         ...item,
         description: item.description === 'The Reikland Reavers face the Black Orc bruisers in twelve one-turn tactical challenges. Each puzzle has one clear objective, but many ways to achieve it. Favour the cleanest probability line over needless dice.'
           ? thirdSeed.description : item.description,
-        scenarioIds: thirdSeed.scenarioIds,
+        scenarioIds: BALANCED_THIRD_IDS,
       };
     }
     return item;
