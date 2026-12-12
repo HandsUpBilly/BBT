@@ -153,6 +153,8 @@ test('Arena keeps coordinates playable while swapping ends and zooming', async (
   await page.getByRole('button',{name:'Confirm Move', exact:true}).click();
   const replay = page.getByRole('region',{name:'Review your play'});
   await expect(replay).toBeVisible();
+  await expect(page.locator('.arena-finish canvas')).toHaveAttribute('data-painted','true');
+  expect(await hasHorizontalOverflow(page)).toBe(false);
   await expect(replay.locator('canvas[data-painted]').first()).toBeAttached();
   const slider = replay.getByRole('slider',{name:'Replay step'});
   const total = Number(await slider.getAttribute('max'));

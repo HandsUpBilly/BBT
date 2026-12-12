@@ -10,9 +10,33 @@ export function unlockSound() {
   } catch { /* Sound is optional, including in embedded browsers. */ }
 }
 
-export function cue(kind: 'step' | 'impact' | 'complete') {
+// A short filtered crowd swell for a completed Arena drive. Keep it
+// gesture-gated and bounded, even if the tab loses focus during the cue.
+function stands(context: AudioContext) {
+  const duration = 1.25;
+  const buffer = context.createBuffer(1, Math.floor(context.sampleRate*duration), context.sampleRate);
+  const samples = buffer.getChannelData(0);
+  for (let i=0; i<samples.length; i++) samples[i] = Math.random()*2 - 1;
+  const source = context.createBufferSource();
+  source.buffer = buffer;
+  const filter = context.createBiquadFilter();
+  filter.type = 'bandpass';
+  const gain = context.createGain(), start = context.currentTime;
+  filter.Q.value = 1.7;
+  filter.frequency.setValueAtTime(490,start);
+  filter.frequency.linearRampToValueAtTime(950,start+.21);
+  filter.frequency.linearRampToValueAtTime(630,start+duration);
+  gain.gain.setValueAtTime(0,start);
+  gain.gain.linearRampToValueAtTime(.21,start+.25);
+  gain.gain.linearRampToValueAtTime(0,start+duration);
+  source.connect(filter).connect(gain).connect(context.destination);
+  source.start(start);
+}
+
+export function cue(kind: 'step' | 'impact' | 'complete', arena = false) {
   const context = audio;
   if (!context || context.state !== 'running') return;
+  if (arena && kind === 'complete') stands(context);
   const notes = kind === 'complete' ? [392, 587] : [kind === 'impact' ? 118 : 310];
   notes.forEach((hz, index) => {
     const start = context.currentTime + index * .105;

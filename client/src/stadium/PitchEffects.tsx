@@ -60,7 +60,7 @@ export function PitchEffects({ state, portrait, motion, sound, arena = false, re
     const fresh = log.slice(old.log.length);
     const impact = fresh.some(a => a.kind === 'block' || a.kind === 'foul');
     const scored = phase !== 'playing' && old.phase === 'playing';
-    if (sound && (fresh.length || scored)) cue(scored ? 'complete' : impact ? 'impact' : 'step');
+    if (sound && (fresh.length || scored)) cue(scored ? 'complete' : impact ? 'impact' : 'step', arena);
     if (!motion || !grid.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
 
     const animations: Animation[] = [];

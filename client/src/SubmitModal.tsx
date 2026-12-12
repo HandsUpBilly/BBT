@@ -1,10 +1,12 @@
-import { useId, useState } from 'react';
+import { useContext, useId, useState } from 'react';
 import { ActionLogDetail } from './ActionLogDetail';
 import touchdownLockup from './assets/touchdown-lockup.webp';
 import type { PitchOrientation } from './Pitch';
 import type { ActionLogEntry, Scenario } from './types';
 import { useModalFocus } from './useModalFocus';
 import './SubmitModal.css';
+import { ArenaContext } from './arena/context';
+import { Finish } from './arena/Finish';
 
 interface Props {
   replay?: boolean;
@@ -31,6 +33,7 @@ export function SubmitModal({ replay, scenario, actionLog, orientation, onSubmit
   const [name, setName] = useState(defaultName);
   const [submitting, setSubmitting] = useState(false);
   const titleId = useId();
+  const arena = useContext(ArenaContext);
   // A scored run needs an explicit Submit, Continue or Skip choice, so Escape
   // does not dismiss it. The hook still traps focus and restores the launcher.
   const dialogRef = useModalFocus<HTMLDivElement>();
@@ -60,8 +63,9 @@ export function SubmitModal({ replay, scenario, actionLog, orientation, onSubmit
           <h2 id={titleId} className={textObjective ? 'submit-modal__objective-title' : 'submit-modal__visually-hidden'}>
             {isFoul ? 'Foul injury probability' : isCrowdSurf ? 'Crowd surf!' : 'Touchdown!'}
           </h2>
-          {!textObjective && (
-            <img
+          {!textObjective && (arena?.scorer
+            ? <Finish player={arena.scorer} motion={arena.motion} />
+            : <img
               className="submit-modal__masthead-art"
               src={touchdownLockup}
               alt=""

@@ -1931,6 +1931,7 @@ export default function App() {
       localIds: activeScenario && runFinished ? readLocalScores()[activeScenario.id] ?? [] : [],
       userId: currentUser?.id,
       compare: !editorPreviewScenario && !branchedBoards.hasSplit && runFinished,
+      scorer: state.phase === 'touchdown' ? state.pieces.find(piece => piece.hasBall) : undefined,
     } : null}>
     <div className={`app app--game app--playbook${compact ? ' app--compact' : ''}`} {...presentation}>
       <header className="hud">
