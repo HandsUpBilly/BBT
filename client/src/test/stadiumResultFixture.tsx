@@ -1,7 +1,7 @@
 // Served by the Playwright Vite dev server only. Render the actual dialog
 // without posting a score or depending on a particular puzzle's solution.
 import { createRoot } from 'react-dom/client';
-import { RunOutcomeDialog } from '../../src/RunOutcomeDialog';
+import { RunOutcomeDialog } from '../RunOutcomeDialog';
 
 const host = document.body.appendChild(document.createElement('div'));
 const root = createRoot(host);

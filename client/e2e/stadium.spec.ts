@@ -189,7 +189,7 @@ test('the scored universe card keeps its next action aligned, visible and focuse
   await expect(page.locator('.view-switch')).toBeVisible();
   await page.evaluate(async () => {
     document.getElementById('root')!.style.display = 'none';
-    const fixture = '/e2e/fixtures/stadiumResult.tsx';
+    const fixture = '/src/test/stadiumResultFixture.tsx';
     await import(fixture);
   });
   const result = page.getByRole('dialog', { name: 'Universe 1.1 scored' });
