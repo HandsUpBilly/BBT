@@ -1,5 +1,6 @@
-import { useId } from 'react';
+import { useId, useRef, useState } from 'react';
 import type { Scenario, SeriesDefinition } from '../types';
+import { puzzleObjectiveText } from '../objectiveCopy';
 import { teamPluralLabel } from '../teamPresentation';
 import art from './stadium.png';
 
@@ -55,33 +56,108 @@ export function StadiumHero({ series, onStart, onHelp }: HeroProps) {
 
 // The miniature uses the same landscape projection as Pitch. Source it from
 // the visible runtime list so edits, including removals, reach the cards.
-export function Formation({ scenario, count }: { scenario?: Scenario; count?: number }) {
+function FormationMap({ scenario }: { scenario: Scenario }) {
   const grid = useId();
-  const ball = scenario?.ballPosition ?? scenario?.pieces.find(p => p.hasBall)?.position;
+  const ball = scenario.ballPosition ?? scenario.pieces.find(p => p.hasBall)?.position;
   return (
-    <div className="formation">
+    <svg viewBox="-4 -4 268 158" role="img"
+      aria-label={scenario.name + ' starting formation. ' + teamPluralLabel(scenario.activeTeam) + ' to play.'}>
+      <defs>
+        <pattern id={grid} width="20" height="20" patternUnits="userSpaceOnUse">
+          <rect width="20" height="20" fill="#205843" />
+          <path d="M0 0h10v10H0zM10 10h10v10H10z" fill="#2a674e" />
+          <path d="M0 0H20V20H0ZM10 0v20M0 10h20" stroke="#fff" opacity=".14" strokeWidth=".65" fill="none" />
+        </pattern>
+        <linearGradient id={grid + '-light'} x2="1" y2="1">
+          <stop stopColor="#b6f3ff" stopOpacity=".26" />
+          <stop offset=".45" stopColor="#021c16" stopOpacity=".24" />
+          <stop offset="1" stopColor="#ffd999" stopOpacity=".21" />
+        </linearGradient>
+      </defs>
+      <rect width="260" height="150" fill={'url(#' + grid + ')'} />
+      <path d="M0 0h10v150H0zM250 0h10v150h-10z" fill="#081d21" opacity=".6" />
+      <rect width="260" height="150" fill={'url(#' + grid + '-light)'} stroke="#e3cd97" strokeWidth="1.5" />
+      <g fill="none" stroke="#fff9dc" opacity=".55">
+        <path d="M10 0v150M130 0v150M250 0v150" />
+        <path d="M10 40h240M10 110h240" strokeDasharray="4 3" />
+        <circle cx="130" cy="75" r="23" />
+      </g>
+      {scenario.pieces.map(({ id, position, team, down }) => (
+        <g key={id} transform={'translate(' + (5 + position.row * 10) + ' ' + (5 + position.col * 10) + ')'}>
+          <circle cy="1" r="4.8" fill="#061a16" />
+          <circle r="4.1" fill={'var(--team-' + team + ')'} stroke="#fff4dc" strokeWidth="1.1" />
+          {down && <path d="M-2.6 0h5.2" stroke="white" strokeWidth="1.5" />}
+        </g>
+      ))}
+      {ball && <g transform={'translate(' + (5 + ball.row * 10) + ' ' + (5 + ball.col * 10) + ')'}>
+        <circle r="5.7" fill="none" stroke="#372416" strokeWidth="3.1" />
+        <circle r="5.7" fill="none" stroke="#ffcb58" strokeWidth="2" />
+        <ellipse rx="1.5" ry="2.7" fill="#ffcb58" transform="rotate(35)" />
+      </g>}
+    </svg>
+  );
+}
+
+interface FormationProps {
+  scenario?: Scenario;
+  count?: number;
+  onPlay?: () => void;
+}
+
+export function Formation({ scenario, count, onPlay }: FormationProps) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const title = useId();
+  const [expanded, setExpanded] = useState(false);
+  const carrier = scenario?.pieces.find(piece => piece.hasBall);
+  return (
+    <>
+      <div className="formation">
+        {scenario && <>
+          <FormationMap scenario={scenario} />
+          <button type="button" className="formation__inspect" aria-haspopup="dialog"
+            aria-label={'Inspect formation for ' + scenario.name}
+            onClick={() => {
+              setExpanded(true);
+              dialog.current?.showModal();
+            }}>
+            <span aria-hidden="true" />
+          </button>
+        </>}
+        {count !== undefined && <span className="formation__count">{count} {count === 1 ? 'puzzle' : 'puzzles'}</span>}
+      </div>
       {scenario && (
-        <svg viewBox="-4 -4 268 158" role="img"
-          aria-label={scenario.name + ' starting formation. ' + teamPluralLabel(scenario.activeTeam) + ' to play.'}>
-          <defs>
-            <pattern id={grid} width="10" height="10" patternUnits="userSpaceOnUse">
-              <path d="M10 0H0V10" fill="none" stroke="#d5f5e9" strokeOpacity=".24" />
-            </pattern>
-          </defs>
-          <rect width="260" height="150" fill="#1c5347" />
-          <path d="M0 0h10v150H0zM250 0h10v150h-10z" fill="#dbe8c4" opacity=".18" />
-          <rect width="260" height="150" fill={'url(#' + grid + ')'} stroke="#91bba6" />
-          <path d="M130 0v150M0 40h260M0 110h260" stroke="#aec9b6" strokeDasharray="4 3" opacity=".8" />
-          <circle cx="130" cy="75" r="23" stroke="#aec9b6" opacity=".45" fill="none" />
-          {scenario.pieces.map(piece => (
-            <circle key={piece.id} cx={5 + piece.position.row * 10} cy={5 + piece.position.col * 10}
-              r="4.3" fill={'var(--team-' + piece.team + ')'} stroke="#fff4dc" strokeWidth="1.2"
-              opacity={piece.down ? 0.5 : 1} />
-          ))}
-          {ball && <circle cx={5 + ball.row * 10} cy={5 + ball.col * 10} r="6.4" fill="none" stroke="#ffbd4d" strokeWidth="2.3" />}
-        </svg>
+        <dialog className="formation-detail" ref={dialog} aria-labelledby={title} onClose={() => setExpanded(false)}
+          onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
+          <div className="formation-detail__body">
+            <header>
+              <div>
+                <p className="stadium-kicker">{count ? 'Opening puzzle' : 'Starting formation'}</p>
+                <h2 id={title}>{scenario.name}</h2>
+              </div>
+              <button type="button" className="btn btn--secondary" onClick={() => dialog.current?.close()}>Close</button>
+            </header>
+            {expanded && <FormationMap scenario={scenario} />}
+            <div className="formation-detail__key">
+              {[...new Set([scenario.activeTeam, ...scenario.pieces.map(piece => piece.team)])].map(team => (
+                <span key={team}>
+                  <i style={{ backgroundColor: 'var(--team-' + team + ')' }} />
+                  {teamPluralLabel(team)}{scenario.activeTeam === team && ' to play'}
+                </span>
+              ))}
+              {(scenario.ballPosition || carrier) && <span><i className="formation-detail__ball" />
+                {scenario.ballPosition ? 'Loose ball' : 'Ball with ' + carrier?.name}</span>}
+              {scenario.pieces.some(piece => piece.down) && <span><i className="formation-detail__down" />Prone</span>}
+            </div>
+            <footer>
+              <strong>{puzzleObjectiveText(scenario.objective)}</strong>
+              {onPlay && <button className="btn btn--primary" onClick={() => {
+                dialog.current?.close();
+                onPlay();
+              }}>Play puzzle</button>}
+            </footer>
+          </div>
+        </dialog>
       )}
-      {count !== undefined && <span>{count} {count === 1 ? 'puzzle' : 'puzzles'}</span>}
-    </div>
+    </>
   );
 }

@@ -403,3 +403,25 @@ test('compact player stats keep the inspected square under the pointer', async (
   expect((await clippedSquares(page)).count).toBe(0);
   expect(await hasHorizontalOverflow(page)).toBe(false);
 });
+
+test('formation preview matches the card, closes and starts the chosen puzzle', async ({ page }) => {
+  await page.goto('/');
+  await signInAsGuest(page, 'Formation Tester');
+  await page.getByRole('tab', { name: 'Free Play' }).click();
+  const card = page.locator('.challenge-tile').first();
+  const inspect = card.getByRole('button', { name: /^Inspect formation/ });
+  const markers = await card.locator('.formation svg g[transform]').count();
+  expect(markers).toBeGreaterThan(0);
+  await inspect.click();
+  const preview = page.getByRole('dialog');
+  await expect(preview).toBeVisible();
+  await expect(preview.locator('svg g[transform]')).toHaveCount(markers);
+  await expect(preview.getByRole('heading')).toHaveText(await card.locator('.challenge-tile__name').textContent() ?? '');
+  await expect(preview.getByRole('button', { name: 'Close' })).toBeInViewport();
+  expect(await preview.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await page.keyboard.press('Escape');
+  await expect(preview).toBeHidden();
+  await inspect.click();
+  await preview.getByRole('button', { name: 'Play puzzle' }).click();
+  await expect(page.locator('.pitch__grid')).toBeVisible();
+});
