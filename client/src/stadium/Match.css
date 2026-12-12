@@ -212,6 +212,13 @@
   color: #d5e1d9;
 }
 .stadium-film button[aria-pressed=true], .stadium-film button:hover { color: #bcffe8; background: #224940; }
+.stadium-film__header button[aria-pressed=true] {
+  color: #ffe2a2;
+  background: #3a301d;
+  border-color: #deaf60;
+}
+.stadium-film > .play-diagram { padding: 7px; }
+.stadium-film > .play-diagram .play-diagram__svg { max-height: clamp(190px, 40dvh, 440px); }
 .stadium-film__controls button:first-child {
   background: #ffbf62;
   color: #18190f;
@@ -421,8 +428,8 @@
     padding: 5px 6px;
     gap: 2px 5px;
   }
-  .info-sheet__panel--player .panel--acting { display: contents; --side: 1; }
-  .info-sheet__panel--player .panel--target { display: contents; --side: 3; }
+  .info-sheet__panel--player .panel.panel--acting { display: contents; --side: 1; }
+  .info-sheet__panel--player .panel.panel--target { display: contents; --side: 3; }
   .info-sheet__panel--player .panel__role-tag {
     grid-area: 1 / var(--side);
     padding: 1px 4px;

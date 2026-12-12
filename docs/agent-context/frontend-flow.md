@@ -42,7 +42,9 @@ Clear route uses the normal movement rewind with targeting and resolved
 blocks excluded. On phones the shortcuts sit below the portrait pitch.
 The desktop rail shows both committed and projected line probabilities.
 
-The post-play Pitch replay uses flat portraits and reconstructs positions
+Stadium replays open on Routes. Frame 1 shows the starting formation
+with the entire play drawn. Subsequent frames mark the current action
+with a gold ring and retain every route. Pitch uses flat portraits and reconstructs positions
 from the starting roster and the recorded action log, including each push
 link. Pitch and Routes share a timeline. The ledger and submitted score
 are independent of playback. Only a completed single-line puzzle with

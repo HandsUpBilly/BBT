@@ -95,6 +95,7 @@ test('a plotted move survives floodlight and interface changes', async ({ page }
 });
 
 test('an old Arena link opens Stadium with flat tokens, zoom and replay', async ({ page }) => {
+  test.setTimeout(120_000);
   await page.goto('/?view=arena');
   await signInAsGuest(page, 'Replay Tester');
   const selector = page.getByRole('group', { name: 'Interface' });
@@ -177,18 +178,35 @@ test('an old Arena link opens Stadium with flat tokens, zoom and replay', async 
   await expect(page.locator('.stadium-finish__lights')).toBeVisible();
   expect(await hasHorizontalOverflow(page)).toBe(false);
   await expect(replay.locator('canvas')).toHaveCount(0);
-  await expect(replay.locator('.film-player img').first()).toBeVisible();
+  const modes = replay.getByRole('group', { name: 'Replay mode' });
+  await expect(modes.getByRole('button').first()).toHaveText('Routes');
+  await expect(modes.getByRole('button', { name: 'Routes' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(replay.locator('.play-diagram__svg')).toBeVisible();
+  await expect(replay.locator('.stadium-film__screen')).toHaveCount(0);
+  const route = replay.locator('[data-route-kind="movement"]').first();
+  const points = await route.getAttribute('points');
+  expect(points?.split(' ').length).toBeGreaterThan(1);
   const slider = replay.getByRole('slider',{name:'Replay step'});
+  await expect(slider).toHaveValue('1');
   const total = Number(await slider.getAttribute('max'));
-  expect(total).toBeGreaterThan(0);
+  expect(total).toBeGreaterThan(1);
   await replay.getByRole('button',{name:'Replay',exact:true}).click();
-  await expect(slider).toHaveValue('0');
-  await expect.poll(async () => Number(await slider.inputValue())).toBeGreaterThan(0);
+  await expect.poll(async () => Number(await slider.inputValue())).toBeGreaterThan(1);
   await replay.getByRole('button',{name:'Pause',exact:true}).click();
-  await replay.getByRole('button',{name:'Routes',exact:true}).click();
-  await expect(replay.locator('.play-diagram')).toBeVisible();
-  await replay.getByRole('button',{name:'Pitch',exact:true}).click();
-  await expect(replay.locator('.stadium-film__screen')).toBeVisible();
+  await expect(replay.locator('.play-diagram__cursor')).toBeVisible();
+  await expect(route).toHaveAttribute('points', points!);
+  const paused = await slider.inputValue();
+  await modes.getByRole('button',{name:'Pitch',exact:true}).click();
+  await expect(replay.locator('.film-player img').first()).toBeVisible();
+  await expect(slider).toHaveValue(paused);
+  await modes.getByRole('button',{name:'Routes',exact:true}).click();
+  await slider.press('End');
+  await expect(slider).toHaveValue(String(total));
+  await expect(route).toHaveAttribute('points', points!);
+  await slider.press('Home');
+  await expect(slider).toHaveValue('1');
+  await expect(replay.locator('.play-diagram__cursor')).toHaveCount(0);
+  await expect(route).toHaveAttribute('points', points!);
 });
 
 test('the scored universe card keeps its next action aligned, visible and focused', async ({ page }) => {
@@ -239,8 +257,13 @@ test('Stadium block preview keeps outcome odds and actions reachable', async ({ 
   const target = page.locator('.square[data-square="6F"]');
   await expect(target).toHaveClass(/square--block-target/);
   const boardBeforeComparison = await boxOf(page.locator('.pitch__grid'));
+  // Move off the picker and onto the target after the picker restores focus.
+  await expect(page.locator('.piece-menu')).toHaveCount(0);
+  await page.locator('.square[data-square="7F"]').focus();
   await target.focus();
-  const cards = page.locator('.info-sheet:visible .panel, .side-col--right:visible .panel');
+  await expect(target).toBeFocused();
+  const sheet = page.locator('.info-sheet');
+  const cards = (await sheet.isVisible() ? sheet : page.locator('.side-col--right')).locator('.panel');
   await expect(cards).toHaveCount(2);
   expect(await boxOf(page.locator('.pitch__grid'))).toEqual(boardBeforeComparison);
   if (await page.locator('.info-sheet').isVisible()) {
