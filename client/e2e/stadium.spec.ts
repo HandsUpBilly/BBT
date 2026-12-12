@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { boxOf, clippedSquares, hasHorizontalOverflow, signInAsGuest } from './helpers';
+import { boxOf, clippedSquares, hasHorizontalOverflow, signInAsGuest, startScenario } from './helpers';
 
 async function toggle(page: Page, name: string) {
   await page.getByRole('button', { name: /Player menu for/ }).click();
@@ -182,4 +182,65 @@ test('an old Arena link opens Stadium with flat tokens, zoom and replay', async 
   await expect(replay.locator('.play-diagram')).toBeVisible();
   await replay.getByRole('button',{name:'Pitch',exact:true}).click();
   await expect(replay.locator('.stadium-film__screen')).toBeVisible();
+});
+
+test('the scored universe card keeps its next action aligned, visible and focused', async ({ page }) => {
+  await page.goto('/?view=stadium');
+  await expect(page.locator('.view-switch')).toBeVisible();
+  await page.evaluate(async () => {
+    document.getElementById('root')!.style.display = 'none';
+    const fixture = '/e2e/fixtures/stadiumResult.tsx';
+    await import(fixture);
+  });
+  const result = page.getByRole('dialog', { name: 'Universe 1.1 scored' });
+  const play = result.getByRole('button', { name: 'Play universe 1.2' });
+  await expect(play).toBeFocused();
+  await expect(result.locator('.block-die-icon__art')).toBeVisible();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Escape');
+  await expect(play).toBeFocused();
+  for (const size of [page.viewportSize()!, { width: 320, height: 568 }, { width: 568, height: 320 }]) {
+    await page.setViewportSize(size);
+    const card = await boxOf(result);
+    const button = await boxOf(play);
+    const row = await boxOf(result.locator('.stadium-result__next'));
+    expect(card.width).toBeLessThanOrEqual(441);
+    expect(card.top).toBeGreaterThanOrEqual(0);
+    expect(card.bottom).toBeLessThanOrEqual(size.height + 1);
+    expect(Math.abs(row.left - button.left)).toBeLessThan(2);
+    expect(Math.abs(row.right - button.right)).toBeLessThan(2);
+    expect(button.height).toBeGreaterThanOrEqual(44);
+    expect(button.bottom).toBeLessThanOrEqual(card.bottom);
+    expect(await result.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  }
+  await play.click();
+  await expect(result).toHaveCount(0);
+});
+
+test('Stadium block preview keeps outcome odds and actions reachable', async ({ page }) => {
+  test.setTimeout(120_000);
+  await startScenario(page, /Loose Ball on the Goal Line|Things are getting serious/, 'Preview Tester');
+  await toggle(page, 'Switch to Stadium');
+  await page.locator('.square[data-square="7F"]').press('Enter');
+  const block = page.locator('.piece-menu__item', { hasText: 'Block' });
+  await block.locator('input').check({ force: true });
+  await expect(block.locator('input')).toBeChecked();
+  await page.locator('.piece-menu__confirm').press('Enter');
+  const target = page.locator('.square[data-square="6F"]');
+  await expect(target).toHaveClass(/square--block-target/);
+  await target.click({ force: true });
+  const preview = page.locator('.block-split');
+  const play = preview.getByRole('button', { name: 'Play outcomes' });
+  await expect(play).toBeVisible({ timeout: 30_000 });
+  await expect(preview.locator('.block-split__row--dead .block-split__chance')).toBeVisible();
+  await expect(preview.locator('.block-split__dice-graphic .block-die-icon').first()).toBeVisible();
+  for (const size of [page.viewportSize()!, { width: 568, height: 320 }]) {
+    await page.setViewportSize(size);
+    await preview.evaluate(el => { el.scrollTop = 0; });
+    await expect(play).toBeInViewport({ ratio: 0.99 });
+    await expect(preview.getByRole('button', { name: 'Cancel' })).toBeInViewport({ ratio: 0.99 });
+    expect(await preview.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  }
+  await page.keyboard.press('Escape');
+  await expect(preview).toHaveCount(0);
 });

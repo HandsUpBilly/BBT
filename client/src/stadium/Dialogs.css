@@ -1,0 +1,419 @@
+/* Stadium overlays. Size short decisions independently of the long replay
+   and review panels. In particular, never inherit the wide playbook minimum. */
+.app[data-stadium] {
+  --sheet: linear-gradient(145deg, #182e2b, #10201f 62%);
+  --sheet-line: #3c5952;
+  --sheet-shadow: 0 18px 60px #0009, inset 0 1px #ffffff09;
+  --sheet-pad: clamp(16px, 4.5vw, 24px);
+  --result-good: #97e6c6;
+  --result-bad: #ffad92;
+}
+.app[data-stadium] :is(.modal-backdrop, .identity-login) {
+  background: rgb(1 8 8 / 72%);
+  backdrop-filter: blur(4px);
+}
+.app[data-stadium] .modal-backdrop {
+  --inset: clamp(10px, 2vw, 16px);
+  z-index: 220;
+  padding: var(--inset);
+}
+.app[data-stadium] :is(.modal, .identity-login__dialog) {
+  min-width: 0;
+  border: 1px solid var(--sheet-line);
+  border-radius: 12px;
+  background: var(--sheet);
+  box-shadow: var(--sheet-shadow);
+  color: var(--color-text);
+  scrollbar-color: #456960 #0e1e1c;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.app[data-stadium] .modal {
+  max-height: calc(100dvh - 2 * var(--inset));
+  overflow-wrap: anywhere;
+}
+.app[data-stadium] .modal__title {
+  font-size: clamp(1.45rem, 5vw, 1.86rem);
+  letter-spacing: .012em;
+  text-wrap: balance;
+  line-height: 1.08;
+}
+.app[data-stadium] :is(.modal__roll-btn,.modal__continue-btn,.report-problem-modal__submit,
+  .report-problem-modal__secondary,.report-problem-modal__download,.piece-menu__confirm) {
+  min-height: 44px;
+  min-width: 0;
+  padding: 10px 16px;
+  white-space: normal;
+  font: 600 .99rem/1.15 var(--font-display);
+  letter-spacing: .045em;
+  border-radius: 5px;
+}
+.app[data-stadium] :is(.modal__roll-btn,.piece-menu__confirm,.report-problem-modal__submit):not(:disabled) {
+  color: #121c18;
+  border-color: #ffcf82;
+  background: linear-gradient(105deg, #ffd287, #f4b455);
+  box-shadow: inset 0 1px #ffebbd55, 0 2px #975a2d;
+}
+.app[data-stadium] :is(.modal__roll-btn,.piece-menu__confirm,.report-problem-modal__submit):hover:not(:disabled) {
+  background: #ffda92;
+  border-color: #ffe5af;
+}
+.app[data-stadium] :is(.modal__continue-btn,.report-problem-modal__secondary,.report-problem-modal__download) {
+  color: #d3e0d8;
+  background: #0f201f;
+  border-color: #46645a;
+}
+.app[data-stadium] :is(.modal__continue-btn,.report-problem-modal__secondary,.report-problem-modal__download):hover:not(:disabled) {
+  color: #fff;
+  background: #203f38;
+  border-color: #85b9a9;
+}
+.app[data-stadium] .modal .modal__roll-btn--danger:not(:disabled) {
+  color: #fff7ed;
+  background: #9b3d2a;
+  border-color: #ed967c;
+  box-shadow: none;
+}
+.app[data-stadium] .modal .modal__roll-btn--danger:hover:not(:disabled) { background: #b44830; }
+.app[data-stadium] :is(.modal,.identity-login__dialog,.piece-menu,.pitch-split-point__popover) button:focus-visible {
+  outline: 2px solid #ffe6aa;
+  outline-offset: 3px;
+}
+.app[data-stadium] .modal :is(.submit-modal__actions, .report-problem-modal__actions) {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.app[data-stadium] :is(.modal,.identity-login__dialog) :is(input:not([type="range"],[type="radio"],[type="checkbox"]),textarea) {
+  color: #f4f5ec;
+  background: #081715;
+  border: 1px solid #47635b;
+  border-radius: 5px;
+}
+.app[data-stadium] :is(.modal,.identity-login__dialog) :is(input,textarea):focus-visible {
+  outline: 2px solid #f4b455;
+  outline-offset: 1px;
+}
+
+/* The next board is identified by its actual outcome and dice faces. */
+.app[data-stadium] .modal.stadium-result {
+  --signal: var(--result-good);
+  width: min(440px, 100%);
+  display: block;
+  padding: 0;
+  text-align: left;
+  background: #10211f;
+  overflow: auto;
+}
+.app[data-stadium] .stadium-result[data-result="stalled"] { --signal: var(--result-bad); }
+.stadium-result__header {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 20px var(--sheet-pad);
+  background: linear-gradient(112deg, #203d35, #152f2a 75%);
+  border-bottom: 1px solid #ffffff12;
+}
+[data-result="stalled"] .stadium-result__header { background: linear-gradient(112deg, #392923, #222a26); }
+.stadium-result__header::after {
+  content: '';
+  position: absolute;
+  inset: -50px -42px -50px 58%;
+  z-index: -1;
+  rotate: -14deg;
+  opacity: .14;
+  background:
+    radial-gradient(circle at 77% 50%, transparent 0 42px, var(--signal) 43px 44px, transparent 45px),
+    linear-gradient(to right, transparent 76%, var(--signal) 76% 77%, transparent 77%),
+    repeating-linear-gradient(90deg, var(--signal) 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(0deg, var(--signal) 0 1px, transparent 1px 24px);
+  mask-image: linear-gradient(90deg, transparent, black);
+}
+.result-shield { width: clamp(38px, 10vw, 48px); flex: none; color: var(--signal); }
+.stadium-result__eyebrow {
+  display: block;
+  font: 600 .83rem/1.2 var(--font-display);
+  color: var(--signal);
+  text-transform: uppercase;
+  letter-spacing: .115em;
+}
+.stadium-result__header h2 {
+  margin: 4px 0 0;
+  color: var(--color-text-strong);
+  font: 600 clamp(1.55rem, 6vw, 2.1rem)/1.06 var(--font-display);
+  letter-spacing: .01em;
+  text-transform: uppercase;
+}
+.stadium-result__body {
+  display: grid;
+  gap: 16px;
+  padding: 18px var(--sheet-pad) var(--sheet-pad);
+}
+.app[data-stadium] .stadium-result__body p {
+  color: #d6e3da;
+  margin: 0;
+  line-height: 1.42;
+  font-size: 1rem;
+  text-wrap: pretty;
+}
+.stadium-result__next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 11px 14px;
+  gap: 8px;
+  background: #091917;
+  border: 1px solid #304944;
+  border-radius: 6px;
+}
+.stadium-result__next .stadium-result__eyebrow { color: #afc7bd; font-size: .75rem; }
+.stadium-result__next strong {
+  display: block;
+  color: #fff8e8;
+  font: 600 1.18rem/1.1 var(--font-display);
+  margin-top: 3px;
+}
+.stadium-result__faces { display: flex; flex-wrap: wrap; gap: 6px; }
+.app[data-stadium] .modal.stadium-result button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  flex: 1 1 auto;
+  gap: 10px;
+  min-height: 48px;
+  font-size: 1.06rem;
+}
+.stadium-result button svg { flex: none; }
+@media (max-height: 450px) {
+  .stadium-result__header { padding-block: 10px; }
+  .result-shield { width: 34px; }
+  .stadium-result__body { gap: 10px; padding-block: 12px; }
+  .stadium-result__next { padding-block: 7px; }
+  .app[data-stadium] .modal.stadium-result button { min-height: 44px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app[data-motion="on"] .stadium-result .result-shield { animation: shield-in .24s ease-out both; }
+  .app[data-motion="on"] .stadium-result__header::after { animation: yard-lines-in .45s ease-out both; }
+}
+@keyframes shield-in { from { opacity: .3; scale: .88; } }
+@keyframes yard-lines-in { from { opacity: 0; translate: 12px; } }
+
+/* Confirmation, help and account dialogs. */
+.app[data-stadium] .modal:is(.choice-dialog, .replay-guidance, .tutorial-guide, .tutorial-concept-guide, .report-problem-modal) {
+  width: min(540px, 100%);
+  align-items: stretch;
+  padding: var(--sheet-pad);
+  gap: 12px;
+  text-align: left;
+  border-top: 2px solid var(--color-accent);
+}
+.app[data-stadium] .modal:is(.choice-dialog, .report-problem-modal:not(:has(form))) { width: min(420px,100%); }
+.app[data-stadium] .modal.choice-dialog--danger { border-top-color: var(--result-bad); }
+.app[data-stadium] .modal:is(.choice-dialog, .replay-guidance) p {
+  font-size: 1rem;
+  color: #c5d5cd;
+  text-wrap: pretty;
+}
+.app[data-stadium] .modal:is(.choice-dialog,.replay-guidance) .submit-modal__actions {
+  margin-top: 6px;
+  flex-direction: row;
+}
+.app[data-stadium] .choice-dialog .submit-modal__actions button { flex: 1 1 100px; }
+.app[data-stadium] .replay-guidance .submit-modal__actions button { flex: 1 1 auto; }
+.app[data-stadium] .modal:is(.tutorial-concept-guide,.tutorial-guide) { width: min(610px, 100%); }
+.app[data-stadium] :is(.tutorial-guide__progress,.tutorial-concept-guide__eyebrow,
+  .about-dialog__eyebrow,.report-problem-modal__eyebrow,.identity-login__kicker) {
+  font: 600 .84rem/1.15 var(--font-display);
+  letter-spacing: .1em;
+  color: var(--color-accent);
+}
+.app[data-stadium] .tutorial-concept-guide__list button {
+  min-height: 46px;
+  font: 500 .97rem/1.25 var(--font-body);
+  background: #0b1c19;
+  border-color: var(--color-border);
+}
+.app[data-stadium] .tutorial-concept-guide__list button:is(:hover,:focus-visible) {
+  border-color: #a6ccbc;
+  background: #203c35;
+}
+.app[data-stadium] :is(.tutorial-concept-guide__back,.identity-login__close,.release-notes-dialog__nav-btn) {
+  min-height: 44px;
+  font-size: .92rem;
+  color: #d7e5dc;
+}
+.app[data-stadium] .identity-login__dialog { border-top: 2px solid var(--color-accent); }
+.app[data-stadium] .identity-login__close { top: 5px; right: 8px; }
+.app[data-stadium] .identity-login__options { margin-top: 18px; }
+.app[data-stadium] .modal.about-dialog { width: min(420px,100%); gap: 10px; }
+.app[data-stadium] .modal.release-notes-dialog { width: min(600px,100%); }
+.app[data-stadium] .modal.report-problem-modal .report-problem-form__type--selected {
+  border-color: var(--color-accent);
+  background: #45361e;
+}
+
+/* Keep player names next to the dice. Outcomes use the full width below. */
+.app[data-stadium] .modal.block-split {
+  --space: clamp(14px, 3.6vw, 22px);
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  grid-auto-rows: max-content;
+  width: min(520px, 100%);
+  max-width: none;
+  text-align: left;
+  align-items: center;
+  gap: 10px;
+  padding: var(--space) var(--space) 0;
+  border-top: 2px solid #e2af61;
+}
+.app[data-stadium] .block-split > * { grid-column: 1 / -1; }
+.app[data-stadium] .block-split__kicker, .app[data-stadium] .block-split__possible {
+  color: var(--color-accent);
+  font: 600 .83rem/1.1 var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: .095em;
+}
+.app[data-stadium] .block-split .block-split__kicker { grid-area: 1 / 1; align-self: end; }
+.app[data-stadium] .block-split .modal__title {
+  grid-area: 2 / 1;
+  align-self: start;
+  font-size: clamp(1.3rem,4vw,1.65rem);
+}
+.app[data-stadium] .block-split .block-split__dice-graphic {
+  grid-area: 1 / 2 / span 2;
+  justify-self: end;
+  width: auto;
+  gap: 4px;
+  min-height: 0;
+}
+.app[data-stadium] .block-split .block-split__dice-graphic .block-die-icon {
+  width: clamp(40px, 10vw, 54px);
+  height: auto;
+}
+.app[data-stadium] .block-split .block-split__strength {
+  grid-row: 3;
+  gap: 6px;
+  background: #091916;
+  padding: 10px 12px;
+}
+.app[data-stadium] .block-split__strength-side span { font-size: .84rem; }
+.app[data-stadium] .block-split__strength-side strong { font-size: .9rem; }
+.app[data-stadium] .block-split__dice-label { text-align: center; font-size: .87rem; }
+.app[data-stadium] .block-split__possible { margin-top: 4px; }
+.app[data-stadium] .block-split .block-split__rows { padding: 0; gap: 0; border: 0; background: transparent; }
+.app[data-stadium] .block-split .block-split__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24% 3rem;
+  gap: 10px;
+  padding: 8px 0;
+  border-color: #34514a;
+}
+.app[data-stadium] .block-split__row-label strong { color: var(--color-text-strong); font-size: .98rem; }
+.app[data-stadium] .block-split__row-label small { color: #b1c6bf; font-size: .82rem; }
+.app[data-stadium] .block-split__row-prob {
+  text-align: right;
+  font: 600 1.2rem/1 var(--font-display);
+  color: var(--result-good);
+}
+.app[data-stadium] .block-split__row--dead :is(strong,.block-split__row-prob) { color: var(--result-bad); }
+.block-split__chance { height: 5px; overflow: hidden; background: #071412; border-radius: 3px; }
+.block-split__chance > span { display: block; background: var(--result-good); height: 100%; }
+.block-split__row--dead .block-split__chance > span { background: var(--result-bad); }
+.app[data-stadium] .block-split__note { font-size: .87rem; line-height: 1.35; margin: 0; }
+.app[data-stadium] .block-split .submit-modal__actions {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: minmax(0,1.5fr) minmax(0,1fr);
+  padding: 12px 0 var(--space);
+  background: #10211f;
+  box-shadow: 0 -1px #34514a, 0 -4px 10px #10211f77;
+  z-index: 1;
+}
+@media (max-width: 400px) {
+  .app[data-stadium] .block-split .block-split__dice-graphic .block-die-icon { width: 32px; }
+  .app[data-stadium] .block-split .block-split__row { grid-template-columns: minmax(0,1fr) 18% 2.6rem; gap: 6px; }
+  .app[data-stadium] .block-split .submit-modal__actions button { padding-inline: 6px; }
+}
+@media (max-height: 600px) {
+  .app[data-stadium] .modal.block-split { --space: 12px; gap: 7px; }
+  .app[data-stadium] .block-split .block-split__row { padding: 5px 0; }
+}
+
+.app[data-stadium][data-motion="off"] .block-die-icon__face[data-face="push"] { opacity: 1; }
+.app[data-stadium] .modal:is(.tutorial-guide,.tutorial-concept-guide,.report-problem-modal,
+  .choice-dialog,.replay-guidance,.branch-summary:not(.branch-summary--detail)) > * { flex-shrink: 0; }
+.app[data-stadium] .tutorial-guide__actions button:only-child { width: 100%; }
+
+/* A finished run can contain many paths. Keep the detailed replay wide. */
+.app[data-stadium] .modal.branch-summary:not(.branch-summary--detail) {
+  width: min(650px,100%);
+  align-items: stretch;
+  text-align: left;
+  padding: var(--sheet-pad);
+  gap: 12px;
+}
+.app[data-stadium] .branch-summary__score { flex-wrap: wrap; margin: 0; }
+.app[data-stadium] .branch-summary__score strong { color: var(--color-accent); font-family: var(--font-display); }
+.app[data-stadium] .branch-summary__branch {
+  min-height: 46px;
+  padding: 9px 10px;
+  gap: 8px;
+  background: #091917;
+  font-size: .94rem;
+}
+.app[data-stadium] .branch-summary__branch:is(:hover,:focus-visible) { background: #224037; }
+.app[data-stadium] .branch-summary__branch--conceded { opacity: 1; color: #b0c3b9; }
+.app[data-stadium] .submit-modal__footer { border-color: var(--sheet-line); }
+
+/* Keep the anchored menus sized by the pitch's placement code. */
+.app[data-stadium] :is(.piece-menu,.pitch-split-point__popover,.game-tools-menu__dropdown,
+  .user-menu__dropdown,.legend-menu__dropdown,.action-log-menu__dropdown,
+  .tutorial-context-caption,.tutorial-objective-card,.app__notice) {
+  background: var(--sheet);
+  border-color: var(--sheet-line);
+  border-radius: 9px;
+  box-shadow: var(--sheet-shadow);
+}
+.app[data-stadium] .piece-menu__header { background: #0b1a18; border-color: var(--sheet-line); }
+.app[data-stadium] .piece-menu__identity strong {
+  font: 600 1.02rem/1.1 var(--font-display);
+  letter-spacing: .025em;
+}
+.app[data-stadium] :is(.piece-menu__identity small,.piece-menu__stats b) { font-size: .69rem; color: #abc0b6; }
+.app[data-stadium] .piece-menu__stats { font-size: .8rem; }
+.app[data-stadium] .piece-menu__actions { overscroll-behavior: contain; }
+.app[data-stadium] .piece-menu__item { min-height: 44px; padding: 7px 8px; font-size: .94rem; gap: 6px; }
+.app[data-stadium] .piece-menu__item--disabled { color: #91a39b; }
+.app[data-stadium] .piece-menu__checkbox { width: 17px; height: 17px; margin: 0; }
+.app[data-stadium] .piece-menu__item:has(:checked:not(:disabled)) {
+  background: #3e3825;
+  color: #ffdb9c;
+  box-shadow: inset 3px 0 var(--color-accent);
+  font-weight: 600;
+}
+.app[data-stadium] .piece-menu__item:focus-within { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+.app[data-stadium] .piece-menu__confirm:disabled { color: #92a69d; background: #10201d; border-color: var(--sheet-line); }
+.app[data-stadium] .pitch-split-point__heading strong { font-size: 1.08rem; }
+.app[data-stadium] .pitch-split-point__hint { font-size: .78rem; color: #b4c8be; }
+.app[data-stadium] .pitch-split-point__choice { background: #0a1917; border-color: var(--sheet-line); }
+.app[data-stadium] .pitch-split-point__choice:hover { border-color: #a6ccbc; }
+.app[data-stadium] .pitch-split-point__choice--current { border-color: var(--color-accent); background: #39321f; }
+.app[data-stadium] .pitch-split-point__choice-label strong { font-size: .85rem; }
+.app[data-stadium] .pitch-split-point__choice-label small { font-size: .73rem; color: #c1d2c7; }
+.app[data-stadium] .pitch-split-point__close { min-width: 34px; min-height: 34px; border-radius: 4px; background: #ffffff09; }
+.app[data-stadium] .user-menu__dropdown { max-height: calc(100dvh - 88px); overflow-y: auto; }
+.app[data-stadium] :is(.user-menu__item,.game-tools-menu__dropdown button) {
+  flex-shrink: 0;
+  min-height: 42px;
+  border-radius: 5px;
+}
+.app[data-stadium] .user-menu__item[aria-checked="true"] { background: #ffcc770e; }
+.app[data-stadium] :is(.tutorial-context-caption,.tutorial-objective-card) { border-left: 3px solid var(--color-accent); }
+.app[data-stadium] :is(.tutorial-context-caption,.tutorial-objective-card) strong { font-size: 1.13rem; }
+.app[data-stadium] .tutorial-context-caption__label { font-size: .78rem; }
+.app[data-stadium] .tutorial-context-caption button { color: #ffce7b; font-weight: 600; }
+.app[data-stadium] .app__notice--warning { border-color: var(--result-bad); }

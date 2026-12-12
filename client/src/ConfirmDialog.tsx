@@ -28,7 +28,7 @@ export function ConfirmDialog({
     <div className="modal-backdrop">
       <div
         ref={ref}
-        className="modal"
+        className={`modal choice-dialog${destructive ? ' choice-dialog--danger' : ''}`}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby={titleId}

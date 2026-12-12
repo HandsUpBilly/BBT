@@ -25,6 +25,13 @@ controls. In the player menu, Floodlights toggles the stands and illumination
 independently of Animations. Sound is opt-in per visit. The OS reduced-motion
 setting takes priority. Animation completion never dispatches a game action.
 
+Stadium uses compact result cards and short confirmation dialogs. The
+number, dice faces and destination of the next universe come from the
+same unresolved branch used by the continue action. The block preview
+bars reuse the probabilities behind the percentages. Keep overlay styles
+in `stadium/Dialogs.css` scoped to Stadium and preserve the separate
+Classic result screens, focus traps and game callbacks.
+
 Stadium offers Fit, 1.5×, 2× and Swap ends. Zoom temporarily overrides
 the saved board size until the next size change or reload. Reversal changes
 the display order of both axes and the direction of trajectory artwork.
