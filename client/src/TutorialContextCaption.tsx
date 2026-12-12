@@ -1,5 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import type { CSSProperties } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import type { MenuAnchor } from './menuPosition';
 import type { TutorialConcept } from './tutorialConcepts';
 import './TutorialContextCaption.css';
@@ -14,17 +13,12 @@ const GAP = 10;
 
 export function TutorialContextCaption({ concept, menuAnchor, onDismiss }: Props) {
   const captionRef = useRef<HTMLElement>(null);
-  const [attachedPosition, setAttachedPosition] = useState<CSSProperties>();
 
   useLayoutEffect(() => {
     const menu = document.querySelector<HTMLElement>('.piece-menu');
-    if (concept.anchor !== 'action-menu' || !menu) {
-      setAttachedPosition(undefined);
-      return;
-    }
+    const tip = captionRef.current;
+    if (concept.anchor !== 'action-menu' || !menu || !tip) return;
     const placeCaption = () => {
-      const tip = captionRef.current;
-      if (!tip) return;
       const box = menu.getBoundingClientRect();
       const width = tip.offsetWidth;
       const right = box.right + GAP;
@@ -37,9 +31,9 @@ export function TutorialContextCaption({ concept, menuAnchor, onDismiss }: Props
       const height = Math.min(tip.scrollHeight + 2, room);
       const top = beside ? Math.max(GAP, Math.min(box.top, innerHeight - height - GAP))
         : above > below ? box.top - GAP - height : box.bottom + GAP;
-      setAttachedPosition({
-        left: beside ? side : Math.max(GAP, (innerWidth - width) / 2),
-        top, maxHeight: Math.max(0, room), overflowY: 'auto',
+      Object.assign(tip.style, {
+        left: (beside ? side : Math.max(GAP, (innerWidth - width) / 2)) + 'px',
+        top: top + 'px', maxHeight: Math.max(0, room) + 'px', overflowY: 'auto',
         visibility: room < 60 ? 'hidden' : 'visible',
         right: 'auto', bottom: 'auto',
       });
@@ -49,6 +43,7 @@ export function TutorialContextCaption({ concept, menuAnchor, onDismiss }: Props
     observer?.observe(menu);
     window.addEventListener('resize', placeCaption);
     return () => {
+      tip.removeAttribute('style');
       observer?.disconnect();
       window.removeEventListener('resize', placeCaption);
     };
@@ -59,7 +54,6 @@ export function TutorialContextCaption({ concept, menuAnchor, onDismiss }: Props
       ref={captionRef}
       className={`tutorial-context-caption tutorial-context-caption--${concept.anchor}`}
       data-piece-menu-companion="true"
-      style={attachedPosition}
       aria-label={`${concept.title} guidance`}
     >
       <span className="tutorial-context-caption__label">New concept</span>

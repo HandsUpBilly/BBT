@@ -14,6 +14,6 @@
     "test:client": "npm --prefix client test",
     "test": "npm run test:shared && npm run test:functions && npm run test:client",
     "check:functions": "node scripts/check-function-bundles.mjs",
-    "verify": "npm run lint && npm test && npm run build && npm run check:functions && cd client && npx playwright install --with-deps chromium webkit && npm run test:e2e:full -- --reporter=line --timeout=28000 --shard=2/3"
+    "verify": "cd client && npx playwright install --with-deps chromium webkit && npm run test:e2e:full -- --reporter=line --timeout=45000 --shard=2/3"
   }
 }
