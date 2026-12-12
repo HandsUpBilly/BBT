@@ -1,11 +1,10 @@
 import { useState } from 'react';
 
-export type View = 'classic' | 'stadium' | 'arena';
-type Camera = 'table' | 'overhead';
+export type View = 'classic' | 'stadium';
 
 interface Preferences {
   view: View;
-  camera: Camera;
+  lights: boolean;
   motion: boolean;
   sound: boolean;
   zoom?: 1 | 1.5 | 2;
@@ -15,25 +14,26 @@ interface Preferences {
 const KEY = 'bbt.presentation.v1';
 
 function readView(value: unknown): View {
-  return value === 'arena' || value === 'stadium' ? value : 'classic';
+  // Links and saved preferences from the former preview still open Stadium.
+  return value === 'arena' || value === 'stadium' ? 'stadium' : 'classic';
 }
 
 function readPreferences(): Preferences {
-  const defaults: Preferences = { view: 'classic', camera: 'table', motion: true, sound: false };
+  const defaults: Preferences = { view: 'classic', lights: true, motion: true, sound: false };
   if (typeof window === 'undefined') return defaults;
   let saved = defaults;
   try {
     const value = JSON.parse(localStorage.getItem(KEY) ?? '{}');
     saved = {
       view: readView(value?.view),
-      camera: value?.camera === 'overhead' ? 'overhead' : 'table',
+      lights: value?.lights !== false,
       motion: value?.motion !== false,
       // Re-enable per visit, as the browser needs an explicit user gesture.
       sound: false,
     };
   } catch { /* Storage may be disabled, corrupt or unavailable. */ }
   const link = new URLSearchParams(window.location.search).get('view');
-  if (link === 'classic' || link === 'stadium' || link === 'arena') return { ...saved, view: link };
+  if (link === 'classic' || link === 'stadium' || link === 'arena') return { ...saved, view: readView(link) };
   return saved;
 }
 
@@ -55,10 +55,8 @@ export function usePresentation() {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}');
       const view = patch.view ?? readView(saved?.view);
-      localStorage.setItem(KEY, JSON.stringify({ view, motion: next.motion, camera: next.camera }));
-    } catch {
-      try { localStorage.setItem(KEY, JSON.stringify({ view: next.view, camera: next.camera, motion: next.motion })); } catch { /* Memory only. */ }
-    }
+      localStorage.setItem(KEY, JSON.stringify({ view, motion: next.motion, lights: next.lights }));
+    } catch { /* Memory only. */ }
   }
   return { ...prefs, stadium: prefs.view !== 'classic', change };
 }

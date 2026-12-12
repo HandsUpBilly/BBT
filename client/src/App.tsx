@@ -96,9 +96,9 @@ import { StadiumArt } from './stadium/StadiumHome';
 import { Touchline } from './stadium/Touchline';
 import './stadium/Stadium.css';
 import './stadium/Table.css';
-import './arena/Arena.css';
-import { Terraces } from './arena/Terraces';
-import { ArenaContext } from './arena/context';
+import './stadium/Match.css';
+import { Terraces } from './stadium/Terraces';
+import { StadiumContext } from './stadium/context';
 
 const LOCAL_SCORE_KEY = 'bbt.localScores.v1';
 const GUEST_NAME_KEY = 'bbt.guestName.v1';
@@ -264,9 +264,9 @@ function IdentityGate({
 export default function App() {
   const display = usePresentation();
   const presentation = display.stadium ? {
-    'data-stadium': display.camera,
-    'data-arena': display.view === 'arena' ? 'on' : undefined,
-    'data-zoom': display.view === 'arena' ? display.zoom ?? 1 : undefined,
+    'data-stadium': 'overhead',
+    'data-lights': display.lights ? 'on' : 'off',
+    'data-zoom': display.zoom ?? 1,
     'data-motion': display.motion ? 'on' : 'off',
   } : {};
   useEffect(() => initializeAnalytics(), []);
@@ -1687,6 +1687,7 @@ export default function App() {
           onBoardSizeChange={boardSize => {
             trackAnalytics('interaction', { name: 'setting-board-size', outcome: 'changed', value: boardSize });
             setPrefs({ boardSize });
+            if (display.zoom != null) display.change({ zoom: undefined });
           }}
           showCoordinates={prefs.showCoordinates ?? true}
           onShowCoordinatesChange={showCoordinates => {
@@ -1925,7 +1926,7 @@ export default function App() {
   const tutorialGuidanceAvailable = !editorPreviewScenario && activeTutorialConcepts.length > 0;
 
   return (
-    <ArenaContext.Provider value={display.view === 'arena' ? {
+    <StadiumContext.Provider value={display.stadium ? {
       motion: display.motion,
       rankings: activeScenario ? progress?.scenarios[activeScenario.id] : undefined,
       localIds: activeScenario && runFinished ? readLocalScores()[activeScenario.id] ?? [] : [],
@@ -2019,8 +2020,8 @@ export default function App() {
       />
 
       <div className="game-area">
-        {display.view === 'arena' && <Terraces />}
-        <main className={`pitch-wrapper${display.view !== 'arena' && (prefs.boardSize ?? 'medium') !== 'medium' ? ` pitch-wrapper--${prefs.boardSize}` : ''}`}>
+        {display.stadium && display.lights && <Terraces />}
+        <main className={`pitch-wrapper${(!display.stadium || display.zoom == null) && (prefs.boardSize ?? 'medium') !== 'medium' ? ` pitch-wrapper--${prefs.boardSize}` : ''}`}>
           <Pitch
             display={display}
             viewedBranchId={viewedBranchId}
@@ -2078,8 +2079,8 @@ export default function App() {
             } : undefined}
           />
         </main>
-        {compact && display.view === 'arena' && (
-          <div className="arena-thumbs" role="group" aria-label="Pitch shortcuts">
+        {compact && display.stadium && (
+          <div className="stadium-thumbs" role="group" aria-label="Pitch shortcuts">
             <button type="button" onClick={() => display.change({ zoom: display.zoom === 2 ? 1 : 2 })}>
               {display.zoom === 2 ? 'Fit pitch' : 'Zoom 2×'}
             </button>
@@ -2110,7 +2111,7 @@ export default function App() {
               <PlayerPanel piece={comparisonPiece} side="right" role="target" />
             </div>
           ) : (
-            <PlayerPanel piece={inspectedPiece ?? (display.view === 'arena'
+            <PlayerPanel piece={inspectedPiece ?? (display.stadium
               ? state.pieces.find(piece => piece.hasBall) ?? state.pieces.find(piece => piece.team === state.activeTeam) ?? null
               : null)} side="right" />
           )}
@@ -2393,6 +2394,6 @@ export default function App() {
       {releaseNotesModal}
       {contactModal}
     </div>
-    </ArenaContext.Provider>
+    </StadiumContext.Provider>
   );
 }

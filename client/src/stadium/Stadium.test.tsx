@@ -5,12 +5,12 @@ import { defaultSeries } from '../series';
 import { ScenarioSelect } from '../ScenarioSelect';
 import { Pitch } from '../Pitch';
 import { makeScenarioState } from '../useGameState';
-import { sculpt } from '../arena/sculpt';
-import { paintFigure, SIZE } from './figure';
+import { ViewSwitch } from './ViewSwitch';
+import { playerPortraitFor } from '../playerPortraits';
 import { usePresentation, type Presentation } from './usePresentation';
 
 const display: Presentation = {
-  view: 'stadium', stadium: true, motion: false, camera: 'table', sound: false, change: vi.fn(),
+  view: 'stadium', stadium: true, motion: false, lights: true, sound: false, change: vi.fn(),
 };
 
 afterEach(() => {
@@ -32,7 +32,7 @@ describe('Stadium presentation', () => {
     const { result } = renderHook(usePresentation);
     expect(result.current.stadium).toBe(true);
     expect(data.size).toBe(0);
-    act(() => result.current.change({ camera: 'overhead' }));
+    act(() => result.current.change({ lights: false }));
     history.replaceState(null, '', '/');
     expect(renderHook(usePresentation).result.current.view).toBe('classic');
     history.replaceState(null, '', '/?view=stadium&other=1#here');
@@ -40,7 +40,7 @@ describe('Stadium presentation', () => {
     expect(location.search + location.hash).toBe('?view=classic&other=1#here');
     act(() => result.current.change({ view: 'stadium' }));
     history.replaceState(null, '', '/');
-    expect(renderHook(usePresentation).result.current).toMatchObject({ view: 'stadium', camera: 'overhead' });
+    expect(renderHook(usePresentation).result.current).toMatchObject({ view: 'stadium', lights: false });
   });
 
   it('keeps switching in memory with blocked storage', () => {
@@ -71,31 +71,32 @@ describe('Stadium presentation', () => {
     expect(onPlay).toHaveBeenCalledWith(board);
   });
 
-  it('renders a transparent, team-specific model', () => {
-    const red = paintFigure('orc', 'lineman');
-    const blue = paintFigure('human', 'thrower');
-    expect(blue).toHaveLength(SIZE * SIZE * 4);
-    expect(blue[3]).toBe(0);
-    expect(blue[(64 * SIZE + 64) * 4 + 3]).toBe(255);
-    expect(blue.some((v, i) => v !== red[i])).toBe(true);
+  it('accepts a legacy preview URL without changing the saved interface', () => {
+    const setItem = vi.fn();
+    vi.stubGlobal('localStorage', { getItem: () => '{"view":"classic"}', setItem });
+    history.replaceState(null, '', '/?view=arena');
+    const { result } = renderHook(usePresentation);
+    expect(result.current.view).toBe('stadium');
+    expect(setItem).not.toHaveBeenCalled();
+    act(() => result.current.change({ lights: false }));
+    expect(JSON.parse(setItem.mock.calls[0][1])).toEqual({ view: 'classic', lights: false, motion: true });
+    act(() => result.current.change({ view: 'classic' }));
+    expect(location.search).toBe('?view=classic');
   });
 
-  it('changes mesh projection with yaw, pose, role and kit', () => {
-    const rest = sculpt('human','lineman',72,.4,.25);
-    for (const pose of [
-      sculpt('human','lineman',72,2,.25),
-      sculpt('human','lineman',72,.4,.25,'run',.25),
-      sculpt('human','thrower',72,.4,.25),
-      sculpt('orc','lineman',72,.4,.25),
-    ]) {
-      expect(pose[3]).toBe(0);
-      expect(pose.some((n,i) => n !== rest[i])).toBe(true);
-      expect(pose.some((n,i) => i%4 === 3 && n === 255)).toBe(true);
-    }
+  it('opens saved Arena sessions in Stadium with two interface choices', () => {
+    vi.stubGlobal('localStorage', {
+      getItem: () => '{"view":"arena","camera":"table","motion":false}',
+      setItem: vi.fn(),
+    });
+    const { result } = renderHook(usePresentation);
+    expect(result.current).toMatchObject({ view: 'stadium', lights: true, motion: false });
+    render(<ViewSwitch display={result.current} />);
+    expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual(['Classic', 'Stadium']);
+    expect(screen.getByRole('button', { name: 'Stadium' }).getAttribute('aria-pressed')).toBe('true');
   });
 
   it.each(allScenarios)('preserves the playable squares on $id', scenario => {
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     const state = makeScenarioState(scenario);
     const props = {
       state, onSquareClick: vi.fn(), onPieceClick: vi.fn(), onSquareHover: vi.fn(), onSquareLeave: vi.fn(),
@@ -108,14 +109,14 @@ describe('Stadium presentation', () => {
     expect(classic).toHaveLength(390);
     rerender(<Pitch {...props} display={display} />);
     expect(controls()).toEqual(classic);
-    expect(container.querySelectorAll('canvas.miniature')).toHaveLength(scenario.pieces.length);
-    rerender(<Pitch {...props} display={{ ...display, camera: 'overhead' }} />);
-    expect(container.querySelector('canvas.miniature')).toBeNull();
-    expect(controls()).toEqual(classic);
-    rerender(<Pitch {...props} display={{ ...display, view: 'arena' }} />);
-    expect(controls()).toEqual(classic);
-    expect(container.querySelectorAll('canvas.arena-model')).toHaveLength(scenario.pieces.length);
-    rerender(<Pitch {...props} display={{ ...display, view: 'arena', reverse: true }} />);
+    const portraits = () => Array.from(container.querySelectorAll('img.piece__portrait'),
+      image => image.getAttribute('src')).sort();
+    const roster = scenario.pieces.map(p => playerPortraitFor(p.team, p.role)).sort();
+    expect(portraits()).toEqual(roster);
+    expect(container.querySelector('canvas')).toBeNull();
+    rerender(<Pitch {...props} display={{ ...display, lights: false, zoom: 2, reverse: true }} />);
+    expect(portraits()).toEqual(roster);
+    expect(container.querySelector('canvas')).toBeNull();
     expect(controls()).toEqual([...classic].reverse());
   });
 });

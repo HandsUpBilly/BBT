@@ -10,7 +10,7 @@ export function unlockSound() {
   } catch { /* Sound is optional, including in embedded browsers. */ }
 }
 
-// A short filtered crowd swell for a completed Arena drive. Keep it
+// A short filtered crowd swell for a completed drive. Keep it
 // gesture-gated and bounded, even if the tab loses focus during the cue.
 function stands(context: AudioContext) {
   const duration = 1.25;
@@ -33,10 +33,10 @@ function stands(context: AudioContext) {
   source.start(start);
 }
 
-export function cue(kind: 'step' | 'impact' | 'complete', arena = false) {
+export function cue(kind: 'step' | 'impact' | 'complete') {
   const context = audio;
   if (!context || context.state !== 'running') return;
-  if (arena && kind === 'complete') stands(context);
+  if (kind === 'complete') stands(context);
   const notes = kind === 'complete' ? [392, 587] : [kind === 'impact' ? 118 : 310];
   notes.forEach((hz, index) => {
     const start = context.currentTime + index * .105;

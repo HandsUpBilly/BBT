@@ -18,22 +18,14 @@ export function Touchline({ display, name, state, committed, projected, onReplan
   return (
     <section className="touchline" aria-label="Pitch overview">
       <ViewSwitch display={display} />
-      <div className="touchline__camera" role="group" aria-label="Camera">
-        <button type="button" aria-pressed={display.camera === 'table'}
-          onClick={() => display.change({ camera: 'table' })}>3D table</button>
-        <button type="button" aria-pressed={display.camera === 'overhead'}
-          onClick={() => display.change({ camera: 'overhead' })}>Overhead</button>
+      <div className="stadium-lens" role="group" aria-label="Pitch view">
+        {([1, 1.5, 2] as const).map(zoom => (
+          <button key={zoom} type="button" aria-pressed={(display.zoom ?? 1) === zoom}
+            onClick={() => display.change({ zoom })}>{zoom === 1 ? 'Fit' : zoom + '×'}</button>
+        ))}
+        <button type="button" aria-pressed={Boolean(display.reverse)}
+          onClick={() => display.change({ reverse: !display.reverse })}>Swap ends</button>
       </div>
-      {display.view === 'arena' && (
-        <div className="arena-lens" role="group" aria-label="Pitch view">
-          {([1, 1.5, 2] as const).map(zoom => (
-            <button key={zoom} type="button" aria-pressed={(display.zoom ?? 1) === zoom}
-              onClick={() => display.change({ zoom })}>{zoom === 1 ? 'Fit' : zoom + '×'}</button>
-          ))}
-          <button type="button" aria-pressed={Boolean(display.reverse)}
-            onClick={() => display.change({ reverse: !display.reverse })}>Swap ends</button>
-        </div>
-      )}
       <div className="touchline__summary">
         <p>{teamPluralLabel(state.activeTeam)} · {available.length} available</p>
         <h2>{name}</h2>
@@ -48,10 +40,10 @@ export function Touchline({ display, name, state, committed, projected, onReplan
           <span style={{ width: projected + '%' }} />
         </div>
       </div>
-      {display.view === 'arena' && active && (
-        <div className="arena-route">
+      {active && (
+        <div className="stadium-route">
           <span>{state.remainingMa} MA · {state.remainingGfi} rushes left</span>
-          <button className="arena-replan" type="button" disabled={!onReplan} onClick={onReplan}>Clear route</button>
+          <button className="stadium-replan" type="button" disabled={!onReplan} onClick={onReplan}>Clear route</button>
         </div>
       )}
     </section>
