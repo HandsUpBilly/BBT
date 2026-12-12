@@ -74,7 +74,7 @@
 
 .side-col--comparing .panel {
   display: grid;
-  grid-template-columns: 68px minmax(0, 1fr);
+  grid-template-columns: 62px minmax(0, 1fr);
   grid-template-rows: auto auto auto;
   width: 100%;
   padding: 0;
@@ -127,10 +127,10 @@
 .side-col--comparing .panel__portrait-wrap {
   grid-column: 1;
   grid-row: 2 / span 2;
-  width: 56px;
-  height: 56px;
+  width: 46px;
+  height: 46px;
   aspect-ratio: 1;
-  margin: 8px 0 8px 9px;
+  margin: 4px 0 4px 9px;
   border: 1px solid rgba(239, 233, 220, 0.22);
   border-radius: 50%;
 }

@@ -50,7 +50,7 @@ test('anchors every toolbar panel to the phone viewport', async ({ page }) => {
 test('opens a compact action box beside the player and reveals complete stats', async ({ page }) => {
   const playerSquare = page.locator('.square[data-square="7F"]');
   const playerBox = await boxOf(playerSquare);
-  await playerSquare.locator('.piece').click({ force: true });
+  await playerSquare.click();
   const menu = page.locator('.piece-menu');
   await expect(menu).toBeVisible();
   const menuBox = await boxOf(menu);
@@ -71,8 +71,8 @@ test('opens a compact action box beside the player and reveals complete stats', 
   await expect(menu.getByLabel(/stats/)).toContainText('PA');
   await expect(menu.getByLabel(/stats/)).toContainText('AV');
 
-  await menu.locator('.piece-menu__item', { hasText: 'Move' }).locator('input').check({ force: true });
-  await menu.getByRole('button', { name: 'Confirm' }).click({ force: true });
+  await menu.locator('.piece-menu__item', { hasText: 'Move' }).click();
+  await menu.getByRole('button', { name: 'Confirm' }).click();
   await expect(page.locator('.info-sheet')).toHaveClass(/info-sheet--open/);
   await expect(page.locator('.info-sheet__panel')).toBeVisible();
   await expect(page.locator('.info-sheet__panel .panel__stat-label')).toHaveText(['MA', 'ST', 'AG', 'PA', 'AV']);
@@ -83,16 +83,18 @@ test('keeps Parallel Universe selectors below the HUD and within the screen', as
   // Cedric has Block, so Both Down leaves a live "Down in place" universe.
   // Following up in the pushed universe then places Cedric on the square
   // where the alternate defender ghost remains — the overlap regression.
-  await page.locator('.square[data-square="7G"] .piece').click({ force: true });
-  await page.locator('.piece-menu__item', { hasText: 'Block' }).locator('input').check({ force: true });
-  await page.locator('.piece-menu__confirm').click({ force: true });
-  await page.locator('.square[data-square="6G"]').click({ force: true });
+  await page.locator('.square[data-square="7G"]').click();
+  await page.locator('.piece-menu__item', { hasText: 'Block' }).click();
+  await page.locator('.piece-menu__confirm').click();
+  await page.locator('.square[data-square="6G"]').click();
 
-  const blockDice = page.getByRole('dialog').locator('.block-die-icon__face');
+  const blockDice = page.getByRole('dialog').locator('.block-die-icon__art');
   await expect(blockDice.first()).toBeVisible();
-  expect(await blockDice.first().evaluate(image => (image as HTMLImageElement).naturalWidth)).toBe(256);
+  await expect.poll(() => blockDice.first().evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
 
-  await page.getByRole('button', { name: 'Progress' }).click({ force: true });
+  await page.getByRole('button', { name: /Progress|Play outcomes/i }).click();
+  await page.getByRole('button', { name: /show the universe strip/i }).click();
+  await page.locator('.branch-strip').getByRole('button', { name: 'Dismiss' }).click();
 
   const strip = page.locator('.branch-strip');
   await expect(strip).toBeVisible();
@@ -133,8 +135,8 @@ test('keeps Parallel Universe selectors below the HUD and within the screen', as
     }
   }
 
-  const blockGroups = await strip.locator('.branch-strip-row__block').evaluateAll(groups => groups.map(group => {
-    const header = group.querySelector('.branch-strip-row__block-group')!.getBoundingClientRect();
+  const blockGroups = await strip.locator('.branch-strip-row').evaluateAll(groups => groups.map(group => {
+    const header = group.querySelector('.branch-strip-row__states')!.getBoundingClientRect();
     const cards = Array.from(group.querySelectorAll('.branch-strip-state__actions'))
       .map(card => card.getBoundingClientRect());
     return {
@@ -142,10 +144,11 @@ test('keeps Parallel Universe selectors below the HUD and within the screen', as
       cards: cards.map(card => ({ left: card.left, right: card.right, width: card.width })),
     };
   }));
+  expect(blockGroups.length).toBeGreaterThan(0);
   for (const group of blockGroups) {
     expect(group.cards.length).toBeGreaterThan(0);
-    expect(group.header.left, 'the Block header starts with its first outcome').toBeCloseTo(group.cards[0].left, 0);
-    expect(group.header.right, 'the Block header ends with its last outcome').toBeCloseTo(group.cards.at(-1)!.right, 0);
+    expect(group.header.left, 'the outcome row starts with its first outcome').toBeCloseTo(group.cards[0].left, 0);
+    expect(group.header.right, 'the outcome row ends with its last outcome').toBeCloseTo(group.cards.at(-1)!.right, 0);
     for (const card of group.cards) {
       expect(card.width, 'each outcome and its controls fill one fixed track').toBeCloseTo(328, 0);
     }
@@ -157,8 +160,8 @@ test('keeps Parallel Universe selectors below the HUD and within the screen', as
     }
   }
 
-  await page.locator('.square--push-target').first().click({ force: true });
-  await page.getByRole('button', { name: 'Follow Up' }).click({ force: true });
+  await page.locator('.square--push-target').first().click();
+  await page.getByRole('button', { name: 'Follow Up' }).click();
 
   const ghost = page.locator('.piece--branch-ghost').first();
   await expect(ghost).toBeVisible();

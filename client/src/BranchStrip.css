@@ -319,6 +319,8 @@ button.branch-chip:hover { background: var(--color-surface-hover); }
   height: 28px !important;
 }
 
+.branch-chip__number { display: none; }
+
 .branch-chip__weight {
   grid-area: weight;
   color: var(--color-text-strong);
