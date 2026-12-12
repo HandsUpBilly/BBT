@@ -195,3 +195,45 @@
   .app .scenario-select__controls .view-switch button { font-size: .735rem; padding-inline: 4px; }
   .app .scenario-select__controls .user-menu__trigger { padding-inline: 3px; }
 }
+
+/* Keep the HUD anchored as a pointer crosses a risky square or closes the
+   switcher over one. A changing header would move that square under it. */
+.app--game:not(.app--compact) .hud__prob:has(.hud__prob-label--series) {
+  min-height: 46px;
+  justify-content: center;
+  line-height: 1.08;
+}
+.app--game:not(.app--compact) .hud__prob:has(.hud__prob-label--series) .hud__success {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+.app[data-arena] .piece:has(.arena-model[data-painted]) > .ball-marker {
+  width: 39%;
+  height: 39%;
+  top: 14%;
+  left: 85%;
+  filter: drop-shadow(0 0 1px #fff6d7) drop-shadow(1px 1px 1px #04110c);
+}
+.app[data-arena] .side-col:not(.side-col--comparing) .panel__stats {
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  padding: 5px 8px;
+}
+.app[data-arena] .panel__stat-icon { width: 22px; height: 22px; }
+.app[data-arena] .panel__stat-label { font-size: .72rem; color: #b4cdc6; }
+.app[data-arena] .panel__stat-value { font-size: 1.08rem; }
+.app[data-arena] .panel__skill { font-size: .8rem; }
+.app[data-arena] .panel__name { font-size: 1.04rem; }
+.app[data-arena] .panel__role { font-size: .8rem; }
+.app[data-arena] .side-col:not(.side-col--comparing) .panel__crest { display: none; }
+.app[data-arena] .side-col--comparing .panel__stat-icon { display: none; }
+.app[data-arena] .side-col--comparing .panel { flex-shrink: 0; }
+.app[data-arena] .side-col--comparing .player-matchup { flex: none; }
+@media (max-height: 780px) {
+  .app[data-arena] .touchline { gap: 5px; }
+  .app[data-arena] .touchline__summary { padding: 8px 10px; }
+  .app[data-arena] .touchline__summary h2 { font-size: 1.12rem; margin: 4px 0; }
+  .app[data-arena] .touchline__summary dl > div { display: flex; align-items: baseline; gap: 5px; }
+  .app[data-arena] .touchline__summary dd { font-size: 1.25rem; }
+  .app[data-arena] .touchline__summary dt { font-size: .78rem; }
+}

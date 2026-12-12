@@ -100,7 +100,7 @@ test('Arena keeps coordinates playable while swapping ends and zooming', async (
     await expect(side).toHaveAttribute('data-painted', 'true');
     const pixels = await side.evaluate(el => (el as HTMLCanvasElement).toDataURL());
     await page.getByRole('button', { name: 'Turn miniature right' }).click();
-    await expect.poll(() => side.evaluate(el => (el as HTMLCanvasElement).toDataURL() !== pixels)).toBe(true);
+    await expect.poll(() => side.evaluate((el, before) => (el as HTMLCanvasElement).toDataURL() !== before, pixels)).toBe(true);
   }
   await carrier.click();
   await page.locator('.piece-menu__item', { hasText: 'Move' }).first().click();
