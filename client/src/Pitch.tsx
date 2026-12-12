@@ -483,6 +483,9 @@ export function Pitch({
   const reverse = Boolean(display?.stadium && display.reverse);
   const zoom = display?.stadium ? display.zoom ?? 1 : 1;
   const board = useRef<HTMLDivElement>(null);
+  // WebKit can retarget a tap on a small token to the grid itself.
+  // Recover only a matching touch release, never a scroll or a normal square click.
+  const releasedSquare = useRef<{ cell: HTMLElement; x: number; y: number; time: number } | null>(null);
   // Pan only the local scroll container, and only when the pitch view changes.
   // Touch panning, keyboard focus and normal play then remain in charge.
   useLayoutEffect(() => {
@@ -1029,7 +1032,28 @@ export function Pitch({
         {showCoordinates && <div className="pitch__row-labels" aria-hidden="true">{rowLabels}</div>}
 
         {/* The field */}
-          <div className="pitch__grid" style={gridStyle} role="group" aria-label="Pitch">
+          <div className="pitch__grid" style={gridStyle} role="group" aria-label="Pitch"
+            onPointerDownCapture={() => { releasedSquare.current = null; }}
+            onPointerCancel={() => { releasedSquare.current = null; }}
+            onPointerUp={event => {
+              if (event.pointerType !== 'touch' || !event.isPrimary || !(event.target instanceof Element)) return;
+              const cell = event.target.closest<HTMLElement>('.square');
+              if (!cell) return;
+              const { clientX: x, clientY: y, timeStamp: time } = event;
+              const rect = cell.getBoundingClientRect();
+              if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
+                releasedSquare.current = { cell, x, y, time };
+              }
+            }}
+            onClick={event => {
+              const tap = releasedSquare.current;
+              releasedSquare.current = null;
+              if (event.target !== event.currentTarget || !tap || !event.currentTarget.contains(tap.cell)) return;
+              if (event.timeStamp - tap.time < 500 && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < 10) {
+                tap.cell.click();
+              }
+            }}
+          >
             {display?.stadium && <div className="stadium-midfield" aria-hidden="true">
               <svg viewBox="0 0 160 160" fill="none" stroke="currentColor" strokeWidth="3">
                 <circle cx="80" cy="80" r="76" strokeDasharray="5 4" />

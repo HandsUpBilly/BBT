@@ -935,26 +935,27 @@ export default function App() {
       state.pendingFoul, movementContext, handleBlockTarget, handleFoulTarget, choosePushTarget,
       hookSquareClick, previewBeforeCommit, finishMove]);
 
-  // Escape cancels the current activation. Dialogs handle their own Escape via
-  // useModalFocus and stop propagation, so this only fires on the board.
+  const cancelAction = useCallback(() => {
+    if (activeTransfer) {
+      setPendingTransfer(null);
+      return;
+    }
+    if (analyticsAttemptIdRef.current && state.selectedPieceId) {
+      trackAnalytics('puzzle-action', {
+        attemptId: analyticsAttemptIdRef.current, action: 'action-cancel',
+      });
+    }
+    disarm();
+    handleCancelSelection();
+  }, [activeTransfer, disarm, handleCancelSelection, state.selectedPieceId]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      if (activeTransfer) {
-        setPendingTransfer(null);
-        return;
-      }
-      if (analyticsAttemptIdRef.current && state.selectedPieceId) {
-        trackAnalytics('puzzle-action', {
-          attemptId: analyticsAttemptIdRef.current, action: 'action-cancel',
-        });
-      }
-      disarm();
-      handleCancelSelection();
+      if (e.key === 'Escape') cancelAction();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [activeTransfer, disarm, handleCancelSelection, state.selectedPieceId]);
+  }, [cancelAction]);
 
   // Context menu state
   const [pieceMenu, setPieceMenu] = useState<{ piece: PlayerPiece; anchor: MenuAnchor } | null>(null);
@@ -1892,6 +1893,12 @@ export default function App() {
   // moves out of the HUD to just above the commit bar: it is guidance about
   // what to do next, so it belongs near the thumb, and pulling it out of the
   // header is most of what gets the HUD from 121px down to one row.
+  const offerCancel = compact && display.stadium && !!state.selectedPieceId
+    && !allowReplan && !state.pendingBlockResolution && !state.blockChoice
+    && state.phase === 'playing' && state.actionLog.length === state.activationLogStart;
+  const boardHint = compact && display.stadium
+    ? activationStatus.replace(' Press Esc to cancel.', '').replace('Click the', 'Tap the')
+    : activationStatus;
   const backLabel = editorPreviewScenario ? 'Designer' : 'Menu';
   // Run progress rides with the HUD readout on a desktop and with the status
   // text on touch, where a 310px control row has no 89px to spare for it.
@@ -1908,7 +1915,7 @@ export default function App() {
     <div className="hud__status">
       <span>
         <strong className="hud__objective">Objective · {puzzleObjectiveText(state.objective)}</strong>
-        {compact && seriesCounter && <>{seriesCounter}{' '}</>}{activationStatus}
+        {compact && seriesCounter && <>{seriesCounter}{' '}</>}{boardHint}
       </span>
     </div>
   );
@@ -2015,6 +2022,7 @@ export default function App() {
       </header>
 
       <BranchStrip
+        compact={compact && display.stadium}
         branches={branchedBoards.strip}
         tree={branchedBoards.tree}
         deadWeight={branchedBoards.summary.deadWeight}
@@ -2054,7 +2062,7 @@ export default function App() {
             showCoordinates={prefs.showCoordinates ?? true}
             teams={activeScenario?.teams}
             branchGhosts={branchedBoards.ghosts}
-            branchTree={branchedBoards.tree}
+            branchTree={compact && display.stadium ? null : branchedBoards.tree}
             onSelectBranch={branchedBoards.handleSelectBranch}
             moveDecision={crowdSurfTarget && crowdSurfPosition ? {
               position: crowdSurfPosition,
@@ -2104,7 +2112,9 @@ export default function App() {
             </button>
             <button type="button" onClick={() => display.change({ reverse: !display.reverse })}
               aria-pressed={Boolean(display.reverse)}>Swap ends</button>
-            <button type="button" disabled={!allowReplan} onClick={replan}>Clear route</button>
+            {offerCancel
+              ? <button type="button" onClick={cancelAction}>{activeTransfer ? 'Back' : 'Cancel action'}</button>
+              : <button type="button" disabled={!allowReplan} onClick={replan}>Clear route</button>}
             <output aria-label="Route odds">{liveProbPct}%</output>
           </div>
         )}

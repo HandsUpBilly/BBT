@@ -304,3 +304,30 @@ describe('BranchStrip game tree', () => {
     expect(onResetToBranchPoint).toHaveBeenCalledWith('L1');
   });
 });
+
+describe('compact game tree', () => {
+  it('wraps to the next unfinished board, skipping scored and conceded boards', () => {
+    const onSelect = vi.fn();
+    const first = { ...attentionBranch, id: 'L0', number: '1', isViewed: false };
+    render(<BranchStrip compact branches={[
+      first, attentionBranch, scoredBranch,
+      { ...scoredBranch, id: 'L4', number: '2', status: 'conceded' },
+    ]} tree={tree} score={0.25} deadWeight={0.1} onSelect={onSelect}
+      onReset={vi.fn()} onResetToBranchPoint={vi.fn()} onConcede={vi.fn()} />);
+    const toggle = screen.getByRole('button', { name: 'Game tree' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'Next open universe 1' }));
+    expect(onSelect).toHaveBeenCalledWith(first.id);
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(toggle);
+  });
+
+  it('omits Next when the only open board is selected', () => {
+    render(<BranchStrip compact branches={[scoredBranch, attentionBranch]} tree={tree}
+      score={0.25} deadWeight={0.1} onSelect={vi.fn()}
+      onReset={vi.fn()} onResetToBranchPoint={vi.fn()} onConcede={vi.fn()} />);
+    expect(screen.queryByRole('button', { name: /Next open universe/ })).toBeNull();
+  });
+});

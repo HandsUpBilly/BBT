@@ -6,6 +6,7 @@ import { ConfirmDialog } from './ConfirmDialog';
 import './BranchStrip.css';
 
 interface Props {
+  compact?: boolean;
   branches: BranchStripEntry[];
   tree: BranchTreeBlockView | null;
   /** Probability lost to blocks that put the attacker down. */
@@ -88,6 +89,7 @@ function StateCard({
           ))}
         </span>
       )}
+      <span className="branch-chip__number" aria-hidden="true">{state.number}</span>
       <span className="branch-chip__weight">{pct(state.weight)}</span>
       <span className="branch-chip__status">{statusLabel}</span>
     </>
@@ -204,10 +206,12 @@ function BlockMatchup({ block }: { block: BranchTreeBlockView }) {
 
 /** One block depth per row, with each Block's immediate outcomes kept compact. */
 export function BranchStrip({
-  branches, tree, deadWeight, score, spotlight = false,
+  branches, tree, deadWeight, score, spotlight = false, compact = false,
   onDismissSpotlight,
   onSelect, onReset, onResetToBranchPoint, onConcede,
 }: Props) {
+  const [expanded, setExpanded] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const [hideNeedsAttention, setHideNeedsAttention] = useState(false);
   const [collapseCompleted, setCollapseCompleted] = useState(false);
@@ -223,7 +227,21 @@ export function BranchStrip({
   const needsAttention = branches.filter(branch => branch.status === 'needs-attention');
   const completed = branches.filter(branch => branch.status === 'scored');
   const unresolved = branches.filter(branch => branch.status === 'authoring' || branch.status === 'needs-attention');
-  const layout = tree
+  const current = branches.find(branch => branch.isViewed);
+  const open = !compact || expanded || spotlight;
+  const currentIndex = branches.findIndex(branch => branch.isViewed);
+  const next = compact && [...branches.slice(currentIndex + 1), ...branches.slice(0, currentIndex)]
+    .find(branch => !branch.isViewed && (branch.status === 'authoring' || branch.status === 'needs-attention'));
+
+  function chooseBoard(id: string) {
+    if (compact) {
+      setExpanded(false);
+      toggleRef.current?.focus({ preventScroll: true });
+    }
+    onSelect(id);
+  }
+
+  const layout = open && tree
     ? branchTreeStripGrid(tree, state =>
         (!hideNeedsAttention || state.status !== 'needs-attention')
         && (!collapseCompleted || state.status !== 'scored'))
@@ -257,15 +275,33 @@ export function BranchStrip({
       {spotlight && (
         <aside className="branch-strip__introduction" aria-labelledby="universe-strip-introduction-title">
           <div>
-            <span className="branch-strip__introduction-kicker">This is the universe strip</span>
-            <strong id="universe-strip-introduction-title">Each card is a live board created by the Block.</strong>
-            <p>Select every unfinished universe and complete the objective there. Each card keeps its share of the total scoring chance.</p>
+            <span className="branch-strip__introduction-kicker">{compact ? 'Game tree' : 'This is the universe strip'}</span>
+            <strong id="universe-strip-introduction-title">{compact ? 'Each outcome has its own board.' : 'Each card is a live board created by the Block.'}</strong>
+            <p>{compact ? 'Tap Next to play another open universe. Each one contributes to your score.'
+              : 'Select every unfinished universe and complete the objective there. Each card keeps its share of the total scoring chance.'}</p>
           </div>
           {onDismissSpotlight && (
             <button type="button" onClick={onDismissSpotlight}>Dismiss</button>
           )}
         </aside>
       )}
+      {compact && (
+        <div className="universe-switch">
+          <button type="button" ref={toggleRef} aria-expanded={open} onClick={() => {
+            if (spotlight) onDismissSpotlight?.();
+            setExpanded(!open);
+          }}>
+            {open ? 'Hide tree' : 'Game tree'} <span aria-hidden="true">{open ? '▴' : '▾'}</span>
+          </button>
+          <div aria-live="polite" aria-atomic="true">
+            <strong>Universe {current?.number}</strong>
+            <span>{pct(score)} score · {unresolved.length} open</span>
+          </div>
+          {next && <button type="button" aria-label={'Next open universe ' + next.number}
+            onClick={() => chooseBoard(next.id)}>Next {next.number} →</button>}
+        </div>
+      )}
+      {open && <>
       <header className="branch-strip__header">
         <span className="branch-strip__score">
           Scoring chance <strong>{pct(score)}</strong>
@@ -283,7 +319,7 @@ export function BranchStrip({
       </header>
 
       <div className="branch-tree-nav__toolbar">
-        <strong>Game tree</strong>
+        {!compact && <strong>Game tree</strong>}
         <div className="branch-tree-nav__filters">
           {completed.length > 0 && (
             <button
@@ -348,7 +384,7 @@ export function BranchStrip({
                         >
                           <StateCard
                             state={statePlacement.state}
-                            onSelect={onSelect}
+                            onSelect={chooseBoard}
                             onReset={onReset}
                             onRequestReset={setPendingReset}
                             onRequestConcede={setPendingConcede}
@@ -373,6 +409,7 @@ export function BranchStrip({
       {unresolved.length > 0 && (
         <p className="branch-strip__hint">Resolve every universe. Score or give it up.</p>
       )}
+      </>}
       </section>
       {pendingConcede && (
         <ConfirmDialog
