@@ -5,6 +5,7 @@ import { defaultSeries } from '../series';
 import { ScenarioSelect } from '../ScenarioSelect';
 import { Pitch } from '../Pitch';
 import { makeScenarioState } from '../useGameState';
+import { sculpt } from '../arena/sculpt';
 import { paintFigure, SIZE } from './figure';
 import { usePresentation, type Presentation } from './usePresentation';
 
@@ -79,6 +80,20 @@ describe('Stadium presentation', () => {
     expect(blue.some((v, i) => v !== red[i])).toBe(true);
   });
 
+  it('changes mesh projection with yaw, pose, role and kit', () => {
+    const rest = sculpt('human','lineman',72,.4,.25);
+    for (const pose of [
+      sculpt('human','lineman',72,2,.25),
+      sculpt('human','lineman',72,.4,.25,'run',.25),
+      sculpt('human','thrower',72,.4,.25),
+      sculpt('orc','lineman',72,.4,.25),
+    ]) {
+      expect(pose[3]).toBe(0);
+      expect(pose.some((n,i) => n !== rest[i])).toBe(true);
+      expect(pose.some((n,i) => i%4 === 3 && n === 255)).toBe(true);
+    }
+  });
+
   it.each(allScenarios)('preserves the playable squares on $id', scenario => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     const state = makeScenarioState(scenario);
@@ -97,5 +112,10 @@ describe('Stadium presentation', () => {
     rerender(<Pitch {...props} display={{ ...display, camera: 'overhead' }} />);
     expect(container.querySelector('canvas.miniature')).toBeNull();
     expect(controls()).toEqual(classic);
+    rerender(<Pitch {...props} display={{ ...display, view: 'arena' }} />);
+    expect(controls()).toEqual(classic);
+    expect(container.querySelectorAll('canvas.arena-model')).toHaveLength(scenario.pieces.length);
+    rerender(<Pitch {...props} display={{ ...display, view: 'arena', reverse: true }} />);
+    expect(controls()).toEqual([...classic].reverse());
   });
 });

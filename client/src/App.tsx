@@ -96,6 +96,9 @@ import { StadiumArt } from './stadium/StadiumHome';
 import { Touchline } from './stadium/Touchline';
 import './stadium/Stadium.css';
 import './stadium/Table.css';
+import './arena/Arena.css';
+import { Terraces } from './arena/Terraces';
+import { ArenaContext } from './arena/context';
 
 const LOCAL_SCORE_KEY = 'bbt.localScores.v1';
 const GUEST_NAME_KEY = 'bbt.guestName.v1';
@@ -262,6 +265,8 @@ export default function App() {
   const display = usePresentation();
   const presentation = display.stadium ? {
     'data-stadium': display.camera,
+    'data-arena': display.view === 'arena' ? 'on' : undefined,
+    'data-zoom': display.view === 'arena' ? display.zoom ?? 1 : undefined,
     'data-motion': display.motion ? 'on' : 'off',
   } : {};
   useEffect(() => initializeAnalytics(), []);
@@ -1907,6 +1912,7 @@ export default function App() {
   const tutorialGuidanceAvailable = !editorPreviewScenario && activeTutorialConcepts.length > 0;
 
   return (
+    <ArenaContext.Provider value={display.view === 'arena'}>
     <div className={`app app--game app--playbook${compact ? ' app--compact' : ''}`} {...presentation}>
       <header className="hud">
         <button className="hud__back" onClick={handleBackClick} aria-label={`Back to ${backLabel}`}>
@@ -1993,7 +1999,8 @@ export default function App() {
       />
 
       <div className="game-area">
-        <main className={`pitch-wrapper${(prefs.boardSize ?? 'medium') !== 'medium' ? ` pitch-wrapper--${prefs.boardSize}` : ''}`}>
+        {display.view === 'arena' && <Terraces />}
+        <main className={`pitch-wrapper${display.view !== 'arena' && (prefs.boardSize ?? 'medium') !== 'medium' ? ` pitch-wrapper--${prefs.boardSize}` : ''}`}>
           <Pitch
             display={display}
             viewedBranchId={viewedBranchId}
@@ -2075,7 +2082,9 @@ export default function App() {
               <PlayerPanel piece={comparisonPiece} side="right" role="target" />
             </div>
           ) : (
-            <PlayerPanel piece={inspectedPiece} side="right" />
+            <PlayerPanel piece={inspectedPiece ?? (display.view === 'arena'
+              ? state.pieces.find(piece => piece.hasBall) ?? state.pieces.find(piece => piece.team === state.activeTeam) ?? null
+              : null)} side="right" />
           )}
         </div>
 
@@ -2356,5 +2365,6 @@ export default function App() {
       {releaseNotesModal}
       {contactModal}
     </div>
+    </ArenaContext.Provider>
   );
 }

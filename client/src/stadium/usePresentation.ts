@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-export type View = 'classic' | 'stadium';
+export type View = 'classic' | 'stadium' | 'arena';
 type Camera = 'table' | 'overhead';
 
 interface Preferences {
@@ -8,9 +8,15 @@ interface Preferences {
   camera: Camera;
   motion: boolean;
   sound: boolean;
+  zoom?: 1 | 1.5 | 2;
+  reverse?: boolean;
 }
 
 const KEY = 'bbt.presentation.v1';
+
+function readView(value: unknown): View {
+  return value === 'arena' || value === 'stadium' ? value : 'classic';
+}
 
 function readPreferences(): Preferences {
   const defaults: Preferences = { view: 'classic', camera: 'table', motion: true, sound: false };
@@ -19,7 +25,7 @@ function readPreferences(): Preferences {
   try {
     const value = JSON.parse(localStorage.getItem(KEY) ?? '{}');
     saved = {
-      view: value?.view === 'stadium' ? 'stadium' : 'classic',
+      view: readView(value?.view),
       camera: value?.camera === 'overhead' ? 'overhead' : 'table',
       motion: value?.motion !== false,
       // Re-enable per visit, as the browser needs an explicit user gesture.
@@ -27,7 +33,7 @@ function readPreferences(): Preferences {
     };
   } catch { /* Storage may be disabled, corrupt or unavailable. */ }
   const link = new URLSearchParams(window.location.search).get('view');
-  if (link === 'classic' || link === 'stadium') return { ...saved, view: link };
+  if (link === 'classic' || link === 'stadium' || link === 'arena') return { ...saved, view: link };
   return saved;
 }
 
@@ -41,20 +47,20 @@ export function usePresentation() {
     try {
       const url = new URL(window.location.href);
       const linked = url.searchParams.get('view');
-      if (patch.view && (linked === 'classic' || linked === 'stadium')) {
+      if (patch.view && (linked === 'classic' || linked === 'stadium' || linked === 'arena')) {
         url.searchParams.set('view', patch.view);
         history.replaceState(history.state, '', url);
       }
     } catch { /* Embedded or sandboxed history. */ }
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}');
-      const view = patch.view ?? (saved?.view === 'stadium' ? 'stadium' : 'classic');
+      const view = patch.view ?? readView(saved?.view);
       localStorage.setItem(KEY, JSON.stringify({ view, motion: next.motion, camera: next.camera }));
     } catch {
-      try { localStorage.setItem(KEY, JSON.stringify({ ...next, sound: false })); } catch { /* Memory only. */ }
+      try { localStorage.setItem(KEY, JSON.stringify({ view: next.view, camera: next.camera, motion: next.motion })); } catch { /* Memory only. */ }
     }
   }
-  return { ...prefs, stadium: prefs.view === 'stadium', change };
+  return { ...prefs, stadium: prefs.view !== 'classic', change };
 }
 
 export type Presentation = ReturnType<typeof usePresentation>;

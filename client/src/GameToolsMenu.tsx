@@ -62,6 +62,16 @@ export function GameToolsMenu({
               {display.camera === 'table' ? 'Use overhead view' : 'Use 3D table'}
             </button>
           )}
+          {display?.view === 'arena' && (
+            <>
+              <button type="button" role="menuitem" onClick={() => run(() =>
+                display.change({ zoom: display.zoom === 2 ? 1 : 2 }))}>
+                {display.zoom === 2 ? 'Fit pitch' : 'Zoom in 2×'}
+              </button>
+              <button type="button" role="menuitem" onClick={() => run(() =>
+                display.change({ reverse: !display.reverse }))}>Swap ends</button>
+            </>
+          )}
           {onTutorialGuide && (
             <button type="button" role="menuitem" onClick={() => run(onTutorialGuide)}>
               Tutorial guide

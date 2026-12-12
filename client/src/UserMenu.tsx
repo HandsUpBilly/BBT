@@ -72,16 +72,16 @@ export function UserMenu({ display, name, avatar, country, onHelp, onSettings, o
               {country && <span className="user-menu__dropdown-country">{country}</span>}
             </span>
           </div>
-          {display && (
-            <button type="button" className="user-menu__item" role="menuitem"
+          {display && (['classic', 'stadium', 'arena'] as const).filter(view => display.view !== view).map(view => (
+            <button key={view} type="button" className="user-menu__item" role="menuitem"
               onClick={() => {
-                display.change({ view: display.stadium ? 'classic' : 'stadium' });
+                display.change({ view });
                 close();
                 triggerRef.current?.focus();
               }}>
-              Switch to {display.stadium ? 'Classic' : 'Stadium'}
+              Switch to {view === 'classic' ? 'Classic' : view === 'stadium' ? 'Stadium' : 'Arena'}
             </button>
-          )}
+          ))}
           {display?.stadium && (
             <>
               <button type="button" className="user-menu__item" role="menuitem"

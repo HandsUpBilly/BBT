@@ -21,7 +21,8 @@
 }
 .app .view-switch button:hover { color: white; }
 .app .view-switch [aria-pressed="true"] { background: #34403d; color: white; }
-.app .view-switch button:last-child[aria-pressed="true"] { background: #f4b455; color: #151915; }
+.app .view-switch button:nth-child(2)[aria-pressed="true"] { background: #f4b455; color: #151915; }
+.app .view-switch button:nth-child(3)[aria-pressed="true"] { background: #a6ead5; color: #09251e; }
 .identity-gate > .view-switch {
   position: absolute;
   z-index: 3;
@@ -39,7 +40,9 @@
 }
 @media (max-width: 480px) {
   .app .scenario-select__wordmark { width: min(20vw, 78px); }
-  .app .view-switch button { padding-inline: 8px; font-size: .79rem; }
+  .app .view-switch button { padding-inline: 6px; font-size: .79rem; }
+  .app .scenario-select__topbar { column-gap: 4px; }
+  .app .scenario-select__controls { gap: 4px; }
   .identity-gate > .view-switch { right: 16px; top: max(16px, env(safe-area-inset-top)); }
 }
 

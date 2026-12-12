@@ -1,3 +1,6 @@
+import { useContext } from 'react';
+import { ArenaContext } from './arena/context';
+import { Studio } from './arena/Studio';
 import type { PlayerPiece, Team } from './types';
 import { playerPortraitFor } from './playerPortraits';
 import { teamIconSource } from './teamPresentation';
@@ -67,6 +70,7 @@ function StatBadge({ team, stat, label, value }: StatProps) {
 }
 
 export function PlayerPanel({ piece, side, role }: Props) {
+  const arena = useContext(ArenaContext);
   if (!piece) {
     return <div className={`panel panel--${side} panel--empty`} />;
   }
@@ -92,6 +96,7 @@ export function PlayerPanel({ piece, side, role }: Props) {
       )}
 
       {/* Portrait */}
+      {arena && !role ? <Studio key={piece.id} piece={piece} /> : (
       <div className="panel__portrait-wrap">
         <img
           className={portraitClass}
@@ -106,6 +111,8 @@ export function PlayerPanel({ piece, side, role }: Props) {
           <div className="panel__activated-overlay">✓</div>
         )}
       </div>
+
+      )}
 
       {/* Name + role */}
       <div className="panel__name">{piece.name}</div>

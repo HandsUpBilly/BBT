@@ -70,3 +70,64 @@ test('a selected player survives both cameras and both interfaces', async ({ pag
   await expect(waypoint).toHaveClass(/square--path/);
   expect((await clippedSquares(page)).count).toBe(0);
 });
+
+test('Arena keeps coordinates playable while swapping ends and zooming', async ({ page }) => {
+  await page.goto('/?view=arena');
+  await signInAsGuest(page, 'Arena Tester');
+  const selector = page.getByRole('group', { name: 'Interface' });
+  await expect(selector.getByRole('button', { name: 'Arena' })).toHaveAttribute('aria-pressed', 'true');
+  expect(await hasHorizontalOverflow(page)).toBe(false);
+  await page.getByRole('button', { name: 'Start tutorial' }).click();
+  await page.locator('.tutorial-chooser__card').first().getByRole('button', { name: 'Play', exact: true }).click();
+  await page.getByRole('button', { name: 'Dismiss drill objective' }).click();
+  const carrier = page.locator('.square:has(.piece--carrier)').first();
+  const model = carrier.locator('.arena-model');
+  await expect(model).toHaveAttribute('data-painted', 'true');
+  const firstWidth = (await boxOf(carrier)).width;
+  expect(firstWidth).toBeGreaterThan(16);
+  expect((await clippedSquares(page)).count).toBe(0);
+  const compact = await page.getByRole('button', { name: 'Game tools' }).isVisible();
+  async function lens(desktop: string, mobile = desktop) {
+    if (compact) {
+      await page.getByRole('button', { name: 'Game tools' }).click();
+      await page.getByRole('menuitem', { name: mobile, exact: true }).click();
+    } else {
+      await page.getByRole('button', { name: desktop, exact: true }).click();
+    }
+  }
+  if (!compact) {
+    const side = page.locator('.arena-studio canvas');
+    await expect(side).toHaveAttribute('data-painted', 'true');
+    const pixels = await side.evaluate(el => (el as HTMLCanvasElement).toDataURL());
+    await page.getByRole('button', { name: 'Turn miniature right' }).click();
+    await expect.poll(() => side.evaluate(el => (el as HTMLCanvasElement).toDataURL() !== pixels)).toBe(true);
+  }
+  await carrier.click();
+  await page.locator('.piece-menu__item', { hasText: 'Move' }).first().click();
+  await page.locator('.piece-menu__confirm').click();
+  const waypoint = page.locator('[data-square="5H"]');
+  if (compact) {
+    await waypoint.tap();
+    await waypoint.tap();
+  } else {
+    await waypoint.click();
+  }
+  await expect(waypoint).toHaveClass(/square--path/);
+  const start = await page.locator('.square').first().getAttribute('data-square');
+  await lens('Swap ends');
+  await expect(page.locator('.square').last()).toHaveAttribute('data-square', start!);
+  await expect(waypoint).toHaveClass(/square--path/);
+  await lens('2×', 'Zoom in 2×');
+  await expect.poll(async () => (await boxOf(carrier)).width).toBeGreaterThan(firstWidth * 1.6);
+  await expect(carrier).toBeInViewport();
+  await lens('Fit', 'Fit pitch');
+  await lens('Swap ends');
+  await toggle(page, 'Switch to Stadium');
+  await expect(carrier.locator('canvas.miniature')).toHaveAttribute('data-painted','true');
+  await toggle(page, 'Switch to Classic');
+  await expect(carrier.locator('canvas')).toHaveCount(0);
+  await toggle(page, 'Switch to Arena');
+  await expect(model).toHaveAttribute('data-painted', 'true');
+  await expect(waypoint).toHaveClass(/square--path/);
+  expect(await hasHorizontalOverflow(page)).toBe(false);
+});
