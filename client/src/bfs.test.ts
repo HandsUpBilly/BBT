@@ -264,6 +264,18 @@ describe('push-back candidates', () => {
     expect(offPitch).toEqual([at(5, -1), at(4, -1), at(6, -1)]);
   });
 
+  it('requires the only open pitch square even when two directions lead off the pitch', () => {
+    expect(pushBackCandidates(at(4, 1), at(5, 0), [at(4, 1), at(5, 0)]))
+      .toEqual([at(6, 0)]);
+  });
+
+  it('requires a chain push before the crowd and checks priority again at each link', () => {
+    const positions = [at(4, 1), at(5, 0), at(6, 0), at(7, 0), at(7, 1)];
+    expect(pushBackCandidates(at(4, 1), at(5, 0), positions)).toEqual([at(6, 0)]);
+    expect(pushBackCandidates(at(5, 0), at(6, 0), positions)).toEqual([at(7, 0), at(7, 1)]);
+    expect(pushBackCandidates(at(6, 0), at(7, 0), positions)).toEqual([at(8, 0), at(8, 1)]);
+  });
+
   it('offers occupied players only when every immediate push square is occupied', () => {
     const positions = [
       at(5, 6), at(5, 5),
