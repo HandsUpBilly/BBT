@@ -251,15 +251,15 @@ test('Stadium block preview keeps outcome odds and actions reachable', async ({ 
   await expect(playerName).toBeVisible();
   expect(await playerName.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   const block = page.locator('.piece-menu__item', { hasText: 'Block' });
-  await block.locator('input').check({ force: true });
+  // Stay on the keyboard throughout. A synthetic mouse click on the
+  // floating menu leaves a pointer over the pitch as the menu closes.
+  await block.locator('input').press('Space');
   await expect(block.locator('input')).toBeChecked();
   await page.locator('.piece-menu__confirm').press('Enter');
   const target = page.locator('.square[data-square="6F"]');
   await expect(target).toHaveClass(/square--block-target/);
   const boardBeforeComparison = await boxOf(page.locator('.pitch__grid'));
-  // Move off the picker and onto the target after the picker restores focus.
   await expect(page.locator('.piece-menu')).toHaveCount(0);
-  await page.locator('.square[data-square="7F"]').focus();
   await target.focus();
   await expect(target).toBeFocused();
   const sheet = page.locator('.info-sheet');
@@ -277,7 +277,7 @@ test('Stadium block preview keeps outcome odds and actions reachable', async ({ 
     }));
     expect(Math.abs(stats[0].top - stats[1].top)).toBeLessThan(1);
   }
-  await target.click({ force: true });
+  await target.press('Enter');
   const preview = page.locator('.block-split');
   const play = preview.getByRole('button', { name: 'Play outcomes' });
   await expect(play).toBeVisible({ timeout: 30_000 });

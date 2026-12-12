@@ -4,14 +4,28 @@ import { hasHorizontalOverflow, signInAsGuest } from './helpers';
 async function openTutorialChooser(page: import('@playwright/test').Page) {
   await page.goto('/');
   await signInAsGuest(page, 'Tutorial Coach Tester');
-  await page.getByRole('button', { name: 'Tutorial', exact: true }).click();
+  await page.getByRole('button', { name: 'Start tutorial', exact: true }).click();
 }
 
 async function startFirstGuidedAttempt(page: import('@playwright/test').Page) {
   await openTutorialChooser(page);
-  await page.getByRole('button', { name: 'Play this drill' }).first().click();
-  await expect(page.getByRole('heading', { name: 'Movement' })).toBeVisible();
-  await page.getByRole('button', { name: 'Begin Puzzle' }).click();
+  await page.getByRole('button', { name: 'Play', exact: true }).first().click();
+  const objective = page.getByRole('complementary', { name: 'Tutorial drill objective' });
+  await expect(objective.getByText('Movement', { exact: true })).toBeVisible();
+  await objective.getByRole('button', { name: 'Dismiss drill objective' }).click();
+}
+
+async function openGuide(page: import('@playwright/test').Page) {
+  const tools = page.getByRole('button', { name: 'Game tools' });
+  if (await tools.isVisible()) {
+    await tools.click();
+    await page.getByRole('menuitem', { name: 'Tutorial guide' }).click();
+  } else {
+    await page.getByRole('button', { name: 'Tutorial guide' }).click();
+  }
+  const guide = page.getByRole('dialog', { name: 'Movement', exact: true });
+  await expect(guide).toBeVisible();
+  return guide;
 }
 
 test('series chooser can start Puzzle 6 with its own objective', async ({ page }, testInfo) => {
@@ -20,7 +34,7 @@ test('series chooser can start Puzzle 6 with its own objective', async ({ page }
 
   await expect(page.getByRole('heading', { name: 'Choose a Tutorial drill' })).toBeVisible();
   await expect(page.getByText('0 complete · 6 remaining')).toBeVisible();
-  await page.getByRole('button', { name: 'Play this drill' }).last().click();
+  await page.getByRole('button', { name: 'Play', exact: true }).last().click();
 
   const objective = page.getByRole('complementary', { name: 'Tutorial drill objective' });
   await expect(objective.getByText('Blocking, Pickups and Parallel Universes')).toBeVisible();
@@ -39,88 +53,66 @@ test('series chooser keeps per-drill rankings and returns to the run', async ({ 
   await expect(page.getByText('0 complete · 6 remaining')).toBeVisible();
 });
 
-test('guided attempt reveals help gradually and advances after the correct interaction', async ({ page }, testInfo) => {
+test('movement help follows selection and the guide reveals a diagram and suggestion', async ({ page }, testInfo) => {
   test.skip(!['iphone-se', 'desktop'].includes(testInfo.project.name), 'Representative phone and desktop coverage');
   await startFirstGuidedAttempt(page);
-
-  const dialog = page.getByRole('dialog', { name: 'Start with the ball carrier' });
-  await expect(dialog).toBeVisible();
-  await expect(dialog.getByText('Movement: Step 1 of 4')).toBeVisible();
-  await expect(dialog.getByText('Coach prompt')).toBeVisible();
-  await expect(dialog.getByRole('img', { name: /opening formation with the ball carrier/i })).toBeVisible();
+  const caption = page.getByRole('complementary', { name: 'Movement guidance' });
+  await expect(caption).toBeHidden();
+  await page.locator('.square:has(.piece--carrier)').first().click();
+  await expect(caption).toBeVisible();
+  await expect(caption.getByText(/Move previews every reachable destination/)).toBeVisible();
+  await caption.getByRole('button', { name: 'Dismiss', exact: true }).click();
+  await expect(caption).toBeHidden();
+  await page.locator('.piece-menu__item', { hasText: 'Move' }).first().click();
+  await page.locator('.piece-menu__confirm').click();
+  await expect(page.locator('.square--reachable').first()).toBeVisible();
+  const guide = await openGuide(page);
+  await guide.getByRole('button', { name: /^Movement/ }).click();
+  await expect(guide.getByRole('img', { name: /selected player and the Move action/i })).toBeVisible();
+  const suggestion = guide.getByText(/Choose the player that advances/);
+  await expect(suggestion).toBeHidden();
+  await guide.getByRole('button', { name: 'Suggest what to consider next' }).click();
+  await expect(suggestion).toBeVisible();
+  await guide.getByRole('button', { name: 'Close' }).click();
+  await expect(page.locator('.square--reachable').first()).toBeVisible();
   expect(await hasHorizontalOverflow(page)).toBe(false);
-
-  await dialog.getByRole('button', { name: 'More help' }).click();
-  await expect(dialog.getByText('Directed hint')).toBeVisible();
-  await expect(dialog.getByText(/Aldric Swiftfoot already has the ball/i)).toBeVisible();
-  await dialog.getByRole('button', { name: 'Try it' }).click();
-
-  await page.getByRole('button', { name: /Aldric Swiftfoot.*carrying the ball/i }).click();
-  const actionStep = page.getByRole('dialog', { name: 'Choose the action' });
-  await expect(actionStep.getByText('Movement: Step 2 of 4')).toBeVisible();
-  await expect(actionStep.getByRole('img', { name: /player action menu/i })).toBeVisible();
-  await actionStep.getByRole('button', { name: 'Try it' }).click();
-  await page.getByRole('checkbox', { name: 'Move' }).check();
-  await page.getByRole('button', { name: 'Confirm' }).click();
-  await expect(page.getByRole('dialog', { name: 'Plot the route' })).toBeVisible();
 });
 
 test('guide actions remain reachable in a narrow, magnified viewport', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'iphone-se', 'Narrow phone coverage');
   await page.setViewportSize({ width: 320, height: 568 });
   await startFirstGuidedAttempt(page);
-  // Browser zoom is not exposed consistently through Playwright. Doubling the
-  // root font size exercises the same text reflow and internal-dialog scroll
-  // constraints without CSS `zoom`, whose fixed-position geometry is unlike
-  // native browser zoom.
+  const guide = await openGuide(page);
   await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
-
-  const dialog = page.getByRole('dialog', { name: 'Start with the ball carrier' });
-  await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole('button', { name: 'Try it' })).toBeVisible();
-  await dialog.getByRole('button', { name: 'Try it' }).scrollIntoViewIfNeeded();
-  await expect(dialog.getByRole('button', { name: 'Try it' })).toBeInViewport();
+  const close = guide.getByRole('button', { name: 'Close' });
+  await close.scrollIntoViewIfNeeded();
+  await expect(close).toBeInViewport();
   expect(await hasHorizontalOverflow(page)).toBe(false);
+  await close.click();
+  await expect(guide).toBeHidden();
 });
 
-test('enabled guidance replays on every restart while skip remains attempt-local', async ({ page }, testInfo) => {
+test('dismissing the objective is local to this attempt and the guidance setting survives restart', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'iphone-se', 'Compact Game Tools coverage');
   await startFirstGuidedAttempt(page);
-
-  await page.getByRole('button', { name: 'Skip guide' }).click();
-  await expect(page.getByRole('dialog', { name: 'Start with the ball carrier' })).toBeHidden();
-
-  await page.getByRole('button', { name: 'Game tools' }).click();
-  await page.getByRole('menuitem', { name: 'Tutorial guide' }).click();
-  await expect(page.getByRole('dialog', { name: 'Start with the ball carrier' })).toBeVisible();
-  await page.getByRole('button', { name: 'Skip guide' }).click();
-
-  await page.getByRole('button', { name: 'Game tools' }).click();
-  await page.getByRole('menuitem', { name: 'Restart turn' }).click();
-  await expect(page.getByRole('heading', { name: 'Movement' })).toBeVisible();
-  await page.getByRole('button', { name: 'Begin Puzzle' }).click();
-  await expect(page.getByRole('dialog', { name: 'Start with the ball carrier' })).toBeVisible();
-
-  await page.getByRole('button', { name: 'Skip guide' }).click();
+  const objective = page.getByRole('complementary', { name: 'Tutorial drill objective' });
+  const restart = async () => {
+    await page.getByRole('button', { name: 'Game tools' }).click();
+    await page.getByRole('menuitem', { name: 'Restart turn' }).click();
+  };
+  await expect(objective).toBeHidden();
+  const guide = await openGuide(page);
+  await guide.getByRole('button', { name: 'Close' }).click();
+  await restart();
+  await expect(objective).toBeVisible();
+  await objective.getByRole('button', { name: 'Dismiss drill objective' }).click();
   await page.getByRole('button', { name: /player menu for/i }).click();
   await page.getByRole('menuitem', { name: 'Settings' }).click();
-  await expect(page.getByRole('checkbox', { name: /Tutorial guidance/ })).toBeChecked();
+  const guidance = page.getByRole('checkbox', { name: /Tutorial guidance/ });
+  await expect(guidance).toBeChecked();
+  await guidance.uncheck();
   await page.getByRole('button', { name: '← Back' }).click();
-
-  await page.getByRole('button', { name: 'Game tools' }).click();
-  await page.getByRole('menuitem', { name: 'Restart turn' }).click();
-  await expect(page.getByRole('heading', { name: 'Movement' })).toBeVisible();
-  await page.getByRole('button', { name: 'Begin Puzzle' }).click();
-  await expect(page.getByRole('dialog', { name: 'Start with the ball carrier' })).toBeVisible();
-
-  await page.getByRole('button', { name: 'Skip guide' }).click();
-  await page.getByRole('button', { name: /player menu for/i }).click();
-  await page.getByRole('menuitem', { name: 'Settings' }).click();
-  await page.getByRole('checkbox', { name: /Tutorial guidance/ }).uncheck();
-  await page.getByRole('button', { name: '← Back' }).click();
-
-  await page.getByRole('button', { name: 'Game tools' }).click();
-  await page.getByRole('menuitem', { name: 'Restart turn' }).click();
-  await expect(page.getByRole('heading', { name: 'Movement' })).toBeHidden();
-  await expect(page.getByRole('dialog', { name: 'Start with the ball carrier' })).toBeHidden();
+  await restart();
+  await expect(objective).toBeHidden();
+  await expect(await openGuide(page)).toBeVisible();
 });
