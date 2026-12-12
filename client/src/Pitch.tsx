@@ -1,4 +1,4 @@
-import { createContext, memo, useCallback, useContext, useMemo } from 'react';
+import { createContext, memo, useCallback, useContext, useLayoutEffect, useMemo, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import type { GameState, Team, BlockOutcomeFace, Position } from './types';
 import { key, neighbours } from './bfs';
@@ -20,9 +20,10 @@ import { resolveEndZoneTeams, teamLabel } from './teamPresentation';
 import type { Presentation } from './stadium/usePresentation';
 import { Miniature } from './stadium/Miniature';
 import { PitchEffects } from './stadium/PitchEffects';
+import { Model } from './arena/Model';
 import './Pitch.css';
 
-const ShowFigures = createContext(false);
+const ShowFigures = createContext<'flat' | 'table' | 'arena' | 'reverse'>('flat');
 
 function BallIcon({ ghost, loose }: { ghost?: boolean; loose?: boolean }) {
   return (
@@ -40,7 +41,9 @@ const PITCH_DETAIL_CLASS: Record<TokenStyle, string> = {
   plain: 'pitch--plain',
 };
 
-function PieceIcon({ team, role, skills }: { team: Team; role?: string; skills: readonly string[] }) {
+function PieceIcon({ team, role, skills, down, carrier }: {
+  team: Team; role?: string; skills: readonly string[]; down?: boolean; carrier?: boolean;
+}) {
   const figures = useContext(ShowFigures);
   const src = playerPortraitFor(team, role);
   const portraitClass = src.includes('-gritty.')
@@ -60,7 +63,7 @@ function PieceIcon({ team, role, skills }: { team: Team; role?: string; skills: 
     <div className="piece__portrait-frame">
       <img className={portraitClass} src={src} alt="" draggable={false} />
       <span className="piece__team-tint" />
-      {figures && <Miniature team={team} role={role} />}
+      {figures === 'table' && <Miniature team={team} role={role} />}
       <RoleGlyph role={role} fallback={DEFAULT_PLAYER_ROLE[team]} />
       <span className="piece__role-code">{roleCode}</span>
       <span className="piece__state-overlay" />
@@ -80,6 +83,9 @@ function PieceIcon({ team, role, skills }: { team: Team; role?: string; skills: 
   return (
     <div className="piece__visual" aria-hidden="true">
       {portrait}
+      {(figures === 'arena' || figures === 'reverse') && (
+        <Model team={team} role={role} down={down} carrier={carrier} reverse={figures === 'reverse'} />
+      )}
       {markers.length > 0 && (
         <span className="piece__skill-markers">
           {markers.map(marker => (
@@ -360,7 +366,8 @@ const Square = memo(function Square({
       {inTackleZone && <div className="square__tz-overlay" />}
       {pieceTeam && (
         <div className={pieceClasses}>
-          <PieceIcon team={pieceTeam} role={pieceRole} skills={pieceSkills} />
+          <PieceIcon team={pieceTeam} role={pieceRole} skills={pieceSkills}
+            carrier={pieceHasBall} down={pieceClasses?.includes('piece--down')} />
           {pieceHasBall && <BallIcon />}
         </div>
       )}
@@ -401,7 +408,7 @@ const Square = memo(function Square({
             className={`piece piece--${branchGhost.team} piece--branch-ghost${branchGhost.down ? ' piece--down' : ''}`}
             title={`Also here in: ${where}`}
           >
-            <PieceIcon team={branchGhost.team} role={branchGhost.role} skills={branchGhost.skills} />
+            <PieceIcon down={branchGhost.down} team={branchGhost.team} role={branchGhost.role} skills={branchGhost.skills} />
           </div>
         );
       })}
@@ -483,6 +490,26 @@ export function Pitch({
   teams, branchGhosts, branchTree, onSelectBranch, moveDecision, display, viewedBranchId,
 }: Props) {
   const portrait = orientation === 'portrait';
+  const arena = display?.view === 'arena';
+  const reverse = Boolean(arena && display.reverse);
+  const zoom = arena ? display.zoom ?? 1 : 1;
+  const board = useRef<HTMLDivElement>(null);
+  // Pan only the local scroll container, and only when the camera changes.
+  // Touch panning, keyboard focus and normal play then remain in charge.
+  useLayoutEffect(() => {
+    const node = board.current, viewport = node?.parentElement;
+    if (!node || !viewport) return;
+    if (zoom === 1) {
+      viewport.scrollTop = viewport.scrollLeft = 0;
+      return;
+    }
+    const focus = node.querySelector('.piece--selected') ?? node.querySelector('.piece--carrier')
+      ?? node.querySelector('.piece') ?? node;
+    const point = focus.getBoundingClientRect();
+    const bounds = viewport.getBoundingClientRect();
+    viewport.scrollLeft += point.left + point.width/2 - bounds.left - bounds.width/2;
+    viewport.scrollTop += point.top + point.height/2 - bounds.top - bounds.height/2;
+  }, [zoom, reverse, portrait, state.scenarioId]);
   const stateTeams = Array.from(new Set(state.pieces.map(piece => piece.team)));
   const endZoneTeams = resolveEndZoneTeams(teams ?? stateTeams);
 
@@ -680,6 +707,9 @@ export function Pitch({
   const visibleRows = downValues.length;
   const acrossStart = acrossValues[0] ?? 0;
   const downStart = downValues[0] ?? 0;
+  // Keep play coordinates canonical. Reverse the presentation order and
+  // rotate only the line art. Labels and decision buttons stay upright.
+  if (reverse) { acrossValues.reverse(); downValues.reverse(); }
   const passTrajectories = state.actionLog
     .filter(entry => entry.kind === 'pass')
     .map((entry, index) => ({
@@ -767,9 +797,9 @@ export function Pitch({
           : null;
 
       // Wide-zone lines: 4 squares in from each touchline.
-      const isWideZone  = pCol === 4 || pCol === 11;
+      const isWideZone  = reverse ? pCol === 3 || pCol === 10 : pCol === 4 || pCol === 11;
       // Scrimmage: the halfway line.
-      const isScrimmage = pRow === 13;
+      const isScrimmage = pRow === (reverse ? 12 : 13);
 
       const previewStep       = previewStepMap.get(k);
       const isGhost           = ghostKey === k && !piece;
@@ -982,6 +1012,7 @@ export function Pitch({
 
   const classes = [
     'pitch',
+    reverse ? 'pitch--reversed' : '',
     `pitch--${orientation}`,
     PITCH_DETAIL_CLASS[tokenStyle],
     `pitch--surface-${pitchSurface}`,
@@ -996,7 +1027,7 @@ export function Pitch({
   } as CSSProperties;
 
   return (
-    <div className={classes} style={pitchStyle}>
+    <div ref={board} className={classes} style={pitchStyle}>
       {/* Column labels — top */}
       {showCoordinates && <div className="pitch__col-labels pitch__col-labels--top" style={colLabelsStyle} aria-hidden="true">
         <div className="pitch__corner" />
@@ -1010,11 +1041,22 @@ export function Pitch({
 
         {/* The field */}
           <div className="pitch__grid" style={gridStyle} role="group" aria-label="Pitch">
-            <ShowFigures.Provider value={Boolean(display?.stadium && display.camera === 'table' && tokenStyle === 'portrait')}>
+            {arena && <div className="arena-midfield" aria-hidden="true">
+              <svg viewBox="0 0 160 160" fill="none" stroke="currentColor" strokeWidth="3">
+                <circle cx="80" cy="80" r="76" strokeDasharray="5 4" />
+                <circle cx="80" cy="80" r="67" />
+                <path d="M20 64h31v29H30m-3-22h20m-17 8h17m-12 8h13M140 64h-31v29h21m3-22h-20m17 8h-17m12 8h-13" />
+                <path d="M50 41l30-9 30 9v54l-30 30-30-30Z" />
+                <path fill="currentColor" stroke="none" fillRule="evenodd"
+                  d="M57 55l14-5v49h-9V63l-5 2ZM79 50h22v9H88v9h13v31H79Zm9 26v14h5V76Z" />
+              </svg>
+            </div>}
+            <ShowFigures.Provider value={!display?.stadium || display.camera !== 'table' || tokenStyle !== 'portrait'
+              ? 'flat' : !arena ? 'table' : reverse ? 'reverse' : 'arena'}>
               {squares}
             </ShowFigures.Provider>
             {display?.stadium && (
-              <PitchEffects key={viewedBranchId} state={state} portrait={portrait}
+              <PitchEffects key={viewedBranchId} state={state} portrait={portrait} arena={arena} reverse={reverse}
                 motion={display.motion} sound={display.sound} />
             )}
             {branchTree && onSelectBranch && (
