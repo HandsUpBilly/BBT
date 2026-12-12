@@ -55,15 +55,22 @@ export function recordLogin(entries, { name, user }, now = new Date().toISOStrin
 
   const existing = entries[index];
   const adminEmail = user?.provider === 'google' ? normalizeAdminEmail(user.email) : null;
+  // Only the shared store needs repeat counts between first and last.
+  // Keep sparse minute buckets for the two 30-day comparison windows.
+  const { repeatMinutes = {}, ...publicFields } = existing;
   const entry = {
-    ...existing,
+    ...publicFields,
     name,
     lastLoginAt: now,
     loginCount: existing.loginCount + 1,
     ...(adminEmail ? { adminEmail } : {}),
   };
   const next = [...entries];
-  next[index] = entry;
+  const cutoff = Math.floor(Date.parse(now) / 60000) - 60 * 1440;
+  const recent = Object.fromEntries(Object.entries(repeatMinutes).filter(([minute]) => Number(minute) >= cutoff));
+  const minute = Math.floor(Date.parse(existing.lastLoginAt) / 60000);
+  if (existing.loginCount > 1 && minute >= cutoff) recent[minute] = (recent[minute] ?? 0) + 1;
+  next[index] = { ...entry, repeatMinutes: recent };
   return { entries: next, entry };
 }
 
@@ -86,6 +93,7 @@ export function loginAdminEmail(entries, userId) {
 export function adminLoginEntries(entries, managedAdmins = []) {
   const adminEmails = new Set(managedAdmins.map(normalizeAdminEmail).filter(Boolean));
   return sortLogins(entries).map(({ adminEmail, ...entry }) => {
+    delete entry.repeatMinutes;
     const email = entry.authProvider === 'google' ? normalizeAdminEmail(adminEmail) : null;
     return {
       ...entry,

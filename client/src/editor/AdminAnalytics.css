@@ -147,3 +147,44 @@
     grid-template-columns: minmax(90px, 1fr) minmax(70px, 1.5fr) auto;
   }
 }
+
+.admin-analytics { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.growth {
+  --gold: #ffd087;
+  padding: clamp(10px, 2vw, 24px);
+  color: #fff9e8;
+  background: radial-gradient(ellipse at 0 0, #21453a 0, transparent 62%), #0c1919;
+  border: 1px solid #38574f;
+  border-radius: 12px;
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+}
+.growth header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
+.growth h2 { margin: 0; font: 700 1.55rem/1.1 var(--font-display); color: #fff9e8; }
+.growth p { margin: 6px 0 0; color: #bed1c9; font-size: .9rem; line-height: 1.45; }
+.growth [role="group"] { display: flex; gap: 3px; padding: 3px; background: #081414; border-radius: 8px; }
+.growth button {
+  min-height: 44px; border: 0; background: transparent; color: #d3e5dd;
+  font: 600 .94rem var(--font-display); cursor: pointer; border-radius: 5px;
+  padding: 6px clamp(8px, 2cqw, 18px);
+}
+.growth button[aria-pressed="true"] { background: var(--gold); color: #221708; }
+.growth button:focus-visible, .growth summary:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+.growth__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 18px 0 12px; }
+.growth__metric {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 5px;
+  border: 1px solid #365049; background: #122522; border-radius: 8px;
+  padding: clamp(10px, 1.8cqw, 20px); overflow-wrap: anywhere;
+}
+.growth__metric:nth-child(-n+4) { border-top: 2px solid #dcac61; }
+.growth__metric h3 { margin: 0; font: 600 1rem/1.2 var(--font-display); letter-spacing: .03em; text-transform: uppercase; color: #d5e6de; }
+.growth__metric strong { color: #fff9e8; font: 700 clamp(1.9rem, 5cqw, 3rem)/1.15 var(--font-display); }
+.growth__metric span { font-weight: 700; font-size: .93rem; }
+.growth__up { color: #87f1bb; }
+.growth__down { color: #ffac91; }
+.growth__metric small { font-size: .83rem; color: #b6ccc5; }
+.growth summary { cursor: pointer; color: var(--gold); padding: 12px 0 4px; font-size: .9rem; }
+@container (max-width: 680px) {
+  .growth__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .growth__metric h3 { font-size: .9rem; }
+}
