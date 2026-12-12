@@ -236,6 +236,17 @@ test('Stadium block preview keeps outcome odds and actions reachable', async ({ 
   const cards = page.locator('.info-sheet:visible .panel, .side-col--right:visible .panel');
   await expect(cards).toHaveCount(2);
   expect(await boxOf(page.locator('.pitch__grid'))).toEqual(boardBeforeComparison);
+  if (await page.locator('.info-sheet').isVisible()) {
+    const stats = await Promise.all([0, 1].map(async index => {
+      const card = cards.nth(index);
+      const name = await boxOf(card.locator('.panel__name'));
+      const line = await boxOf(card.locator('.panel__stats'));
+      expect(name.bottom).toBeLessThanOrEqual(line.top + 1);
+      expect((await boxOf(card.locator('.panel__role-tag'))).bottom).toBeLessThanOrEqual(name.top + 1);
+      return line;
+    }));
+    expect(Math.abs(stats[0].top - stats[1].top)).toBeLessThan(1);
+  }
   await target.click({ force: true });
   const preview = page.locator('.block-split');
   const play = preview.getByRole('button', { name: 'Play outcomes' });
