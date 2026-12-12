@@ -33,6 +33,15 @@
 .app--game[data-stadium] .pitch-wrapper .pitch {
   max-inline-size: min(100cqw, calc((100cqh - var(--pitch-gutter-h) - 4px) * var(--pitch-aspect) + var(--pitch-gutter-w)));
 }
+/* With numbering off, remove both label gutters from the fit calculation.
+   Centre the grid so unused height cannot stretch the cells into rectangles. */
+.app--game[data-stadium] .pitch--coordinates-hidden {
+  --pitch-gutter-w: 0px;
+  --pitch-gutter-h: 0px;
+}
+.app--game[data-stadium] .pitch--coordinates-hidden .pitch__middle {
+  align-items: center;
+}
 .app--game[data-stadium] .pitch__grid {
   border-color: #dec493;
   box-shadow: 0 1px #936d48, 0 5px 14px #0009;
