@@ -34,5 +34,7 @@ test('Help & rules returns to the active puzzle without losing its board', async
   await page.getByRole('button', { name: '← Back' }).click();
 
   await expect(pitch).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Game tools' })).toBeVisible();
+  // Wide HUDs expose Restart directly. Compact HUDs keep it inside Game tools.
+  const compact = await page.locator('.app--compact').count() > 0;
+  await expect(page.getByRole('button', { name: compact ? 'Game tools' : 'Restart turn', exact: true })).toBeVisible();
 });

@@ -246,6 +246,9 @@
   color: #d7e5dc;
 }
 .app[data-stadium] .identity-login__dialog { border-top: 2px solid var(--color-accent); }
+@media (max-width: 560px) {
+  .app[data-stadium] .identity-login__dialog { padding-inline: 16px; }
+}
 .app[data-stadium] .identity-login__close { top: 5px; right: 8px; }
 .app[data-stadium] .identity-login__options { margin-top: 18px; }
 .app[data-stadium] .identity-login__guest {
