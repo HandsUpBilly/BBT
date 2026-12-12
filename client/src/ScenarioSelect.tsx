@@ -308,7 +308,7 @@ export function ScenarioSelect({
               const isTutorial = owningSeries?.label?.trim().toLocaleLowerCase() === 'tutorial';
               return (
                 <div key={s.id} className="challenge-tile">
-                  {display?.stadium && <Formation scenario={s} />}
+                  {display?.stadium && <Formation scenario={s} onPlay={() => onPlay(s)} />}
                   <div className="challenge-tile__header">
                     <div className="challenge-tile__badges">
                       {owningSeries ? (
