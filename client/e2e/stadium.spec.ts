@@ -383,6 +383,18 @@ test('Stadium block preview keeps outcome odds and actions reachable', async ({ 
   const fit = shortcuts.getByRole('button', { name: 'Fit pitch' });
   const zoom = shortcuts.getByRole('button', { name: 'Zoom 2×' });
   await expect(zoom).toBeVisible();
+  const tree = page.locator('.universe-switch button').first();
+  if (await page.locator('.branch-strip__introduction').isVisible()) {
+    await page.locator('.branch-strip__introduction button').press('Enter');
+  }
+  await expect(tree).toHaveAttribute('aria-expanded', 'false');
+  await tree.click();
+  await expect(tree).toHaveAttribute('aria-expanded', 'true');
+  const list = page.locator('.branch-tree-nav__scroll');
+  expect(await list.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await expect(list.locator('button.branch-chip[aria-current="true"]')).toHaveCount(1);
+  await tree.click();
+  await expect(list).toHaveCount(0);
   const original = await boxOf(grid);
   for (let cycle = 0; cycle < 2; cycle++) {
     await zoom.click();
@@ -408,6 +420,10 @@ test('Stadium block preview keeps outcome odds and actions reachable', async ({ 
   await square('5G').press('Enter');
   await stay.press('Enter');
   await expect(stay).toHaveCount(0);
+  const active = page.locator('.universe-switch strong');
+  const before = await active.textContent();
+  await page.getByRole('button', { name: /^Next open universe/ }).click();
+  await expect(active).not.toHaveText(before!);
   await expect(preview).toHaveCount(0);
   await expect(intro).toHaveCount(0);
 });
