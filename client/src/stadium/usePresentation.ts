@@ -14,12 +14,11 @@ interface Preferences {
 const KEY = 'bbt.presentation.v1';
 
 function readView(value: unknown): View {
-  // Links and saved preferences from the former preview still open Stadium.
-  return value === 'arena' || value === 'stadium' ? 'stadium' : 'classic';
+  return value === 'classic' ? 'classic' : 'stadium';
 }
 
 function readPreferences(): Preferences {
-  const defaults: Preferences = { view: 'classic', lights: true, motion: true, sound: false };
+  const defaults: Preferences = { view: 'stadium', lights: true, motion: true, sound: false };
   if (typeof window === 'undefined') return defaults;
   let saved = defaults;
   try {
