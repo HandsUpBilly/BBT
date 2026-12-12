@@ -70,3 +70,30 @@ describe('AnalyticsCollector', () => {
     collector.stop();
   });
 });
+
+it('counts an arrival before gameplay without creating a persistent browser ID', async () => {
+  const local = memoryStorage();
+  const tab = memoryStorage();
+  const visits: string[] = [];
+  const ids: string[] = [];
+  for (const sessionStorage of [tab, tab, memoryStorage()]) {
+    const collector = new AnalyticsCollector({
+      enabled: true, localStorage: local, sessionStorage, window, document,
+      transport: async payload => {
+        const batch = payload as { sessionId: string; events: Array<{ type: string; data: { visitor: string } }> };
+        ids.push(batch.sessionId);
+        expect(batch.events[0].type).toBe('visit');
+        visits.push(batch.events[0].data.visitor);
+        return true;
+      },
+    });
+    collector.start();
+    await collector.flush(false);
+    collector.stop();
+  }
+  expect(visits).toEqual(['new', 'returning', 'returning']);
+  expect(ids[0]).toBe(ids[1]);
+  expect(ids[1]).not.toBe(ids[2]);
+  expect(local.length).toBe(1);
+  expect(local.getItem('bbt.analytics.queue.v1')).toBe('[]');
+});
