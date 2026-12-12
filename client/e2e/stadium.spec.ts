@@ -8,16 +8,18 @@ async function toggle(page: Page, name: string) {
 
 test('Stadium fills a phone screen without pushing login below the fold', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
   const hero = page.locator('[data-stadium] .identity-gate__shell');
   const login = page.getByRole('button', { name: 'Log in', exact: true });
   const toggle = page.getByRole('group', { name: 'Interface' });
   for (const [width, height] of [[320, 568], [390, 844], [430, 932], [844, 390], [568, 320]]) {
     await page.setViewportSize({ width, height });
+    // WebKit can retain the preceding viewport's dynamic height for the
+    // first layout after resizing. Check each cold visit at its device size.
+    await page.goto('/');
+    await expect.poll(async () => Math.abs((await boxOf(hero)).height - height)).toBeLessThan(1);
     const bounds = await boxOf(hero);
     expect(Math.abs(bounds.top)).toBeLessThan(1);
     expect(Math.abs(bounds.width - width)).toBeLessThan(1);
-    expect(Math.abs(bounds.height - height)).toBeLessThan(1);
     const artwork = await boxOf(hero.locator('.stadium-art'));
     expect(artwork.top).toBeCloseTo(0, 0);
     expect(artwork.height).toBeGreaterThan(height * .55);
