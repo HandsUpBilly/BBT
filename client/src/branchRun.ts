@@ -33,6 +33,8 @@ import {
   applyHandoffTarget,
   applyPassAction,
   applyPassTarget,
+  applyFoulAction,
+  applyFoulTarget,
   applyPushChoice,
   classifyClick,
   type ClickIntent,
@@ -46,7 +48,6 @@ import {
   replayClick,
 } from './branchReplay';
 import { summarizeActionLog } from './riskyMoves';
-import { isScoringRunStalled } from './runOutcome';
 
 /** One authored segment: a board plus how it relates to the rest of the run. */
 export interface RunLine {
@@ -72,6 +73,8 @@ export interface RunLine {
 }
 
 export interface RunSplit {
+  /** The attacker's square when this Block/Blitz was declared, before pushes/follow-up. */
+  position: Position;
   resolution: BlockResolution;
   diceCount: 1 | 2 | 3;
   picker: 'attacker' | 'defender';
@@ -165,13 +168,6 @@ function withLines(run: BranchRun, updates: RunLine[]): BranchRun {
   return { ...run, lines };
 }
 
-/** A crowd-surf branch with no remaining legal block is a dead outcome. */
-function failStalledCrowdSurfLine(line: RunLine): RunLine {
-  return line.state.objective === 'crowd-surf' && isScoringRunStalled(line.state)
-    ? { ...line, conceded: true, needsAttention: false }
-    : line;
-}
-
 export function selectBranch(run: BranchRun, id: string): BranchRun {
   if (!run.lines[id] || id === run.viewedId) return run;
   // Opening a flagged branch is the player acknowledging it; it stays out of
@@ -208,7 +204,7 @@ function authorAcrossGroup(
 
   const nextViewedState = apply(viewed.state);
   if (nextViewedState === viewed.state) return run;
-  const updates: RunLine[] = [failStalledCrowdSurfLine({ ...viewed, state: nextViewedState, needsAttention: false })];
+  const updates: RunLine[] = [{ ...viewed, state: nextViewedState, needsAttention: false }];
   let seq = run.seq;
 
   for (const sibling of lockstepGroup(run, viewed)) {
@@ -228,7 +224,7 @@ function authorAcrossGroup(
     const hasMatchingRolls = replayed
       && addedRollsMatch(viewed.state, nextViewedState, sibling.state, replayed);
     if (replayed && hasMatchingRolls) {
-      updates.push(failStalledCrowdSurfLine({ ...sibling, state: replayed }));
+      updates.push({ ...sibling, state: replayed });
     } else {
       // Out of lockstep from here on: its own group, and flagged so the branch
       // strip can point the player at it.
@@ -311,6 +307,14 @@ export function declarePass(run: BranchRun, pieceId: string): BranchRun {
 /** Pick a pass receiver. Pass and catch targets are recomputed per branch. */
 export function choosePassTarget(run: BranchRun, pos: Position): BranchRun {
   return authorUniform(run, state => applyPassTarget(state, pos));
+}
+
+/** Declare a Foul. Target selection and its later resolution replay in lockstep. */
+export function declareFoul(run: BranchRun, pieceId: string): BranchRun {
+  return authorUniform(run, state => applyFoulAction(state, pieceId));
+}
+export function chooseFoulTarget(run: BranchRun, pos: Position): BranchRun {
+  return authorUniform(run, state => applyFoulTarget(state, pos));
 }
 
 /** Declare a Block or Blitz for a piece, across the lockstep group. */
@@ -468,7 +472,7 @@ export function splitOnBlock(run: BranchRun): BranchRun {
 
     const children: RunLine[] = resolution.states.map(boardState => {
       const childState = applyBlockBoardState(state, boardState, ctx);
-      return failStalledCrowdSurfLine({
+      return {
         id: `L${seq++}`,
         parentId: parent.id,
         label: BOARD_STATE_LABELS[boardState.kind],
@@ -483,10 +487,11 @@ export function splitOnBlock(run: BranchRun): BranchRun {
         conceded: false,
         needsAttention: false,
         split: null,
-      });
+      };
     });
 
     const split: RunSplit = {
+      position: { ...attacker.position },
       resolution,
       diceCount: choice.diceCount,
       picker: choice.picker,
@@ -661,7 +666,7 @@ export interface BranchTreeStateView extends Omit<BranchStripEntry, 'status'> {
 
 export interface BranchTreeBlockView {
   id: string;
-  /** Position of the blocking player when this split was created. */
+  /** Position of the original block, if available for the on-pitch split marker. */
   position?: Position;
   blockNumber: number;
   blockLabel: string;
@@ -935,13 +940,9 @@ export function branchTreeView(run: BranchRun): BranchTreeBlockView | null {
         ...(nextBlock ? { nextBlock } : {}),
       });
     }
-    // The historical split parent still records the selected attacker at the
-    // instant the block was declared. Locate the marker from that immutable
-    // board, not from the current universe's potentially moved pieces.
-    const attacker = line.state.pieces.find(piece => piece.id === line.state.selectedPieceId);
     return {
       id: line.id,
-      ...(attacker ? { position: attacker.position } : {}),
+      position: line.split.position,
       blockNumber: depth + 1,
       blockLabel: `${line.split.attackerName} ⚔ ${line.split.defenderName}`,
       diceCount: line.split.diceCount,

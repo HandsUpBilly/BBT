@@ -1,10 +1,13 @@
 import type { Scenario } from './types';
 import { tutorialLessonFor } from './tutorialLessons';
 import type { TutorialDrillRecap } from './tutorialRecap';
+import { puzzleObjectiveText } from './objectiveCopy';
 import { UI_COPY } from './uiCopy';
+import { Formation } from './stadium/StadiumHome';
 import './TutorialPuzzleChooser.css';
 
 interface Props {
+  stadium?: boolean;
   seriesName: string;
   isTutorial: boolean;
   scenarios: readonly Scenario[];
@@ -16,7 +19,7 @@ interface Props {
 }
 
 export function TutorialPuzzleChooser({
-  seriesName, isTutorial, scenarios, completedScenarioIds, recaps = {}, onChoose, onLeaderboard, onLeave,
+  stadium, seriesName, isTutorial, scenarios, completedScenarioIds, recaps = {}, onChoose, onLeaderboard, onLeave,
 }: Props) {
   const completed = scenarios.filter(scenario => completedScenarioIds.has(scenario.id)).length;
   const remaining = scenarios.length - completed;
@@ -55,6 +58,7 @@ export function TutorialPuzzleChooser({
               key={scenario.id}
               className={`tutorial-chooser__card${isComplete ? ' tutorial-chooser__card--complete' : ''}`}
             >
+              {stadium && <Formation scenario={scenario} />}
               <div className="tutorial-chooser__top">
                 <div className="tutorial-chooser__number" aria-hidden="true">
                   {String(index + 1).padStart(2, '0')}
@@ -62,6 +66,7 @@ export function TutorialPuzzleChooser({
                 <div className="tutorial-chooser__card-copy">
                   <p className="tutorial-chooser__lesson">{lesson?.title ?? (isTutorial ? 'Open play' : 'Series match')}</p>
                   <h2>{scenario.name}</h2>
+                  <div><strong>Objective</strong> · {puzzleObjectiveText(scenario.objective)}</div>
                   <p>{scenario.description}</p>
                   {recap && (
                     <section className="tutorial-chooser__recap" aria-label={`${scenario.name} last run recap`}>

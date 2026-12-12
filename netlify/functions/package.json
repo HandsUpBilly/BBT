@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "type": "module",
   "dependencies": {
-    "@netlify/blobs": "^8.1.0",
+    "@netlify/blobs": "11.1.13",
     "google-auth-library": "^10.9.1"
   },
   "devDependencies": {

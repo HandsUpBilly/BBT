@@ -119,21 +119,6 @@ describe('splitOnBlock', () => {
     expect(line.startCumProb).toBe(1);
   });
 
-  it('automatically fails a crowd-surf branch once its final blocker has resolved', () => {
-    const state = {
-      ...declaredBlock(),
-      objective: 'crowd-surf' as const,
-    };
-    const split = splitOnBlock(startRun(state));
-    const pushed = entry(split, 'Pushed')!;
-
-    // The branch cannot score until its pending push is resolved, but once it
-    // is pushed in-bounds the sole Human has spent their activation.
-    expect(entry(split, 'Down in place')?.status).toBe('conceded');
-    const resolved = choosePush(selectBranch(split, pushed.id), { col: 7, row: 8 }, false);
-    expect(entry(resolved, 'Pushed')?.status).toBe('conceded');
-  });
-
   it('records who was blocking whom on the split, not just the dice', () => {
     const run = blockRun();
     const split = Object.values(run.lines).find(l => l.split)!.split!;
@@ -516,6 +501,7 @@ describe('a second block', () => {
     const tree = branchTreeView(twoBlocks());
 
     expect(tree?.blockNumber).toBe(1);
+    expect(tree?.position).toEqual({ col: 7, row: 10 });
     expect(tree?.blockLabel).toBe('Aldric Swiftfoot ⚔ Grukk Ironjaw');
     expect(tree?.states).toHaveLength(3);
     expect(tree?.states.map(state => state.number)).toEqual(['1', '2', '3']);
@@ -523,6 +509,7 @@ describe('a second block', () => {
 
     const laterBlocks = tree?.states.map(state => state.nextBlock);
     expect(laterBlocks?.every(block => block?.blockNumber === 2)).toBe(true);
+    expect(laterBlocks?.every(block => block?.position?.col === 2 && block?.position?.row === 10)).toBe(true);
     expect(laterBlocks?.every(block => block?.blockLabel === 'Cedric Linebreaker ⚔ Muzgash Skullkrak')).toBe(true);
     const leaves = laterBlocks?.flatMap(block => block?.states ?? []) ?? [];
     expect(leaves).toHaveLength(9);

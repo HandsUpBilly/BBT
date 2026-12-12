@@ -117,11 +117,13 @@ describe('ScenarioSelect Free Play', () => {
     expect(row?.style.getPropertyValue('--series-team-b-rgb')).toBe('74 96 43');
   });
 
-  it('lists only the final unrestricted tutorial board', () => {
+  it('separates the final unrestricted tutorial board from a standalone special match', () => {
     const freePlay = scenarios.find(scenario => scenario.id === FREE_PLAY_SCENARIO_ID);
     const guidedDrill = scenarios.find(scenario => scenario.id === 'scenario-001');
+    const specialMatch = scenarios.find(scenario => scenario.id === 'scenario-007');
     expect(freePlay).toBeDefined();
     expect(guidedDrill).toBeDefined();
+    expect(specialMatch).toBeDefined();
 
     render(
       <ScenarioSelect
@@ -151,10 +153,7 @@ describe('ScenarioSelect Free Play', () => {
     expect(screen.queryByText(guidedDrill!.name)).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Specials' }));
-    const specials = scenarios.filter(scenario =>
-      scenario.freePlay && !defaultSeries.scenarioIds.includes(scenario.id));
-    expect(specials.length).toBeGreaterThan(0);
-    expect(screen.getByText(specials[0].name)).toBeTruthy();
+    expect(screen.getByText(specialMatch!.name)).toBeTruthy();
     expect(screen.queryByText(freePlay!.name)).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Series' }));

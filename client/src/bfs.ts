@@ -473,11 +473,8 @@ function chainCanReachEmpty(
 }
 
 /**
- * Legal destinations from the BB push arc. Off-pitch destinations remain in
- * the result: choosing one crowd-surfs the displaced player. An empty square
- * must be used when one exists. If all three on-pitch choices are occupied, return only occupied
- * squares whose occupant can itself be chain-pushed along a route that
- * eventually reaches an empty square.
+ * At each push, including every link of a chain, prefer empty turf, then
+ * legal chain pushes. Only offer the crowd if neither is possible.
  */
 export function pushBackCandidates(
   attackerPos: Position,
@@ -486,15 +483,19 @@ export function pushBackCandidates(
 ): Position[] {
   const blocked = new Set(allPiecePositions.map(key));
   const arc = pushBackArc(attackerPos, defenderPos);
-  const empty = arc.filter(square => !blocked.has(key(square)));
+  const onPitch = arc.filter(({ col, row }) =>
+    col >= 0 && col < COLS && row >= 0 && row < ROWS,
+  );
+  const empty = onPitch.filter(square => !blocked.has(key(square)));
   if (empty.length > 0) return empty;
 
-  return arc.filter(square => chainCanReachEmpty(
+  const chains = onPitch.filter(square => chainCanReachEmpty(
     defenderPos,
     square,
     blocked,
     new Set(),
   ));
+  return chains.length > 0 ? chains : arc.filter(square => !onPitch.includes(square));
 }
 
 /**

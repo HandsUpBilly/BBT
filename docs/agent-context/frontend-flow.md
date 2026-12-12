@@ -7,6 +7,43 @@ Primary files:
 - `client/src/UserMenu.tsx`
 - `client/src/types.ts`
 
+## Classic and Stadium
+
+Both interfaces share one App, identity, controller, active branch and plotted
+route. Classic remains the default. Switch at sign-in, in the home masthead,
+in the player menu or in Stadium's desktop rail. Explicit interface, light
+and motion choices live in `bbt.presentation.v1` on this browser. A link with
+`?view=stadium` or `?view=classic` previews a view without changing the saved
+default. Old `?view=arena` links and Arena preferences open Stadium. The
+switch also works in memory when local storage is blocked.
+
+Stadium draws a formation preview from the visible scenarios. The flat
+pitch uses the original player portraits, skill rings and markers. Tactical
+and Plain styles, surface, coordinates and board size still work. Both views
+share the same 390 keyboard-labelled squares, legal actions and confirmation
+controls. In the player menu, Floodlights toggles the stands and illumination
+independently of Animations. Sound is opt-in per visit. The OS reduced-motion
+setting takes priority. Animation completion never dispatches a game action.
+
+Stadium offers Fit, 1.5×, 2× and Swap ends. Zoom temporarily overrides
+the saved board size until the next size change or reload. Reversal changes
+the display order of both axes and the direction of trajectory artwork.
+Keyboard and pointer handlers still receive canonical state coordinates.
+Clear route uses the normal movement rewind with targeting and resolved
+blocks excluded. On phones the shortcuts sit below the portrait pitch.
+The desktop rail shows both committed and projected line probabilities.
+
+The post-play Pitch replay uses flat portraits and reconstructs positions
+from the starting roster and the recorded action log, including each push
+link. Pitch and Routes share a timeline. The ledger and submitted score
+are independent of playback. Only a completed single-line puzzle with
+cached rankings offers leaderboard comparison. A ranked entry without a
+stored route is shown as a score only. Never compare an individual branch
+probability against a whole-policy score.
+
+Test with `cd client && npx playwright test e2e/stadium.spec.ts
+--project=desktop --project=iphone-se`.
+
 ## App Modes
 
 `AppMode` lives in `types.ts`.

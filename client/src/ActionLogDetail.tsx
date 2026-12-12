@@ -1,4 +1,6 @@
-import type { ReactNode } from 'react';
+import { useContext, useEffect, useState, type ReactNode } from 'react';
+import { StadiumContext } from './stadium/context';
+import { Film } from './stadium/Film';
 import { PlayDiagram } from './PlayDiagram';
 import type { PitchOrientation } from './Pitch';
 import type { ActionLogEntry, Scenario } from './types';
@@ -6,6 +8,7 @@ import './SubmitModal.css'; // submit-modal__moves* classes, shared across every
 import './ActionLogDetail.css';
 
 interface Props {
+  replay?: boolean;
   scenario: Scenario;
   actionLog: ActionLogEntry[];
   /** Optional companion graphic used by the branch-review screen. */
@@ -33,6 +36,7 @@ function actionLabel(e: ActionLogEntry): string {
   if (e.kind === 'handoff')    return `Hand-off ${e.catchTarget}+`;
   if (e.kind === 'pass')       return `${BAND_LABEL[e.rangeBand]} Pass ${e.passTarget}+`;
   if (e.kind === 'pass-catch') return `Catch ${e.catchTarget}+`;
+  if (e.kind === 'foul') return `Foul · injury ${pct(e.actionProb)} · sent off ${pct(e.sendOffProbability)}`;
   if (e.kind === 'block') {
     const pushCount = e.pushes?.length ?? 0;
     const pushSuffix = pushCount > 1 ? ` · ${pushCount} pushes` : '';
@@ -49,7 +53,7 @@ function actionLabel(e: ActionLogEntry): string {
 function entryPlayerName(e: ActionLogEntry): string {
   if (e.kind === 'handoff') return `${e.pieceName} → ${e.receiverName}`;
   if (e.kind === 'pass')    return `${e.pieceName} → ${e.receiverName}`;
-  if (e.kind === 'block')   return `${e.pieceName} ⚔ ${e.receiverName}`;
+  if (e.kind === 'block' || e.kind === 'foul') return `${e.pieceName} ⚔ ${e.receiverName}`;
   return e.pieceName;
 }
 
@@ -73,9 +77,10 @@ function capitalize(s: string): string {
  * conceded branch of a policy run), so this is the one place that knows how
  * to read an `ActionLogEntry[]` back into a human account of the play.
  */
-export function ActionLogDetail({ scenario, actionLog, diagramAside, variant = 'default', orientation }: Props) {
+export function ActionLogDetail({ replay, scenario, actionLog, diagramAside, variant = 'default', orientation }: Props) {
+  const session = useContext(StadiumContext);
   const riskyMoves = actionLog.filter(e =>
-    e.kind === 'handoff' || e.kind === 'pass' || e.kind === 'pass-catch' || e.kind === 'block' ||
+    e.kind === 'handoff' || e.kind === 'pass' || e.kind === 'pass-catch' || e.kind === 'block' || e.kind === 'foul' ||
     e.isGfi || e.dodgeTarget !== null || (e.kind === 'move' && !!e.pickupTarget)
   );
   const cumulativeProb = actionLog.length > 0
@@ -85,7 +90,12 @@ export function ActionLogDetail({ scenario, actionLog, diagramAside, variant = '
   return (
     <div className={`action-log-detail action-log-detail--${variant}`}>
       <div className={`action-log-detail__diagrams${diagramAside ? ' action-log-detail__diagrams--paired' : ''}`}>
-        <PlayDiagram scenario={scenario} actionLog={actionLog} orientation={orientation} />
+        {session && replay && actionLog.length > 0
+          ? <Film key={scenario.id + JSON.stringify(actionLog.map(e => [e.kind,e.to,e.kind === 'block' && e.resolvedFace]))}
+              session={session} orientation={orientation} scenario={scenario} log={actionLog} describe={actionLabel} />
+          : replay && actionLog.length > 0
+          ? <RouteReplay scenario={scenario} actionLog={actionLog} orientation={orientation} />
+          : <PlayDiagram scenario={scenario} actionLog={actionLog} orientation={orientation} />}
         {diagramAside}
       </div>
 
@@ -126,5 +136,48 @@ export function ActionLogDetail({ scenario, actionLog, diagramAside, variant = '
         <p className="submit-modal__no-risk">CLEAN PLAY: No rolls required.</p>
       )}
     </div>
+  );
+}
+
+// Only the diagram is scrubbed. The ledger and submission always refer to
+// the entire recorded line, including the currently reviewed branch.
+function RouteReplay({ scenario, actionLog, orientation }: Props) {
+  const total = actionLog.length;
+  const [step, setStep] = useState(total);
+  const [playing, setPlaying] = useState(false);
+  const entry = actionLog[step - 1];
+  const isWalk = entry?.kind === 'move' && !entry.isGfi && entry.dodgeTarget === null && !entry.pickupTarget;
+
+  useEffect(() => {
+    if (!playing) return;
+    const id = window.setTimeout(() => {
+      const next = Math.min(step + 1, total);
+      setStep(next);
+      if (next === total) setPlaying(false);
+    }, isWalk ? 340 : 790);
+    return () => window.clearTimeout(id);
+  }, [playing, step, total, isWalk]);
+
+  return (
+    <PlayDiagram scenario={scenario} actionLog={actionLog.slice(0, step)} orientation={orientation}
+      caption={(
+        <div className="route-replay">
+          <button type="button" onClick={() => {
+            if (step === total) setStep(0);
+            setPlaying(!playing);
+          }}>
+            {playing ? 'Pause' : step === total ? 'Replay' : 'Play'}
+          </button>
+          <input type="range" aria-label="Replay step" min={0} max={total} value={step}
+            onChange={e => {
+              setPlaying(false);
+              setStep(e.currentTarget.valueAsNumber);
+            }} />
+          <output>{step} / {total}</output>
+          <span>{entry
+            ? entry.pieceName + ' · ' + (isWalk ? 'Move' : actionLabel(entry)) + ' · ' + pct(entry.cumulativeProb)
+            : 'Starting formation'}</span>
+        </div>
+      )} />
   );
 }
