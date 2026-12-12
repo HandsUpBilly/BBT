@@ -44,7 +44,7 @@ export function ConfirmDialog({
           >
             {confirmLabel ?? 'Leave'}
           </button>
-          <button className="modal__continue-btn" onClick={onCancel}>
+          <button className="modal__continue-btn" data-initial-focus={destructive ? '' : undefined} onClick={onCancel}>
             {cancelLabel ?? 'Cancel'}
           </button>
         </div>

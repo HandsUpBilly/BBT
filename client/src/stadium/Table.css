@@ -33,6 +33,15 @@
 .app--game[data-stadium] .pitch-wrapper .pitch {
   max-inline-size: min(100cqw, calc((100cqh - var(--pitch-gutter-h) - 4px) * var(--pitch-aspect) + var(--pitch-gutter-w)));
 }
+/* With numbering off, remove both label gutters from the fit calculation.
+   Centre the grid so unused height cannot stretch the cells into rectangles. */
+.app--game[data-stadium] .pitch--coordinates-hidden {
+  --pitch-gutter-w: 0px;
+  --pitch-gutter-h: 0px;
+}
+.app--game[data-stadium] .pitch--coordinates-hidden .pitch__middle {
+  align-items: center;
+}
 .app--game[data-stadium] .pitch__grid {
   border-color: #dec493;
   box-shadow: 0 1px #936d48, 0 5px 14px #0009;
@@ -207,3 +216,82 @@
 .app[data-stadium] .tutorial-context-caption button { min-width: 64px; min-height: 44px; }
 .app[data-stadium] .piece-menu__confirm:not(:disabled) { background: #ffc26a; color: #081614; }
 .app[data-stadium] .piece-menu__item--emphasized { color: #ffdfaa; }
+
+/* Keep a single reading order on small screens. The table header remains
+   available to screen readers, with secondary values below the score. */
+.app[data-stadium] .tutorial-chooser__progress {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 8px 12px;
+  border-radius: 5px;
+}
+.app[data-stadium] .tutorial-chooser__progress progress {
+  width: min(135px, 30vw);
+  height: 9px;
+  accent-color: #ffbf62;
+}
+.app[data-stadium] :is(.lb-back-btn, .lb-reload-btn, .user-menu__item, .challenge-filter__button) {
+  min-height: 44px;
+}
+.app[data-stadium] .lb-reload-btn { min-width: 44px; margin-left: auto; }
+.app[data-stadium] .leaderboard__title { overflow-wrap: anywhere; text-wrap: balance; }
+.app[data-stadium] .lb-table__open { color: #f3f6ec; }
+.app[data-stadium] .lb-table tr:focus-within { background: #16332f; }
+.app[data-stadium] .lb-table__prob { font-variant-numeric: tabular-nums; color: #8de6c1; }
+.app[data-stadium] .leaderboard__state:not(.leaderboard__state--error) {
+  background: #07151280;
+  border: 1px dashed #3b544c;
+  border-radius: 6px;
+  color: #c3d6cb;
+}
+.app[data-stadium] .settings-screen__section-title { font-size: 1.3rem; color: #ffcf82; }
+.app[data-stadium] :is(.settings-screen__subtitle, .leaderboard__subtitle) {
+  font-size: .98rem;
+  color: #bbd2c9;
+}
+.app[data-stadium] :is(.help-screen, .settings-screen, .leaderboard) button:focus-visible,
+.app[data-stadium] :is(.scenario-select, .tutorial-chooser) button:focus-visible {
+  outline: 2px solid #ffcf82;
+  outline-offset: 2px;
+}
+@media (max-width: 760px) {
+  .app[data-stadium] .lb-table { display: block; overflow: visible; }
+  .app[data-stadium] .lb-table thead {
+    position: absolute;
+    width: 1px;
+    min-width: 0;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .app[data-stadium] .lb-table tbody { display: grid; min-width: 0; gap: 6px; }
+  .app[data-stadium] .lb-table tbody tr {
+    display: grid;
+    grid-template-columns: 28px 30px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 3px 7px;
+    padding: 10px 7px;
+    border-radius: 6px;
+    background: #0b1b19;
+    border: 1px solid #314641;
+  }
+  .app[data-stadium] .lb-table tbody .lb-table__row--highlight { border-color: #f6bf6a; }
+  .app[data-stadium] .lb-table tbody tr td {
+    padding: 0;
+    width: auto;
+    border: none;
+    box-shadow: none;
+    background: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .app[data-stadium] .lb-table__rank { grid-area: 1 / 1 / 3; }
+  .app[data-stadium] .lb-table__avatar-cell { grid-area: 1 / 2 / 3; }
+  .app[data-stadium] .lb-table__name { grid-area: 1 / 3; }
+  .app[data-stadium] .lb-table__prob { grid-area: 1 / 4; font-size: 1.08rem; text-align: right; }
+  .app[data-stadium] .lb-table__dice { grid-area: 2 / 4; text-align: right; font-size: .78rem; }
+  .app[data-stadium] .lb-table__dice::before { content: 'Rolls '; }
+  .app[data-stadium] .lb-table__date { grid-area: 2 / 3; text-align: left; }
+}

@@ -1,3 +1,17 @@
+.lb-table__open {
+  display: block;
+  max-width: 100%;
+  background: transparent;
+  border: none;
+  padding: 0;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.lb-table__open:is(:hover, :focus-visible) { text-decoration: underline; }
+
 .leaderboard {
   max-width: 640px;
   margin: 0 auto;

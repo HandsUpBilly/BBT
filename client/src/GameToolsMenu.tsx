@@ -15,10 +15,13 @@ export function GameToolsMenu({
 }: Props) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const close = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
     if (!open) return;
+    const items = Array.from(rootRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? []);
+    items[0]?.focus({ preventScroll: true });
     const onPointerDown = (event: PointerEvent) => {
       if (rootRef.current && !rootRef.current.contains(event.target as Node)) close();
     };
@@ -26,6 +29,13 @@ export function GameToolsMenu({
       if (event.key === 'Escape') {
         event.stopPropagation();
         close();
+        trigger.current?.focus({ preventScroll: true });
+      } else if (items.length && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+        event.preventDefault();
+        const current = items.findIndex(item => item === document.activeElement);
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1
+          : (current + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+        items[next].focus();
       }
     };
     window.addEventListener('pointerdown', onPointerDown);
@@ -38,14 +48,18 @@ export function GameToolsMenu({
 
   const run = (action: () => void) => {
     close();
+    trigger.current?.focus({ preventScroll: true });
     action();
   };
 
   return (
-    <div className="game-tools-menu" ref={rootRef}>
+    <div className="game-tools-menu" ref={rootRef} onBlur={event => {
+      if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) close();
+    }}>
       <button
         type="button"
         className={`game-tools-menu__trigger${open ? ' game-tools-menu__trigger--active' : ''}`}
+        ref={trigger}
         aria-label="Game tools"
         aria-haspopup="menu"
         aria-expanded={open}
