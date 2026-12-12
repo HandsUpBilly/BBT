@@ -430,7 +430,7 @@
       "hasBall": false
     },
     {
-      "id": "b1",
+      "id": "scenario-011-b10",
       "team": "black-orc",
       "role": "goblin",
       "name": "Nizz Grubsnatcher",
@@ -452,7 +452,7 @@
       "hasBall": false
     },
     {
-      "id": "b2",
+      "id": "scenario-011-b11",
       "team": "black-orc",
       "role": "goblin",
       "name": "Zag Nosebiter",

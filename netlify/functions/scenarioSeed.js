@@ -5017,7 +5017,7 @@ export const STATIC_SCENARIOS = [
         "hasBall": false
       },
       {
-        "id": "b1",
+        "id": "scenario-008-b11",
         "team": "black-orc",
         "role": "goblin",
         "name": "Nizz Grubsnatcher",
@@ -5431,7 +5431,7 @@ export const STATIC_SCENARIOS = [
         ],
         "position": {
           "col": 1,
-          "row": 5
+          "row": 4
         },
         "hasBall": false
       },
@@ -5478,7 +5478,7 @@ export const STATIC_SCENARIOS = [
         "hasBall": false
       },
       {
-        "id": "b1",
+        "id": "scenario-009-b11",
         "team": "black-orc",
         "role": "goblin",
         "name": "Nizz Grubsnatcher",
@@ -6388,7 +6388,7 @@ export const STATIC_SCENARIOS = [
         "hasBall": false
       },
       {
-        "id": "b1",
+        "id": "scenario-011-b10",
         "team": "black-orc",
         "role": "goblin",
         "name": "Nizz Grubsnatcher",
@@ -6410,7 +6410,7 @@ export const STATIC_SCENARIOS = [
         "hasBall": false
       },
       {
-        "id": "b2",
+        "id": "scenario-011-b11",
         "team": "black-orc",
         "role": "goblin",
         "name": "Zag Nosebiter",
