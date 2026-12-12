@@ -69,25 +69,21 @@ export async function startGame(page: Page, playerName = 'E2E Tester'): Promise<
 
   await signInAsGuest(page, playerName);
 
-  await page.getByRole('button', { name: /^(start series|tutorial|play)$/i }).click();
-  await page.getByRole('button', { name: /^(play this drill|play)$/i }).first().click();
+  const tutorial = page.locator('.series-row').filter({ has: page.locator('.series-row__eyebrow', { hasText: /Tutorial/i }) });
+  await tutorial.getByRole('button', { name: 'Play', exact: true }).click();
+  await page.locator('.tutorial-chooser__card').first().getByRole('button', { name: 'Play', exact: true }).click();
 
   // The pitch is the signal that the game screen has actually mounted.
   await page.locator('.pitch__grid .square').first().waitFor({ state: 'visible' });
 
-  // A fresh identity sees the first Tutorial lesson before the board accepts
-  // input. Layout tests exercise the game surface itself, so acknowledge it.
-  const startPuzzle = page.getByRole('button', { name: 'Begin Puzzle' });
-  if (await startPuzzle.isVisible()) await startPuzzle.click();
-  const skipGuide = page.getByRole('button', { name: 'Skip guide' });
-  if (await skipGuide.isVisible()) await skipGuide.click();
+  await page.getByRole('button', { name: 'Dismiss drill objective' }).click();
 }
 
 /**
  * Starts one named puzzle from the individual-puzzle picker rather than the series.
  *
  * Some behaviour needs a specific board — a Block, for instance, needs the two
- * teams already in contact, which only "Loose Ball on the Goal Line" gives you
+ * teams already in contact, which only "Things are getting serious" gives you
  * without moving first.
  */
 export async function startScenario(
@@ -106,13 +102,9 @@ export async function startScenario(
 
   await page.locator('.pitch__grid .square').first().waitFor({ state: 'visible' });
 
-  // Single-play puzzles can show the same first-visit briefing as a series
-  // puzzle. A modal left over the board intercepts every interaction in the
-  // scenario-specific layout specs.
-  const beginPuzzle = page.getByRole('button', { name: 'Begin Puzzle' });
-  if (await beginPuzzle.isVisible()) await beginPuzzle.click();
-  const skipGuide = page.getByRole('button', { name: 'Skip guide' });
-  if (await skipGuide.isVisible()) await skipGuide.click();
+  // A standalone tutorial puzzle can also open with a drill objective.
+  const dismiss = page.getByRole('button', { name: 'Dismiss drill objective' });
+  if (await dismiss.isVisible()) await dismiss.click();
 }
 
 /**

@@ -3,7 +3,7 @@ import { boxOf, hasHorizontalOverflow, isCompact, startScenario } from './helper
 
 test.beforeEach(async ({ page }) => {
   test.skip(!(await isCompact(page)), 'mobile control surface applies to compact layouts');
-  await startScenario(page, 'Loose Ball on the Goal Line', 'Mobile Controls Tester', 'classic');
+  await startScenario(page, 'Things are getting serious', 'Mobile Controls Tester', 'classic');
 });
 
 async function expectInsideViewport(page: import('@playwright/test').Page, selector: string) {
