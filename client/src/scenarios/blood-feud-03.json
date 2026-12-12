@@ -1,7 +1,7 @@
 {
   "id": "blood-feud-03",
   "name": "To the Cheap Seats",
-  "description": "Two Black Orc players are exposed on the same touchline. Decide which target to hit and where your assists will count.",
+  "description": "Black Orcs crowd the touchline. Pick the one worth hitting and decide where your assists will count.",
   "activeTeam": "human",
   "teams": [
     "human",

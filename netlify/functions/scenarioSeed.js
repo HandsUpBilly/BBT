@@ -493,7 +493,7 @@ export const STATIC_SCENARIOS = [
   {
     "id": "blood-feud-03",
     "name": "To the Cheap Seats",
-    "description": "Two Black Orc players are exposed on the same touchline. Decide which target to hit and where your assists will count.",
+    "description": "Black Orcs crowd the touchline. Pick the one worth hitting and decide where your assists will count.",
     "activeTeam": "human",
     "teams": [
       "human",
@@ -2155,7 +2155,7 @@ export const STATIC_SCENARIOS = [
   {
     "id": "blood-feud-10",
     "name": "The Long Way Round",
-    "description": "Two targets are pinned against the touchline. Use the players already in contact or bring a blitzer around the screen.",
+    "description": "Black Orcs are pinned against the touchline. Use the players already in contact or bring a blitzer around the screen.",
     "activeTeam": "human",
     "teams": [
       "human",
