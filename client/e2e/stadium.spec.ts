@@ -203,7 +203,7 @@ test('the scored universe card keeps its next action aligned, visible and focuse
     await page.setViewportSize(size);
     const card = await boxOf(result);
     const button = await boxOf(play);
-    const row = await boxOf(result.locator('.stadium-result__next'));
+    const row = await boxOf(result.locator('.universe-outcome'));
     expect(card.width).toBeLessThanOrEqual(441);
     expect(card.top).toBeGreaterThanOrEqual(0);
     expect(card.bottom).toBeLessThanOrEqual(size.height + 1);
@@ -222,6 +222,9 @@ test('Stadium block preview keeps outcome odds and actions reachable', async ({ 
   await startScenario(page, /Loose Ball on the Goal Line|Things are getting serious/, 'Preview Tester');
   await toggle(page, 'Switch to Stadium');
   await page.locator('.square[data-square="7F"]').press('Enter');
+  const playerName = page.locator('.piece-menu__identity strong');
+  await expect(playerName).toBeVisible();
+  expect(await playerName.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   const block = page.locator('.piece-menu__item', { hasText: 'Block' });
   await block.locator('input').check({ force: true });
   await expect(block.locator('input')).toBeChecked();
@@ -241,6 +244,14 @@ test('Stadium block preview keeps outcome odds and actions reachable', async ({ 
     await expect(preview.getByRole('button', { name: 'Cancel' })).toBeInViewport({ ratio: 0.99 });
     expect(await preview.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   }
-  await page.keyboard.press('Escape');
+  await play.click();
   await expect(preview).toHaveCount(0);
+  const intro = page.locator('.universe-intro');
+  await expect(intro).toBeVisible();
+  const outcomes = intro.locator('.universe-outcome');
+  await expect(outcomes).toHaveCount(2);
+  await expect(outcomes.first()).toContainText('Pushed + Down');
+  await expect(outcomes.last()).toContainText('Universe 2');
+  await page.keyboard.press('Escape');
+  await expect(intro).toHaveCount(0);
 });

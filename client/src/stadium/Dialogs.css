@@ -158,7 +158,7 @@
   font-size: 1rem;
   text-wrap: pretty;
 }
-.stadium-result__next {
+.universe-outcome {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -169,14 +169,14 @@
   border: 1px solid #304944;
   border-radius: 6px;
 }
-.stadium-result__next .stadium-result__eyebrow { color: #afc7bd; font-size: .75rem; }
-.stadium-result__next strong {
+.universe-outcome .stadium-result__eyebrow { color: #afc7bd; font-size: .75rem; }
+.universe-outcome strong {
   display: block;
   color: #fff8e8;
   font: 600 1.18rem/1.1 var(--font-display);
   margin-top: 3px;
 }
-.stadium-result__faces { display: flex; flex-wrap: wrap; gap: 6px; }
+.universe-outcome__faces { display: flex; flex-wrap: wrap; gap: 6px; }
 .app[data-stadium] .modal.stadium-result button {
   display: inline-flex;
   justify-content: center;
@@ -191,7 +191,7 @@
   .stadium-result__header { padding-block: 10px; }
   .result-shield { width: 34px; }
   .stadium-result__body { gap: 10px; padding-block: 12px; }
-  .stadium-result__next { padding-block: 7px; }
+  .universe-outcome { padding-block: 7px; }
   .app[data-stadium] .modal.stadium-result button { min-height: 44px; }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -347,6 +347,10 @@
 .app[data-stadium] .modal:is(.tutorial-guide,.tutorial-concept-guide,.report-problem-modal,
   .choice-dialog,.replay-guidance,.branch-summary:not(.branch-summary--detail)) > * { flex-shrink: 0; }
 .app[data-stadium] .tutorial-guide__actions button:only-child { width: 100%; }
+.app[data-stadium] .modal.tutorial-guide.universe-intro { width: min(460px,100%); }
+.universe-intro ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.universe-intro .tutorial-guide__copy { line-height: 1.4; text-wrap: pretty; }
+.universe-intro .tutorial-guide__actions { margin-top: 4px; }
 
 /* A finished run can contain many paths. Keep the detailed replay wide. */
 .app[data-stadium] .modal.branch-summary:not(.branch-summary--detail) {
@@ -378,17 +382,55 @@
   border-radius: 9px;
   box-shadow: var(--sheet-shadow);
 }
-.app[data-stadium] .piece-menu__header { background: #0b1a18; border-color: var(--sheet-line); }
+.app[data-stadium] .piece-menu__header {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 4px;
+  padding: 9px 11px;
+  background: #0b1a18;
+  border-color: var(--sheet-line);
+}
+.app[data-stadium] .piece-menu__identity {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
 .app[data-stadium] .piece-menu__identity strong {
   font: 600 1.02rem/1.1 var(--font-display);
+  white-space: normal;
+  overflow-wrap: anywhere;
   letter-spacing: .025em;
 }
 .app[data-stadium] :is(.piece-menu__identity small,.piece-menu__stats b) { font-size: .69rem; color: #abc0b6; }
-.app[data-stadium] .piece-menu__stats { font-size: .8rem; }
+.app[data-stadium] .piece-menu__stats { font-size: .8rem; justify-content: space-between; }
 .app[data-stadium] .piece-menu__actions { overscroll-behavior: contain; }
 .app[data-stadium] .piece-menu__item { min-height: 44px; padding: 7px 8px; font-size: .94rem; gap: 6px; }
 .app[data-stadium] .piece-menu__item--disabled { color: #91a39b; }
 .app[data-stadium] .piece-menu__checkbox { width: 17px; height: 17px; margin: 0; }
+@media (forced-colors: none) {
+  .app[data-stadium] .piece-menu__checkbox {
+    appearance: none;
+    border: 1px solid #6c9084;
+    border-radius: 4px;
+    background: #081a17;
+  }
+  .app[data-stadium] .piece-menu__checkbox:disabled { background: #172725; border-color: #3b514a; }
+  .app[data-stadium] .piece-menu__checkbox:checked {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+  .app[data-stadium] .piece-menu__checkbox:checked::before {
+    content: '';
+    display: block;
+    width: 5px;
+    height: 9px;
+    margin: 1px 0 0 5px;
+    border: solid #0f2118;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+}
 .app[data-stadium] .piece-menu__item:has(:checked:not(:disabled)) {
   background: #3e3825;
   color: #ffdb9c;

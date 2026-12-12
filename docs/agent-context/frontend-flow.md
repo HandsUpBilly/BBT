@@ -207,9 +207,10 @@ public avatars).
   Tackle Zones/Dodging, Hand-offs, and Pickups are request-only concepts;
   Movement/confirmation, Passing, activation order, Blocks/Blitzes, and
   cumulative probability may introduce themselves non-blockingly. Parallel
-  Universes is the sole first-use blocking explanation: a full split diagram
-  shows one Block becoming several live boards, then hands off to an opaque
-  explanation attached to the real universe strip. That explanation remains
+  Universes is the sole first-use blocking explanation. Stadium shows the
+  live boards with their universe numbers and dice faces. Classic shows an
+  illustrated split. Both hand off to an opaque explanation attached to
+  the real universe strip. That explanation remains
   until the player selects a universe or dismisses it. Editor previews never
   show guidance. `showTutorialGuidance` defaults on and suppresses every
   automatic part when disabled, including the Parallel Universes modal.

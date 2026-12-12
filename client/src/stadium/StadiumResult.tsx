@@ -51,6 +51,26 @@ function ResultShield({ scored }: { scored: boolean }) {
   );
 }
 
+export function UniverseOutcome({ branch, caption }: {
+  branch: NonNullable<ResultView['next']>;
+  caption: string;
+}) {
+  const roll = branch.outcomes.at(-1);
+  return (
+    <div className="universe-outcome">
+      <div>
+        <span className="stadium-result__eyebrow">{caption}</span>
+        <strong>{branch.label}</strong>
+      </div>
+      {roll && (
+        <div className="universe-outcome__faces" aria-hidden="true">
+          {roll.faces.map(face => <BlockFaceGraphic key={face} face={face} favor={roll.favor} size={32} />)}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function StadiumResult({ outcome, view }: { outcome: RunOutcomeProps; view: ResultView }) {
   const titleId = useId();
   const descriptionId = useId();
@@ -59,7 +79,6 @@ export function StadiumResult({ outcome, view }: { outcome: RunOutcomeProps; vie
   const scored = outcome.variant === 'unfinished-branches';
   const failed = outcome.variant === 'failed';
   const next = failed ? undefined : view.next;
-  const roll = next?.outcomes.at(-1);
 
   return (
     <div className="modal-backdrop run-outcome-backdrop">
@@ -76,17 +95,7 @@ export function StadiumResult({ outcome, view }: { outcome: RunOutcomeProps; vie
         </header>
         <div className="stadium-result__body">
           <p id={descriptionId}>{message}</p>
-          {next && (
-            <div className="stadium-result__next">
-              <div>
-                <span className="stadium-result__eyebrow">{scored ? 'Next outcome' : 'Next · Universe ' + next.number}</span>
-                <strong>{next.label}</strong>
-              </div>
-              {roll && <div className="stadium-result__faces" aria-hidden="true">
-                {roll.faces.map(face => <BlockFaceGraphic key={face} face={face} favor={roll.favor} size={32} />)}
-              </div>}
-            </div>
-          )}
+          {next && <UniverseOutcome branch={next} caption={scored ? 'Next outcome' : 'Next · Universe ' + next.number} />}
           <div className="submit-modal__actions">
             {outcome.variant === 'failed' ? (
               <>

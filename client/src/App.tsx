@@ -2384,6 +2384,7 @@ export default function App() {
       )}
       {parallelUniversesIntroOpen && activeScenario && !confirmLeaveSeries && !reportOpen && !aboutOpen && !contactOpen && !releaseNotesOpen && (
         <ParallelUniversesIntroDialog
+          stadiumBranches={display.stadium ? branchedBoards.strip : undefined}
           concept={tutorialConceptFor('parallel-universes')}
           state={state}
           onContinue={() => {
