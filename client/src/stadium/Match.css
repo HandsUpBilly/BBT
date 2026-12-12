@@ -105,10 +105,7 @@
 }
 .app[data-stadium]:not([data-zoom="1"]) .pitch-wrapper .pitch {
   margin: auto;
-  width: calc(100% * var(--stadium-zoom));
-  height: auto;
   max-height: none;
-  max-inline-size: calc(((100cqh - var(--pitch-gutter-h) - 6px) * var(--pitch-aspect) + var(--pitch-gutter-w)) * var(--stadium-zoom));
   transform: none;
   transition: none;
 }
