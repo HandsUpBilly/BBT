@@ -30,13 +30,9 @@ test('token-style pitch previews stay clear and contained', async ({ page }) => 
 
 test('game HUD keeps the account menu and Settings reachable', async ({ page }) => {
   await page.getByRole('button', { name: '← Back' }).click();
-  await page.getByRole('button', { name: /start series/i }).click();
-  await page.getByRole('button', { name: 'Play this drill' }).first().click();
-  await page.locator('.pitch__grid .square').first().waitFor({ state: 'visible' });
-  const startPuzzle = page.getByRole('button', { name: 'Begin Puzzle' });
-  if (await startPuzzle.isVisible()) await startPuzzle.click();
-  const skipGuide = page.getByRole('button', { name: 'Skip guide' });
-  if (await skipGuide.isVisible()) await skipGuide.click();
+  await page.getByRole('button', { name: 'Start tutorial' }).click();
+  await page.locator('.tutorial-chooser__card').first().getByRole('button', { name: 'Play', exact: true }).click();
+  await page.getByRole('button', { name: 'Dismiss drill objective' }).click();
 
   const account = page.getByRole('button', { name: /player menu for/i });
   await expect(account).toBeVisible();

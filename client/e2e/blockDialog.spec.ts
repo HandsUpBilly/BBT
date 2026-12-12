@@ -7,14 +7,14 @@ import { boxOf, hasHorizontalOverflow, startScenario } from './helpers';
 test.setTimeout(90_000);
 
 test.beforeEach(async ({ page }) => {
-  await startScenario(page, 'Loose Ball on the Goal Line', 'Block Dialog Tester', 'classic');
+  await startScenario(page, 'Things are getting serious', 'Block Dialog Tester', 'classic');
 
-  // The playbook continuously animates on mobile, so WebKit never considers
-  // these otherwise-actionable controls geometrically stable.
-  await page.locator('.square[data-square="7F"] .piece').click({ force: true });
-  await page.locator('.piece-menu__item', { hasText: 'Block' }).locator('input').check({ force: true });
-  await page.locator('.piece-menu__confirm').click({ force: true });
-  await page.locator('.square[data-square="6F"]').click({ force: true });
+  await page.locator('.square[data-square="7F"]').press('Enter');
+  await page.locator('.piece-menu__item', { hasText: 'Block' }).locator('input').press('Space');
+  await page.locator('.piece-menu__confirm').press('Enter');
+  const target = page.locator('.square[data-square="6F"]');
+  await expect(target).toHaveClass(/square--block-target/);
+  await target.press('Enter');
   await page.locator('.block-split').waitFor({ state: 'visible' });
 });
 
