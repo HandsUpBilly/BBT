@@ -85,14 +85,16 @@ function FormationMap({ scenario }: { scenario: Scenario }) {
       {scenario.pieces.map(({ id, position, team, down }) => (
         <g key={id} transform={'translate(' + (5 + position.row * 10) + ' ' + (5 + position.col * 10) + ')'}>
           <circle cy="1" r="4.8" fill="#061a16" />
-          <circle r="4.1" fill={'var(--team-' + team + ')'} stroke="#fff4dc" strokeWidth="1.1" />
+          {team === scenario.activeTeam
+            ? <circle r="4.1" fill={'var(--team-' + team + ')'} stroke="#fff4dc" strokeWidth="1.1" />
+            : <rect x="-4" y="-4" width="8" height="8" rx=".9" fill={'var(--team-' + team + ')'} stroke="#172018" strokeWidth="1.1" />}
           {down && <path d="M-2.6 0h5.2" stroke="white" strokeWidth="1.5" />}
         </g>
       ))}
       {ball && <g transform={'translate(' + (5 + ball.row * 10) + ' ' + (5 + ball.col * 10) + ')'}>
         <circle r="5.7" fill="none" stroke="#372416" strokeWidth="3.1" />
         <circle r="5.7" fill="none" stroke="#ffcb58" strokeWidth="2" />
-        <ellipse rx="1.5" ry="2.7" fill="#ffcb58" transform="rotate(35)" />
+        <ellipse rx="1.5" ry="2.7" stroke="#352001" strokeWidth=".7" fill="#ffcb58" transform="rotate(35)" />
       </g>}
     </svg>
   );
@@ -140,7 +142,8 @@ export function Formation({ scenario, count, onPlay }: FormationProps) {
             <div className="formation-detail__key">
               {[...new Set([scenario.activeTeam, ...scenario.pieces.map(piece => piece.team)])].map(team => (
                 <span key={team}>
-                  <i style={{ backgroundColor: 'var(--team-' + team + ')' }} />
+                  <i className={scenario.activeTeam === team ? undefined : 'formation-detail__opponent'}
+                    style={{ backgroundColor: 'var(--team-' + team + ')' }} />
                   {teamPluralLabel(team)}{scenario.activeTeam === team && ' to play'}
                 </span>
               ))}

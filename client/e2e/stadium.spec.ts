@@ -408,6 +408,8 @@ test('formation preview matches the card, closes and starts the chosen puzzle', 
   await page.goto('/');
   await signInAsGuest(page, 'Formation Tester');
   await page.getByRole('tab', { name: 'Free Play' }).click();
+  const filters = page.locator('.challenge-filter');
+  expect(await filters.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   const card = page.locator('.challenge-tile').first();
   const inspect = card.getByRole('button', { name: /^Inspect formation/ });
   const markers = await card.locator('.formation svg g[transform]').count();
