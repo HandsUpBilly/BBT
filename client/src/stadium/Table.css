@@ -35,7 +35,7 @@
 }
 .app--game[data-stadium] .pitch__grid {
   border-color: #dec493;
-  box-shadow: 0 1px #aa8050, 0 3px #553719, 0 5px #1d1510, 0 12px 20px #0009;
+  box-shadow: 0 1px #936d48, 0 5px 14px #0009;
 }
 .app--game[data-stadium] .pitch__grid::after {
   content: '';
@@ -45,14 +45,21 @@
   z-index: 1;
   box-shadow: inset 0 0 16px #00100744;
 }
+.app--game[data-stadium] .pitch__col-labels--bottom {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
 .app--game[data-stadium] :is(.pitch__row-label, .pitch__col-label) {
-  color: #d6dad0;
+  color: #f1e4c6;
+  text-shadow: 0 1px 2px #000;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .app--game[data-stadium] .pitch.pitch--surface-grass.pitch--detailed .pitch__grid {
   background: #215640;
   border-color: #dfc88c;
-  box-shadow: 0 1px #d3af6c, 0 4px #644626, 0 6px #2b2118, 0 14px 24px #000b;
+  box-shadow: 0 1px #997244, 0 6px 16px #000b;
 }
 .app--game[data-stadium] .pitch--surface-grass.pitch--detailed .square:not(.square--endzone-human,.square--endzone-orc) {
   background:
@@ -64,6 +71,23 @@
 .app--game[data-stadium] .square:focus-visible { outline: 3px solid #ffe08d; outline-offset: -3px; }
 .app--game[data-stadium] .square:has(.piece:not(.piece--ghost,.piece--branch-ghost)) { overflow: visible; }
 .app--game[data-stadium] .piece { pointer-events: none; }
+/* Crop inside the portrait frame. The surrounding skill bands keep their
+   original size, and the ball sits clear of the face and top-left badges. */
+.app--game[data-stadium] .pitch--detailed .piece__portrait {
+  scale: 1.17;
+  transform-origin: 50% 33%;
+  filter: brightness(1.22);
+}
+.app--game[data-stadium] .pitch--detailed .piece--black-orc .piece__portrait {
+  filter: brightness(1.52);
+}
+.app--game[data-stadium] .pitch--detailed .piece > .ball-marker {
+  width: 43%;
+  height: 43%;
+  top: 16%;
+  left: 84%;
+  filter: drop-shadow(0 0 1px #fff2a8) drop-shadow(0 1px 1px #1f110b);
+}
 .app--game[data-stadium] .piece:not(.piece--selected,.piece--carrier,.piece--ghost,.piece--branch-ghost) {
   box-shadow: 0 1px 0 #997343, 0 3px #130e0c, 0 5px 6px #01060499;
 }

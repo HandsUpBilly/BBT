@@ -63,11 +63,6 @@
 .app[data-stadium].app--compact .stadium-seats { width: 100%; }
 .app[data-stadium].app--compact .stadium-lamps::before,
 .app[data-stadium].app--compact .stadium-lamps::after { height: 4px; top: 0; }
-.app[data-stadium] .pitch__col-label, .app[data-stadium] .pitch__row-label {
-  color: #f1e4c6;
-  text-shadow: 0 1px 2px #000;
-  font-weight: 700;
-}
 .app[data-lights="on"] .pitch__grid::after {
   background:
     radial-gradient(ellipse at 12% 0%, #b5ecff27, transparent 38%),
@@ -111,6 +106,7 @@
 .app[data-stadium]:not([data-zoom="1"]) .pitch-wrapper .pitch {
   margin: auto;
   width: calc(100% * var(--stadium-zoom));
+  height: auto;
   max-height: none;
   max-inline-size: calc(((100cqh - var(--pitch-gutter-h) - 6px) * var(--pitch-aspect) + var(--pitch-gutter-w)) * var(--stadium-zoom));
   transform: none;
@@ -258,7 +254,10 @@
   outline: 1px solid var(--team-human);
 }
 .film-player img[data-team="orc"] { outline-color: var(--team-orc); }
-.film-player img[data-team="black-orc"] { outline-color: var(--team-black-orc); }
+.film-player img[data-team="black-orc"] {
+  outline-color: var(--team-black-orc);
+  filter: brightness(1.45);
+}
 .film-player img[data-team="imperial-nobility"] { outline-color: var(--team-imperial-nobility); }
 .film-player img[data-down="true"] { rotate: 90deg; filter: grayscale(1) brightness(.72); }
 .film-player--active { box-shadow: 0 0 0 2px #ffe594, 0 0 7px #ffb232; z-index: 1; }
@@ -267,7 +266,7 @@
   width: 1.8%;
   aspect-ratio: 1.47;
   rotate: -30deg;
-  translate: -5% -120%;
+  translate: 3% -125%;
   background: #e47d32;
   border-radius: 50%;
   border: 1px solid #fff6b5;

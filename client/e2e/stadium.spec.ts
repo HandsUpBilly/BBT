@@ -63,6 +63,9 @@ test('a plotted move survives floodlight and interface changes', async ({ page }
   const menu = page.getByRole('button', { name: /Player menu for/ });
   const lights = page.getByRole('menuitemcheckbox', { name: /Floodlights/ });
   const bounds = await boxOf(carrier);
+  const badge = await boxOf(carrier.locator('.piece--carrier > .ball-marker'));
+  expect(badge.left).toBeGreaterThan(bounds.left + bounds.width / 2);
+  expect(badge.bottom).toBeLessThan(bounds.top + bounds.height / 2);
   await menu.click();
   await lights.click();
   await expect(lights).toHaveAttribute('aria-checked', 'false');
