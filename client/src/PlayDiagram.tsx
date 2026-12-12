@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import { buildMovementRoutes } from './playDiagramRoutes';
 import type { PitchOrientation } from './Pitch';
 import type { ActionLogEntry, Position, Scenario } from './types';
@@ -83,13 +83,14 @@ function curvedPath(from: Position, to: Position, orientation: PitchOrientation)
 }
 
 interface Props {
+  caption?: ReactNode;
   scenario: Scenario;
   actionLog: readonly DiagramLogEntry[];
   /** The pitch orientation the run was reviewed under. Defaults to landscape. */
   orientation?: PitchOrientation;
 }
 
-export function PlayDiagram({ scenario, actionLog, orientation = 'landscape' }: Props) {
+export function PlayDiagram({ caption, scenario, actionLog, orientation = 'landscape' }: Props) {
   const markerPrefix = useId().replaceAll(':', '');
   const movementMarker = `${markerPrefix}-movement-arrow`;
   const ballMarker = `${markerPrefix}-ball-arrow`;
@@ -264,7 +265,7 @@ export function PlayDiagram({ scenario, actionLog, orientation = 'landscape' }: 
           })}
         </g>
       </svg>
-      <figcaption>Starting formation and every route committed in this run.</figcaption>
+      <figcaption>{caption ?? 'Starting formation and every route committed in this run.'}</figcaption>
     </figure>
   );
 }

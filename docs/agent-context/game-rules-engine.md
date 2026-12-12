@@ -234,8 +234,8 @@ dice tie-break.
   deselect. Without it, `clearSelection` wiped `blitzResumeId` and reset
   `remainingMa` to 0, so reselecting the same piece granted a fresh full MA
   pool (#191).
-- Push outcomes require a legal push-back square. Off-pitch squares in the
-  three-square push arc are legal and remove the pushed player into the crowd.
+- Push outcomes require a legal push-back square. A player goes into the
+  crowd only if no legal on-pitch destination exists in their push arc.
   A crowd-surf objective scores only when the removed player is an opponent;
   surfing a team-mate through a chain push does not score. All three push-back results
   (Push, Defender Stumbles, Defender Down) offer the attacker a follow-up into
@@ -243,13 +243,13 @@ dice tie-break.
 - A push must use an empty square from its three-square push arc when one is
   available. When all available squares are occupied, those occupants become
   selectable and the chosen player is pushed through its own forward arc. This
-  repeats until the chain reaches empty turf. A chain route that cannot
+  repeats until the chain reaches empty turf or a forced crowd push. A chain route that cannot
   ultimately reach an empty square is not offered (`chainCanReachEmpty`). Only
   the originally blocked defender falls; every displacement is retained in the
   block log and diagram.
-- An off-pitch square is never occupied, so it always satisfies the
-  empty-square rule above. A block against a player on the sideline whose other
-  arc squares are occupied therefore offers the crowd rather than a chain push.
+- Apply the same priority at every link in a chain. An empty pitch square
+  takes priority over a chain push, and a legal chain push takes priority
+  over the crowd.
   Off-pitch squares have no rendered cell — the **Push into crowd** control in
   the HUD status line is how the choice is made.
 - `blockActionAvailability` only offers Blitz when a standing opponent is

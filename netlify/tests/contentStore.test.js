@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -329,3 +330,35 @@ test('legacy assignment rejects stale series revisions without losing changes', 
   assert.deepEqual((await readContentCatalog(store, importLegacy)).series[0].scenarioIds,
     ['one', 'two']);
 });
+
+test('the installed Blobs client guards catalogue writes and rejects a stale item revision', async () => {
+  const require = createRequire(new URL('../functions/package.json', import.meta.url));
+  const { getStore } = require('@netlify/blobs');
+  let etag;
+  const store = getStore({
+    name: 'editor-test', siteID: 'test', token: 'test',
+    edgeURL: 'https://example.invalid', apiURL: 'https://example.invalid',
+    fetch: async (url, options) => {
+      const headers = new Headers(options.headers);
+      if (options.method.toUpperCase() === 'GET') {
+        return etag ? new Response(snapshot, { headers: { etag } }) : new Response(null, { status: 404 });
+      }
+      if (etag) {
+        assert.equal(headers.get('if-match'), etag);
+      } else {
+        assert.equal(headers.get('if-none-match'), '*');
+      }
+      snapshot = await new Response(options.body).text();
+      etag = etag ? '"second"' : '"first"';
+      return new Response(null, { headers: { etag } });
+    },
+  });
+  let snapshot;
+  const value = testScenario('fresh', 'Fresh', 2);
+  const change = { kind: 'scenarios', id: value.id, value, expectedRevision: 0 };
+  const saved = await writeContentItem(store, async () => old, change);
+  assert.equal(saved.revision, 1);
+  assert.equal(JSON.parse(snapshot).revisions['scenarios/fresh'], 1);
+  await assert.rejects(writeContentItem(store, async () => old, change), ContentConflictError);
+});
+

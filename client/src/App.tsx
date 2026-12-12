@@ -90,6 +90,15 @@ import {
 } from './analytics';
 import './App.css';
 import './PlaybookTheme.css';
+import { usePresentation, type Presentation } from './stadium/usePresentation';
+import { ViewSwitch } from './stadium/ViewSwitch';
+import { StadiumArt } from './stadium/StadiumHome';
+import { Touchline } from './stadium/Touchline';
+import './stadium/Stadium.css';
+import './stadium/Table.css';
+import './stadium/Match.css';
+import { Terraces } from './stadium/Terraces';
+import { StadiumContext } from './stadium/context';
 
 const LOCAL_SCORE_KEY = 'bbt.localScores.v1';
 const GUEST_NAME_KEY = 'bbt.guestName.v1';
@@ -190,6 +199,7 @@ interface SeriesRunState {
 }
 
 interface IdentityGateProps {
+  display: Presentation;
   providers: { google: boolean; discord: boolean; email: boolean };
   signedIn: boolean;
   pendingMagicLink: boolean;
@@ -203,16 +213,25 @@ interface IdentityGateProps {
 }
 
 function IdentityGate({
-  providers, signedIn, pendingMagicLink, authError, mountGoogleSignInButton,
+  display, providers, signedIn, pendingMagicLink, authError, mountGoogleSignInButton,
   onDiscord, onSendMagicLink, onCompleteMagicLink, onClearAuthError, onAlias,
 }: IdentityGateProps) {
   const [loginOpen, setLoginOpen] = useState(signedIn || pendingMagicLink || Boolean(authError));
 
   return (
     <div className="identity-gate">
+      <ViewSwitch display={display} />
       <div className="identity-gate__shell">
+        {display.stadium && <StadiumArt />}
         <h1 className="identity-gate__title">Turn 16</h1>
         <div className="identity-gate__panel">
+          {display.stadium && (
+            <>
+              <BrandLogo variant="wordmark" decorative />
+              <p className="stadium-kicker">One-turn football puzzles</p>
+              <p className="stadium-intro">One turn left. Find the moves that give your team the best chance of success.</p>
+            </>
+          )}
           <button
             type="button"
             className="btn btn--primary identity-gate__login"
@@ -243,6 +262,13 @@ function IdentityGate({
 }
 
 export default function App() {
+  const display = usePresentation();
+  const presentation = display.stadium ? {
+    'data-stadium': 'overhead',
+    'data-lights': display.lights ? 'on' : 'off',
+    'data-zoom': display.zoom ?? 1,
+    'data-motion': display.motion ? 'on' : 'off',
+  } : {};
   useEffect(() => initializeAnalytics(), []);
   const {
     currentUser, idToken, sessionExpired, providers, mountSignInButton,
@@ -694,6 +720,7 @@ export default function App() {
 
   const accountMenu = (
     <UserMenu
+      display={display}
       name={identityName}
       avatar={avatar}
       country={publicProfile?.country}
@@ -1457,8 +1484,9 @@ export default function App() {
   // ── Render: non-game screens ─────────────────────────────────────────────
   if (!identityReady) {
     return (
-      <div className="app app--home app--landing app--playbook">
+      <div className="app app--home app--landing app--playbook" {...presentation}>
         <IdentityGate
+          display={display}
           providers={providers}
           signedIn={Boolean(currentUser)}
           pendingMagicLink={pendingMagicLink}
@@ -1477,8 +1505,9 @@ export default function App() {
 
   if (effectiveAppMode === 'home') {
     return (
-      <div className="app app--home app--landing app--playbook">
+      <div className="app app--home app--landing app--playbook" {...presentation}>
         <ScenarioSelect
+          display={display}
           scenarios={scenarioData.scenarios}
           series={scenarioData.series}
           onPlay={startPuzzle}
@@ -1510,9 +1539,10 @@ export default function App() {
   if (effectiveAppMode === 'series-select' && seriesRun) {
     const completedScenarioIds = new Set(seriesRun.results.map(result => result.scenarioId));
     return (
-      <div className="app app--home app--archive app--playbook">
+      <div className="app app--home app--archive app--playbook" {...presentation}>
         {archiveControls}
         <TutorialPuzzleChooser
+          stadium={display.stadium}
           seriesName={activeSeries?.name ?? 'Series'}
           isTutorial={isTutorialSeries}
           scenarios={seriesScenarios}
@@ -1559,7 +1589,7 @@ export default function App() {
   if (effectiveAppMode === 'series-leaderboard') {
     if (selectedSeriesEntry) {
       return (
-        <div className="app app--home app--archive app--playbook">
+        <div className="app app--home app--archive app--playbook" {...presentation}>
           {archiveControls}
           <SeriesScoreSummary
             entry={selectedSeriesEntry}
@@ -1575,7 +1605,7 @@ export default function App() {
       );
     }
     return (
-      <div className="app app--home app--archive app--playbook">
+      <div className="app app--home app--archive app--playbook" {...presentation}>
         {archiveControls}
         <SeriesLeaderboard
           key={seriesRefreshKey}
@@ -1597,7 +1627,7 @@ export default function App() {
 
   if (effectiveAppMode === 'admin') {
     return (
-      <div className="app app--home app--admin app--playbook">
+      <div className="app app--home app--admin app--playbook" {...presentation}>
         {accountMenu}
         <PuzzleEditor
           onBack={() => setAppMode('home')}
@@ -1617,7 +1647,7 @@ export default function App() {
 
   if (effectiveAppMode === 'settings') {
     return (
-      <div className="app app--home app--archive app--playbook">
+      <div className="app app--home app--archive app--playbook" {...presentation}>
         {archiveControls}
         <SettingsScreen
           identityName={identityName}
@@ -1657,6 +1687,7 @@ export default function App() {
           onBoardSizeChange={boardSize => {
             trackAnalytics('interaction', { name: 'setting-board-size', outcome: 'changed', value: boardSize });
             setPrefs({ boardSize });
+            if (display.zoom != null) display.change({ zoom: undefined });
           }}
           showCoordinates={prefs.showCoordinates ?? true}
           onShowCoordinatesChange={showCoordinates => {
@@ -1685,7 +1716,7 @@ export default function App() {
 
   if (effectiveAppMode === 'help') {
     return (
-      <div className="app app--home app--archive app--playbook">
+      <div className="app app--home app--archive app--playbook" {...presentation}>
         {archiveControls}
         <HelpScreen
           onBack={() => {
@@ -1706,7 +1737,7 @@ export default function App() {
   if (effectiveAppMode === 'leaderboard' && activeScenario) {
     if (selectedEntry) {
       return (
-        <div className="app app--home app--archive app--playbook">
+        <div className="app app--home app--archive app--playbook" {...presentation}>
           {archiveControls}
           <ScoreSummary
             entry={selectedEntry}
@@ -1724,7 +1755,7 @@ export default function App() {
       );
     }
     return (
-      <div className="app app--home app--archive app--playbook">
+      <div className="app app--home app--archive app--playbook" {...presentation}>
         {archiveControls}
         <Leaderboard
           key={leaderboardRefreshKey}
@@ -1826,6 +1857,19 @@ export default function App() {
   // Only meaningful once a dice roll is actually in play — hide the pointless 100% default.
   const showSuccessChance = liveProbPct < 100;
 
+  // Use the existing activation rewind. Never offer it during targeting,
+  // after resolving a block or while choosing a branch or a push.
+  const replan = () => {
+    disarm();
+    hookSquareLeave();
+    handleResetMovement();
+  };
+  const allowReplan = !!(state.phase === 'playing' && state.selectedPieceId && state.activationSnapshot
+    && (state.committedPath.length || activeArmedMove || activeFinishedMove)
+    && !state.pendingBlockResolution && !state.blockChoice && !state.isBlockTargeting
+    && !state.isPassTargeting && !state.isHandoffTargeting && !state.isFoulTargeting
+    && state.actionLog.slice(state.activationLogStart).every(e => e.kind === 'move'));
+
   // Rendered in one place, mounted in one of two. On touch the status line
   // moves out of the HUD to just above the commit bar: it is guidance about
   // what to do next, so it belongs near the thumb, and pulling it out of the
@@ -1882,7 +1926,15 @@ export default function App() {
   const tutorialGuidanceAvailable = !editorPreviewScenario && activeTutorialConcepts.length > 0;
 
   return (
-    <div className={`app app--game app--playbook${compact ? ' app--compact' : ''}`}>
+    <StadiumContext.Provider value={display.stadium ? {
+      motion: display.motion,
+      rankings: activeScenario ? progress?.scenarios[activeScenario.id] : undefined,
+      localIds: activeScenario && runFinished ? readLocalScores()[activeScenario.id] ?? [] : [],
+      userId: currentUser?.id,
+      compare: !editorPreviewScenario && !branchedBoards.hasSplit && runFinished,
+      scorer: state.phase === 'touchdown' ? state.pieces.find(piece => piece.hasBall) : undefined,
+    } : null}>
+    <div className={`app app--game app--playbook${compact ? ' app--compact' : ''}`} {...presentation}>
       <header className="hud">
         <button className="hud__back" onClick={handleBackClick} aria-label={`Back to ${backLabel}`}>
           <span className="hud__btn-icon" aria-hidden="true">←</span>
@@ -1903,6 +1955,7 @@ export default function App() {
 
         {compact ? (
           <GameToolsMenu
+            display={display}
             onTutorialGuide={
               tutorialGuidanceAvailable
                 ? showCurrentTutorialGuidance
@@ -1967,8 +2020,11 @@ export default function App() {
       />
 
       <div className="game-area">
-        <main className={`pitch-wrapper${(prefs.boardSize ?? 'medium') !== 'medium' ? ` pitch-wrapper--${prefs.boardSize}` : ''}`}>
+        {display.stadium && display.lights && <Terraces />}
+        <main className={`pitch-wrapper${(!display.stadium || display.zoom == null) && (prefs.boardSize ?? 'medium') !== 'medium' ? ` pitch-wrapper--${prefs.boardSize}` : ''}`}>
           <Pitch
+            display={display}
+            viewedBranchId={viewedBranchId}
             state={state}
             onSquareClick={handleSquareClick}
             onPieceClick={handlePieceClick}
@@ -2008,11 +2064,7 @@ export default function App() {
             } : finishedPreview ? {
               position: finishedPreview,
               probability: showSuccessChance ? liveProbPct : null,
-              onCancel: () => {
-                disarm();
-                hookSquareLeave();
-                handleResetMovement();
-              },
+              onCancel: replan,
               onConfirm: () => {
                 const usedConcepts: TutorialConceptId[] = ['movement', 'route-confirmation'];
                 if (previewProb < 1) usedConcepts.push('cumulative-probability');
@@ -2027,11 +2079,27 @@ export default function App() {
             } : undefined}
           />
         </main>
+        {compact && display.stadium && (
+          <div className="stadium-thumbs" role="group" aria-label="Pitch shortcuts">
+            <button type="button" onClick={() => display.change({ zoom: display.zoom === 2 ? 1 : 2 })}>
+              {display.zoom === 2 ? 'Fit pitch' : 'Zoom 2×'}
+            </button>
+            <button type="button" onClick={() => display.change({ reverse: !display.reverse })}
+              aria-pressed={Boolean(display.reverse)}>Swap ends</button>
+            <button type="button" disabled={!allowReplan} onClick={replan}>Clear route</button>
+            <output aria-label="Route odds">{liveProbPct}%</output>
+          </div>
+        )}
 
         {/* Two cards while a two-player action is being aimed. The rail
             scrolls rather than squeezing the board, and the cards go compact
             (see .side-col--comparing) so both usually fit without it. */}
         <div className={`side-col side-col--right${comparisonPiece ? ' side-col--comparing' : ''}`}>
+          {display.stadium && !compact && (
+            <Touchline display={display} name={activeScenario?.name} state={state}
+              committed={lastCommittedProb} projected={liveProbPct}
+              onReplan={allowReplan ? replan : undefined} />
+          )}
           {comparisonPiece ? (
             <div
               className="player-matchup"
@@ -2043,7 +2111,9 @@ export default function App() {
               <PlayerPanel piece={comparisonPiece} side="right" role="target" />
             </div>
           ) : (
-            <PlayerPanel piece={inspectedPiece} side="right" />
+            <PlayerPanel piece={inspectedPiece ?? (display.stadium
+              ? state.pieces.find(piece => piece.hasBall) ?? state.pieces.find(piece => piece.team === state.activeTeam) ?? null
+              : null)} side="right" />
           )}
         </div>
 
@@ -2068,6 +2138,7 @@ export default function App() {
       {/* Touchdown — show summary and submit score */}
       {!branchedBoards.hasSplit && branchedBoards.complete && effectiveAppMode === 'series-puzzle' && seriesRun && activeScenario && !reviewingCompletedBoard && (
         <SubmitModal
+          replay={display.stadium}
           scenario={activeScenario}
           actionLog={state.actionLog}
           orientation={pitchOrientation}
@@ -2086,6 +2157,7 @@ export default function App() {
       {branchedBoards.hasSplit && branchedBoards.complete && effectiveAppMode === 'series-puzzle'
         && seriesRun && activeScenario && !reviewingCompletedBoard && (
         <BranchRunSummary
+          replay={display.stadium}
           scenarioName={activeScenario.name}
           scenario={activeScenario}
           orientation={pitchOrientation}
@@ -2119,6 +2191,7 @@ export default function App() {
       )}
       {!branchedBoards.hasSplit && state.phase !== 'playing' && effectiveAppMode === 'puzzle' && activeScenario && (
         <SubmitModal
+          replay={display.stadium}
           scenario={activeScenario}
           actionLog={state.actionLog}
           orientation={pitchOrientation}
@@ -2134,6 +2207,7 @@ export default function App() {
       {branchedBoards.hasSplit && branchedBoards.complete && !branchSummaryDismissed
         && effectiveAppMode === 'puzzle' && activeScenario && (
         <BranchRunSummary
+          replay={display.stadium}
           scenarioName={activeScenario.name}
           scenario={activeScenario}
           orientation={pitchOrientation}
@@ -2320,5 +2394,6 @@ export default function App() {
       {releaseNotesModal}
       {contactModal}
     </div>
+    </StadiumContext.Provider>
   );
 }

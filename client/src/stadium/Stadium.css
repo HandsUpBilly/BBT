@@ -1,0 +1,360 @@
+/* Only the selector and its fit rules appear on Classic. */
+.view-switch {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 6px;
+  background: #091211ef;
+  border: 1px solid #45524e;
+  padding: 3px;
+}
+.app .view-switch button {
+  min-height: 32px;
+  padding: 5px 12px;
+  color: #c1c9c7;
+  border-radius: 3px;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font: 600 .91rem var(--font-display);
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+.app .view-switch button:hover { color: white; }
+.app .view-switch [aria-pressed="true"] { background: #34403d; color: white; }
+.app .view-switch button:nth-child(2)[aria-pressed="true"] { background: #f4b455; color: #151915; }
+.identity-gate > .view-switch {
+  position: absolute;
+  z-index: 3;
+  top: max(36px, env(safe-area-inset-top));
+  right: max(36px, calc((100% - 1360px) / 2));
+}
+.app .user-menu__dropdown { max-height: calc(100dvh - 96px); overflow-y: auto; }
+@media (pointer: coarse) {
+  .app .view-switch button { min-height: 44px; }
+}
+@media (max-width: 1024px) {
+  .app .scenario-select__topbar { gap: 10px; }
+  .app .scenario-select__utility-nav button { padding-inline: 8px; }
+  .scenario-select__controls .user-menu__name, .scenario-select__controls .user-menu__caret { display: none; }
+}
+@media (max-width: 480px) {
+  .app .scenario-select__wordmark { width: min(20vw, 78px); }
+  .app .view-switch button { padding-inline: 6px; font-size: .79rem; }
+  .app .scenario-select__topbar { column-gap: 4px; }
+  .app .scenario-select__controls { gap: 4px; }
+  .identity-gate > .view-switch { right: 16px; top: max(16px, env(safe-area-inset-top)); }
+}
+
+/* Stadium tokens are inherited by archives, dialogs and the editor. */
+.app[data-stadium] {
+  --color-bg: #071110;
+  --color-surface-sunken: #091413;
+  --color-surface-1: #0d1919;
+  --color-surface-2: #122121;
+  --color-surface-3: #1c3130;
+  --color-surface-hover: #263e3a;
+  --color-border: #314440;
+  --color-border-subtle: #273936;
+  --color-border-strong: #50645c;
+  --color-text: #e2e8dd;
+  --color-text-strong: #fff8e8;
+  --color-text-muted: #acbeb5;
+  --color-accent: #f4b455;
+  --color-accent-border: #ecc171;
+  --color-border-focus: #ffd18b;
+  --color-accent-dark: #87412b;
+  --color-border-selected: #de9b47;
+  --gradient-accent: linear-gradient(120deg, #a23e24, #732517);
+  --radius-panel: 6px;
+  --radius-card: 6px;
+  --radius-button: 4px;
+  background: radial-gradient(ellipse at 65% 0, #18322f, transparent 70vh), var(--color-bg);
+}
+.app[data-stadium]::before, .app[data-stadium]::after { display: none; }
+.app[data-stadium] .btn { font-size: .94rem; letter-spacing: .055em; }
+.app[data-stadium] .btn--primary {
+  color: #161a14;
+  background: linear-gradient(105deg, #ffce7b, var(--color-accent));
+  border-color: #ffcc7e;
+  box-shadow: 0 2px 0 #945124;
+}
+.app[data-stadium] .btn--primary:hover:not(:disabled) {
+  color: #071110;
+  background: #ffda92;
+  border-color: #ffe7b6;
+}
+.app[data-stadium] .user-menu__item { min-height: 38px; font-size: .975rem; }
+.app[data-stadium] .user-menu__item[aria-checked="true"] { color: var(--color-accent); }
+.app[data-stadium] .user-menu__item--danger { color: #ffae92; }
+.app[data-stadium] .user-menu__trigger { background: var(--color-surface-1); }
+.app[data-stadium] .user-menu__name { font-size: .97rem; }
+.app[data-stadium] .user-menu__avatar--fallback { background: #305347; }
+.app[data-stadium] .user-menu__dropdown { overscroll-behavior: contain; }
+.app[data-stadium] .identity-gate {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  background: #030b0b;
+}
+.app[data-stadium] .identity-gate__shell, .stadium-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: clamp(365px, 36vw, 570px);
+  background: #061412;
+  isolation: isolate;
+  overflow: hidden;
+}
+.app[data-stadium] .identity-gate__shell {
+  min-height: max(70dvh, 470px);
+  border: 0;
+  box-shadow: none;
+}
+.stadium-art {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+}
+.identity-gate__shell .stadium-art { object-position: 68% center; }
+.app[data-stadium] .identity-gate__shell::after, .stadium-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(0deg, #071110a6, transparent 22%),
+    linear-gradient(90deg, #040e0df5, #06141288 31%, transparent 57%);
+}
+.app[data-stadium] .identity-gate__panel, .stadium-hero__copy {
+  position: relative;
+  inset: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-left: clamp(28px, 5vw, 92px);
+  padding: 42px 0;
+  gap: 18px;
+  width: min(41%, 620px);
+}
+.app[data-stadium] .identity-gate__panel .brand-logo { width: min(76%, 350px); margin-bottom: 12px; }
+.app[data-stadium] .identity-gate__login { width: min(100%, 220px); min-height: 50px; }
+.app[data-stadium] .stadium-kicker, .app[data-stadium] .series-row__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 600 .91rem/1.1 var(--font-display);
+  letter-spacing: .14em;
+  color: var(--color-accent);
+  text-transform: uppercase;
+}
+.stadium-kicker::before {
+  content: '';
+  width: 32px;
+  height: 3px;
+  transform: skew(-28deg);
+  background: var(--color-accent);
+}
+.app[data-stadium] .stadium-intro {
+  max-width: 36ch;
+  font: 400 clamp(1rem, 1.3vw, 1.28rem)/1.38 var(--font-body);
+  color: #dde8df;
+  text-wrap: pretty;
+  text-shadow: 0 1px 4px #030a09;
+}
+.app[data-stadium] .scenario-select {
+  align-self: center;
+  max-width: 1640px;
+  padding: 0 clamp(18px, 4.4vw, 74px) 54px;
+  gap: 0;
+}
+.app[data-stadium] .scenario-select__topbar {
+  padding: 10px 0;
+  min-height: 80px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.app[data-stadium] .scenario-select__wordmark { width: min(20vw, 96px); }
+.app[data-stadium] .scenario-select__utility-nav button {
+  padding-inline: clamp(12px, 1.6vw, 28px);
+  border: 0;
+  font: 600 .99rem var(--font-display);
+  letter-spacing: .065em;
+}
+.app[data-stadium] .scenario-select__utility-nav button:hover { color: var(--color-accent); background: none; }
+.app[data-stadium] .scenario-select__controls { gap: 14px; }
+.stadium-hero {
+  box-shadow: inset 0 0 0 1px #8caca42b;
+  border-radius: 8px;
+}
+.stadium-hero h1 {
+  color: var(--color-text-strong);
+  font: 800 clamp(3.6rem, 6.4vw, 6.9rem)/.96 var(--font-display);
+  letter-spacing: -.037em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.stadium-hero em { font-style: normal; color: var(--color-accent); }
+.stadium-hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+.app[data-stadium] .stadium-hero__actions .btn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-content: center;
+  min-height: 48px;
+  font-size: 1.05rem;
+}
+.app[data-stadium] .stadium-hero__actions .btn--secondary { color: #f8f1e2; background: #071110b3; }
+.app[data-stadium] .play-switch {
+  display: flex;
+  margin: 14px 0 22px;
+  gap: 30px;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: none;
+}
+.app[data-stadium] .play-switch__tab {
+  padding: 12px 5px;
+  min-height: 58px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  box-shadow: none;
+  background: none;
+  font: 600 1.32rem var(--font-display);
+  letter-spacing: .065em;
+}
+.app[data-stadium] .play-switch__tab--active { color: var(--color-accent); border-color: currentColor; }
+.app[data-stadium] .play-switch__tab--active::before { display: none; }
+.app[data-stadium] .play-section:has(.series-row), .app[data-stadium] .challenge-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 1.6vw, 24px);
+}
+.app[data-stadium] :is(.series-row, .challenge-tile) {
+  --inset: clamp(16px, 1.6vw, 24px);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0 var(--inset) var(--inset);
+  gap: 18px;
+  background: linear-gradient(140deg, #172825, #101d1c);
+  border-color: var(--color-border);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.app[data-stadium] :is(.series-row, .challenge-tile):is(:hover,:focus-within) { border-color: #ac925d; }
+.app[data-stadium] .series-row::after { height: 3px; }
+.app[data-stadium] .series-row__logo {
+  position: absolute;
+  top: 14px;
+  left: 12px;
+  border: 0;
+  align-self: auto;
+}
+.app[data-stadium] .series-row__crest { width: clamp(50px, 5vw, 85px); height: auto; aspect-ratio: 1; }
+.app[data-stadium] .series-row__body { gap: 9px; flex: 1; }
+.app[data-stadium] :is(.series-row__title, .challenge-tile__name) {
+  font: 600 clamp(1.7rem, 2.1vw, 2.3rem)/1 var(--font-display);
+}
+.app[data-stadium] :is(.series-row__desc, .challenge-tile__desc) { font-size: 1rem; line-height: 1.4; }
+.app[data-stadium] .series-row__matchup { margin-top: auto; padding-top: 10px; }
+.app[data-stadium] :is(.series-row__meta, .challenge-tile__meta) {
+  padding: 0;
+  border: 0;
+  color: #b4c7bc;
+  font-size: .88rem;
+}
+.app[data-stadium] :is(.series-row__actions,.challenge-tile__actions) { flex-direction: row; }
+.app[data-stadium] :is(.series-row__actions,.challenge-tile__actions) .btn { flex: 1; min-height: 44px; padding: 8px; }
+.formation {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin-inline: calc(-1 * var(--inset));
+  height: clamp(126px, 11vw, 166px);
+  overflow: hidden;
+  background:
+    linear-gradient(115deg, rgb(var(--series-team-a-rgb, 62 110 151) / .28), transparent 50%, rgb(var(--series-team-b-rgb, 151 57 39) / .23)),
+    repeating-linear-gradient(115deg, #b0fadd06 0 1px, transparent 1px 7px), #091717;
+}
+.formation svg {
+  height: 100%;
+  width: 68%;
+  max-width: 280px;
+  position: absolute;
+  transform: scale(.84) rotate(-4deg);
+  filter: drop-shadow(0 5px 0 #061411) drop-shadow(0 10px 12px #030706);
+}
+.formation span {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  background: #081512ed;
+  color: #f6ead5;
+  border-radius: 3px;
+  padding: 4px 8px;
+  font: 600 .82rem var(--font-display);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+@media (max-width: 980px) {
+  .app[data-stadium] .play-section:has(.series-row), .app[data-stadium] .challenge-tile-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .app[data-stadium] .stadium-hero__copy { width: 48%; }
+  .app[data-stadium] .stadium-hero__actions .btn { padding-inline: 12px; }
+}
+@media (max-width: 760px) {
+  .app[data-stadium] .scenario-select { padding-inline: 12px; }
+  .app[data-stadium] .scenario-select__topbar { min-height: 60px; padding-bottom: 0; gap: 4px; }
+  .app[data-stadium] .scenario-select__utility-nav { width: 100%; margin: 0; border-top: none; }
+  .app[data-stadium] .scenario-select__utility-nav button { padding: 0 4px; font-size: .88rem; }
+  .app[data-stadium] .scenario-select__controls { gap: 8px; }
+  .app[data-stadium] .identity-gate__shell, .stadium-hero {
+    align-items: flex-end;
+    min-height: 0;
+    padding-top: min(48vw, 284px);
+    background: #081513;
+  }
+  .app[data-stadium] .stadium-art {
+    height: min(54vw, 330px);
+    object-position: 89% center;
+  }
+  .app[data-stadium] .identity-gate__shell::after, .stadium-hero::after {
+    background: linear-gradient(0deg, #081513 0 calc(100% - min(46vw, 277px)), transparent calc(100% - min(24vw, 165px)));
+  }
+  .app[data-stadium] .identity-gate__shell { margin-top: 78px; }
+  .app[data-stadium] .identity-gate__panel, .app[data-stadium] .stadium-hero__copy {
+    width: 100%;
+    padding: 0 18px 24px;
+    margin: 0;
+    gap: 12px;
+  }
+  .app[data-stadium] .identity-gate__panel .brand-logo { width: min(54%, 208px); }
+  .stadium-hero h1 { font-size: clamp(2.65rem, 11.5vw, 4.5rem); }
+  .stadium-hero__actions { gap: 8px; }
+  .app[data-stadium] .stadium-hero__actions .btn { font-size: .91rem; gap: 7px; padding-inline: 10px; }
+  .app[data-stadium] .stadium-kicker { font-size: .79rem; }
+  .app[data-stadium] .play-switch { margin: 6px 0 14px; }
+}
+@media (max-width: 660px) {
+  .app[data-stadium] .play-section:has(.series-row), .app[data-stadium] .challenge-tile-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion="on"] .formation svg { transition: transform .36s ease; }
+  [data-motion="on"] :is(.series-row,.challenge-tile):is(:hover,:focus-within) .formation svg {
+    transform: scale(.95);
+  }
+  [data-motion="on"][data-lights="on"] .stadium-art { animation: stadium-kickoff 800ms ease-out both; }
+  [data-motion="on"] .stadium-hero__copy { animation: scenario-enter .45s ease-out both; }
+}
+@keyframes stadium-kickoff { from { filter: brightness(.68); } }
+[data-motion="off"] *, [data-motion="off"] *::before, [data-motion="off"] *::after {
+  animation: none !important;
+  transition: none !important;
+}

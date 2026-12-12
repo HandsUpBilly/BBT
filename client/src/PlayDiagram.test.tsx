@@ -1,6 +1,9 @@
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { StadiumContext } from './stadium/context';
+import { benchmarks, storyboard } from './stadium/storyboard';
 import { PlayDiagram } from './PlayDiagram';
+import { ActionLogDetail } from './ActionLogDetail';
 import { buildMovementRoutes } from './playDiagramRoutes';
 import type { ActionLogEntry, Scenario } from './types';
 
@@ -69,7 +72,48 @@ const actionLog: ActionLogEntry[] = [
   },
 ];
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+
+describe('Stadium playback', () => {
+  it('steps through the catch and both displacements without changing an earlier frame', () => {
+    const extra = { ...scenario.pieces[2], id: 'screen', name: 'Screen', position: { col: 6, row: 11 } };
+    const board = { ...scenario, pieces: [...scenario.pieces,extra] };
+    const original = JSON.stringify([board,actionLog]);
+    const frames = storyboard(board,actionLog)!;
+    expect(frames).toHaveLength(actionLog.length + 1);
+    expect(frames[1].players[0].position.row).toBe(7);
+    expect(frames[4].players[0].hasBall).toBe(true);
+    expect(frames[4].players.slice(2).map(p => p.position.row)).toEqual([10,11]);
+    expect(frames[5].players.slice(2).map(p => p.position.row)).toEqual([11,12]);
+    expect(JSON.stringify([board,actionLog])).toBe(original);
+  });
+
+  it('compares only recorded routes and keeps the film score immutable on a rewind', () => {
+    const leader = {
+      id: 'someone', name: 'Other', scenarioId: scenario.id, diceCount: 1, moves: [],
+      date: '2026-01-01', probability: .88, playLog: actionLog.slice(0,2),
+    };
+    const prior = { ...leader, id: 'mine', name: 'Me', probability: .04 };
+    expect(benchmarks([leader],[]).personal).toBeUndefined();
+    const {container} = render(<StadiumContext.Provider value={{
+      motion: false, rankings: [prior,leader], localIds: ['mine'], compare: true,
+    }}>
+      <ActionLogDetail replay scenario={scenario} actionLog={actionLog} />
+    </StadiumContext.Provider>);
+    expect(screen.getByText(/New personal best/)).toBeTruthy();
+    expect(container.querySelectorAll('.film-player img')).toHaveLength(scenario.pieces.length);
+    expect(container.querySelector('canvas')).toBeNull();
+    fireEvent.change(screen.getByRole('slider', { name: 'Replay step' }),{target:{ value:'0' }});
+    expect(screen.getByText('Starting formation')).toBeTruthy();
+    expect(container.querySelector('.submit-modal__cum-value')?.textContent).toBe('7.4%');
+    fireEvent.click(screen.getByRole('button',{name:'Compare'}));
+    expect(screen.getByText(/Top route · Other · 88.0%/)).toBeTruthy();
+    expect(screen.getByText(/previous best · 4.0%/)).toBeTruthy();
+    expect(container.querySelectorAll('.play-diagram')).toHaveLength(2);
+    fireEvent.click(screen.getByRole('button',{name:'Pitch'}));
+    expect(screen.getByText('Starting formation')).toBeTruthy();
+  });
+});
 
 describe('buildMovementRoutes', () => {
   it('joins contiguous committed steps and starts a new route after a gap', () => {
@@ -95,6 +139,22 @@ describe('buildMovementRoutes', () => {
 });
 
 describe('PlayDiagram', () => {
+  it('scrubs recorded moves without altering the score or the source actions', () => {
+    const original = JSON.stringify(actionLog);
+    const { container } = render(<ActionLogDetail replay scenario={scenario} actionLog={actionLog} />);
+    const routes = () => container.querySelectorAll('[data-route-kind]');
+    const total = routes().length;
+    const slider = screen.getByRole('slider', { name: 'Replay step' });
+    fireEvent.click(screen.getByRole('button', { name: 'Replay' }));
+    expect(routes()).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
+    fireEvent.change(slider, { target: { value: '1' } });
+    expect(routes()).toHaveLength(1);
+    fireEvent.change(slider, { target: { value: String(actionLog.length) } });
+    expect(routes()).toHaveLength(total);
+    expect(JSON.stringify(actionLog)).toEqual(original);
+  });
+
   it('renders the starting formation and the actions from this completed run', () => {
     const { container } = render(<PlayDiagram scenario={scenario} actionLog={actionLog} />);
 
