@@ -5,6 +5,19 @@ import { GameToolsMenu } from './GameToolsMenu';
 afterEach(cleanup);
 
 describe('GameToolsMenu', () => {
+  it('moves through actions with the keyboard and returns focus on Escape', () => {
+    render(<GameToolsMenu onRestart={vi.fn()} onTutorialGuide={vi.fn()} />);
+    const opener = screen.getByRole('button', { name: 'Game tools' });
+    fireEvent.click(opener);
+    const items = screen.getAllByRole('menuitem');
+    expect(document.activeElement).toBe(items[0]);
+    fireEvent.keyDown(items[0], { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(items.at(-1));
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(document.activeElement).toBe(opener);
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
+
   it('keeps secondary mobile actions behind one toolbar control', () => {
     render(
       <GameToolsMenu

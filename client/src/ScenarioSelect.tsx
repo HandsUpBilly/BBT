@@ -4,7 +4,7 @@ import type { LeaderboardEntry, Scenario, SeriesDefinition, SeriesLeaderboardEnt
 import { BrandLogo } from './BrandLogo';
 import { seriesLogoSource } from './seriesLogo';
 import { teamAccentRgb, teamPluralLabel } from './teamPresentation';
-import { puzzleObjectiveText } from './objectiveCopy';
+import { matchDescription, puzzleObjectiveText } from './objectiveCopy';
 import { UI_COPY } from './uiCopy';
 import type { Presentation } from './stadium/usePresentation';
 import { ViewSwitch } from './stadium/ViewSwitch';
@@ -35,7 +35,14 @@ interface ScenarioProgress {
   entries: number;
 }
 
+export interface PickerSelection {
+  view: PlayView;
+  filter: FreePlayFilter;
+}
+
 interface Props {
+  selection?: PickerSelection;
+  onSelectionChange?: (value: PickerSelection) => void;
   display?: Presentation;
   scenarios: Scenario[];
   series: SeriesDefinition[] | SeriesDefinition;
@@ -111,6 +118,8 @@ function formatProgress(progress?: ScenarioProgress): string {
 
 export function ScenarioSelect({
   display,
+  selection,
+  onSelectionChange,
   scenarios,
   series,
   onPlay,
@@ -126,8 +135,9 @@ export function ScenarioSelect({
   isAdmin,
   userMenu,
 }: Props) {
-  const [playView, setPlayView] = useState<PlayView>('series');
-  const [freePlayFilter, setFreePlayFilter] = useState<FreePlayFilter>('all');
+  const [localSelection, setLocalSelection] = useState<PickerSelection>({ view: 'series', filter: 'all' });
+  const { view: playView, filter: freePlayFilter } = selection ?? localSelection;
+  const changeSelection = onSelectionChange ?? setLocalSelection;
   const seriesList = useMemo(() => Array.isArray(series) ? series : [series], [series]);
 
   // Read storage once per mount, not on every render — as a plain call this was
@@ -198,7 +208,7 @@ export function ScenarioSelect({
           type="button"
           role="tab"
           aria-selected={playView === 'series'}
-          onClick={() => setPlayView('series')}
+          onClick={() => changeSelection({ view: 'series', filter: freePlayFilter })}
         >
           {UI_COPY.landing.seriesTab}
         </button>
@@ -207,7 +217,7 @@ export function ScenarioSelect({
           type="button"
           role="tab"
           aria-selected={playView === 'individual'}
-          onClick={() => setPlayView('individual')}
+          onClick={() => changeSelection({ view: 'individual', filter: freePlayFilter })}
         >
           {UI_COPY.landing.singlePlaysTab}
         </button>
@@ -249,10 +259,10 @@ export function ScenarioSelect({
                     : formatProgress(seriesProgress)}</div>
                 </div>
                 <div className="series-row__actions">
-                  <button className="btn btn--primary" onClick={() => onStartSeries(item)}>
+                  <button className="btn btn--primary" aria-description={item.name} onClick={() => onStartSeries(item)}>
                     {UI_COPY.landing.play}
                   </button>
-                  <button className="btn btn--secondary" onClick={() => onSeriesLeaderboard(item)}>
+                  <button className="btn btn--secondary" aria-description={item.name} onClick={() => onSeriesLeaderboard(item)}>
                     {UI_COPY.landing.rankings}
                   </button>
                 </div>
@@ -267,6 +277,11 @@ export function ScenarioSelect({
               <h2 className="challenge-section__title">{UI_COPY.landing.singlePlaysHeading}</h2>
               <p className="challenge-section__subtitle">{UI_COPY.landing.singlePlaysPrompt}</p>
             </div>
+            {display?.stadium && (
+              <span className="challenge-count" role="status">
+                {visibleFreePlayScenarios.length} {visibleFreePlayScenarios.length === 1 ? 'match' : 'matches'}
+              </span>
+            )}
           </div>
 
           <div
@@ -280,7 +295,7 @@ export function ScenarioSelect({
                 type="button"
                 className={`challenge-filter__button${freePlayFilter === filter.value ? ' challenge-filter__button--active' : ''}`}
                 aria-pressed={freePlayFilter === filter.value}
-                onClick={() => setFreePlayFilter(filter.value)}
+                onClick={() => changeSelection({ view: playView, filter: filter.value })}
               >
                 {filter.label}
               </button>
@@ -311,14 +326,14 @@ export function ScenarioSelect({
                     <div className="challenge-tile__name">{s.name}</div>
                     {isTutorial ? <div className="challenge-tile__context">{UI_COPY.landing.tutorialFinalPuzzle}</div> : null}
                     <div><strong>Objective</strong> · {puzzleObjectiveText(s.objective)}</div>
-                    <div className="challenge-tile__desc">{s.description}</div>
+                    <div className="challenge-tile__desc">{display?.stadium ? matchDescription(s.description, s.objective) : s.description}</div>
                     <div className="challenge-tile__meta">{formatProgress(scenarioProgress[s.id])}</div>
                   </div>
                   <div className="challenge-tile__actions">
-                    <button className="btn btn--primary" onClick={() => onPlay(s)}>
+                    <button className="btn btn--primary" aria-description={s.name} onClick={() => onPlay(s)}>
                       {UI_COPY.landing.play}
                     </button>
-                    <button className="btn btn--secondary" onClick={() => onLeaderboard(s)}>
+                    <button className="btn btn--secondary" aria-description={s.name} onClick={() => onLeaderboard(s)}>
                       {UI_COPY.landing.rankings}
                     </button>
                   </div>

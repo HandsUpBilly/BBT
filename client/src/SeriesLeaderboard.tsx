@@ -53,13 +53,13 @@ export function SeriesLeaderboard({ onBack, highlightId, initialEntries, onEntri
           <h2 className="leaderboard__title">Series Leaderboard</h2>
           <p className="leaderboard__subtitle">RANKING: Highest average success probability first.</p>
         </div>
-        <button className="lb-reload-btn" onClick={load} disabled={loading} title="Reload">
+        <button className="lb-reload-btn" onClick={load} disabled={loading} aria-label="Reload rankings" title="Reload">
           {loading ? '...' : '↻'}
         </button>
       </div>
 
-      {loading && <div className="leaderboard__state">Loading...</div>}
-      {error   && <div className="leaderboard__state leaderboard__state--error">{error}</div>}
+      {loading && <div className="leaderboard__state" role="status">Loading rankings…</div>}
+      {error   && <div role="alert" className="leaderboard__state leaderboard__state--error">{error}</div>}
 
       {!loading && !error && entries.length === 0 && (
         <div className="leaderboard__state">No series runs recorded.</div>
@@ -101,7 +101,12 @@ export function SeriesLeaderboard({ onBack, highlightId, initialEntries, onEntri
                   />
                 </td>
                 <td className="lb-table__name">
-                  <span>{e.name}</span>
+                  {onRowClick ? (
+                    <button type="button" className="lb-table__open" aria-label={'View series by ' + e.name}
+                      onClick={event => { event.stopPropagation(); onRowClick(e); }}>
+                      {e.name}
+                    </button>
+                  ) : <span>{e.name}</span>}
                   {e.profile?.country && <span className="lb-table__country">{e.profile.country}</span>}
                 </td>
                 <td className="lb-table__prob">{pct(e.probability)}</td>
