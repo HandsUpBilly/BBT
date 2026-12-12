@@ -357,6 +357,59 @@ test('Stadium block preview keeps outcome odds and actions reachable', async ({ 
   await expect(outcomes.last()).toContainText('Universe 2');
   await page.keyboard.press('Escape');
   await expect(intro).toHaveCount(0);
+
+  // Keep a real split on the pitch. Safari used to retain the 2x row
+  // height while shrinking the columns back to Fit on portrait phones.
+  await page.setViewportSize({ width: 430, height: 775 });
+  await expect(page.locator('.pitch-split-point__trigger').first()).toBeVisible();
+  await expect(page.locator('.pitch--portrait')).toBeVisible();
+  const stay = page.getByRole('button', { name: 'Stay', exact: true });
+  const square = (id: string) => page.locator('[data-square="' + id + '"]');
+  await square('5F').press('Enter');
+  await stay.press('Enter');
+  await expect(stay).toHaveCount(0);
+  await square('7G').press('Enter');
+  await block.locator('input').press('Space');
+  await page.locator('.piece-menu__confirm').press('Enter');
+  await expect(square('6G')).toHaveClass(/square--block-target/);
+  await square('6G').press('Enter');
+  await play.press('Enter');
+  await expect(preview).toHaveCount(0);
+  await expect(intro).toHaveCount(0);
+  await expect(page.locator('.pitch-split-point__trigger')).toHaveCount(2);
+  const wrapper = page.locator('.pitch-wrapper');
+  const grid = page.locator('.pitch__grid');
+  const shortcuts = page.getByRole('group', { name: 'Pitch shortcuts' });
+  const fit = shortcuts.getByRole('button', { name: 'Fit pitch' });
+  const zoom = shortcuts.getByRole('button', { name: 'Zoom 2×' });
+  await expect(zoom).toBeVisible();
+  const original = await boxOf(grid);
+  for (let cycle = 0; cycle < 2; cycle++) {
+    await zoom.click();
+    await expect(fit).toBeVisible();
+    expect((await boxOf(grid)).width).toBeGreaterThan(original.width * 1.8);
+    await wrapper.evaluate(el => { el.scrollTop = 150; el.scrollLeft = 65; });
+    await fit.click();
+    await expect(zoom).toBeVisible();
+    const board = await boxOf(grid);
+    const frame = await boxOf(wrapper);
+    expect(Math.abs(board.height - original.height)).toBeLessThan(1);
+    expect(Math.abs(board.width - original.width)).toBeLessThan(1);
+    expect(board.top).toBeGreaterThanOrEqual(frame.top - 1);
+    expect(board.bottom).toBeLessThanOrEqual(frame.bottom + 1);
+    expect(await wrapper.evaluate(el => [el.scrollLeft, el.scrollTop])).toEqual([0, 0]);
+    const distortion = await grid.locator('.square').evaluateAll(cells =>
+      Math.max(...cells.map(el => {
+        const rect = el.getBoundingClientRect();
+        return Math.abs(rect.width - rect.height);
+      })));
+    expect(distortion).toBeLessThan(1);
+  }
+  await square('5G').press('Enter');
+  await stay.press('Enter');
+  await expect(stay).toHaveCount(0);
+  await expect(preview).toHaveCount(0);
+  await expect(intro).toHaveCount(0);
 });
 
 test('compact player stats keep the inspected square under the pointer', async ({ page }) => {
