@@ -275,9 +275,10 @@ export function BranchStrip({
       {spotlight && (
         <aside className="branch-strip__introduction" aria-labelledby="universe-strip-introduction-title">
           <div>
-            <span className="branch-strip__introduction-kicker">This is the universe strip</span>
-            <strong id="universe-strip-introduction-title">Each card is a live board created by the Block.</strong>
-            <p>Select every unfinished universe and complete the objective there. Each card keeps its share of the total scoring chance.</p>
+            <span className="branch-strip__introduction-kicker">{compact ? 'Game tree' : 'This is the universe strip'}</span>
+            <strong id="universe-strip-introduction-title">{compact ? 'Each outcome has its own board.' : 'Each card is a live board created by the Block.'}</strong>
+            <p>{compact ? 'Tap Next to play another open universe. Each one contributes to your score.'
+              : 'Select every unfinished universe and complete the objective there. Each card keeps its share of the total scoring chance.'}</p>
           </div>
           {onDismissSpotlight && (
             <button type="button" onClick={onDismissSpotlight}>Dismiss</button>

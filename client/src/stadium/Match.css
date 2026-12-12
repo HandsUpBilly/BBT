@@ -586,3 +586,6 @@
   .app[data-motion="on"] .stadium-finish__lights { animation: stadium-lights 1150ms ease-out; }
 }
 @keyframes stadium-lights { 0% { opacity: .2; } 45% { filter: brightness(1.6); } }
+
+.app--compact[data-stadium] .branch-strip__introduction { gap: 8px; padding: 8px; }
+.app--compact[data-stadium] .branch-strip__introduction button { min-height: 44px; }

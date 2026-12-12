@@ -133,8 +133,10 @@ test.describe('interaction follows hover capability', () => {
 
     const target = page.locator('.square--reachable').last();
     const targetSquare = await target.getAttribute('data-square');
-    await target.hover();
-    await target.click();
+    // Hover removes the reachable class, so pin both events to the same coordinate.
+    const cell = page.locator(`.square[data-square="${targetSquare}"]`);
+    await cell.hover();
+    await cell.click();
 
     await expect(page.locator('.move-decision')).toHaveCount(0);
     await expect(page.locator(`.square[data-square="${targetSquare}"]`)).toHaveClass(/square--path/);
