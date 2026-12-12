@@ -81,3 +81,16 @@ test('admin login records redact email while exposing eligible managed-admin sta
     { name: 'Coach', firstLoginAt: '2026-08-01T00:00:00.000Z', lastLoginAt: '2026-08-02T00:00:00.000Z', loginCount: 2, userId: 'g-1', authProvider: 'google', adminEligible: true, isManagedAdmin: true },
   ]);
 });
+
+test('repeat buckets stay private and expire on the next login', () => {
+  const login = { name: 'Coach', user: null };
+  let entries = [];
+  for (const day of ['01', '02', '03']) {
+    const result = recordLogin(entries, login, '2026-08-' + day + 'T10:00:00Z');
+    entries = result.entries;
+    assert.equal(result.entry.repeatMinutes, undefined);
+  }
+  assert.deepEqual(Object.values(entries[0].repeatMinutes), [1]);
+  assert.equal(adminLoginEntries(entries)[0].repeatMinutes, undefined);
+  assert.deepEqual(recordLogin(entries, login, '2026-12-01T12:00:00Z').entries[0].repeatMinutes, {});
+});

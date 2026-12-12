@@ -45,3 +45,19 @@ describe('AdminAnalytics', () => {
     }));
   });
 });
+
+it('compares counts with the prior period and flags partial traffic', async () => {
+  const growth = [1, 7, 30].map(days => ({
+    days, current: { visits: 20, newVisitors: 12, newPlayers: 4, players: 8, starts: 16, engaged: 9, completed: 5, logins: 11 },
+    previous: { visits: 10, newVisitors: 6, newPlayers: 0, players: 10, starts: 8, engaged: 9, completed: 5, logins: 8 },
+    visitsSince: '2026-08-13T10:00:00Z', visitsPartial: days > 1, visitsComparable: days === 1,
+    loginsAvailable: true, unknown: 0,
+  }));
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ...analytics, growth }) }));
+  render(<AdminAnalytics idToken={null} />);
+  expect(await screen.findByText('↑ +10 · 100%')).toBeDefined();
+  expect(screen.getByText('↓ −2 · 20%')).toBeDefined();
+  expect(screen.getByText('↑ +4 from zero')).toBeDefined();
+  fireEvent.click(screen.getByRole('group', { name: 'Growth period' }).querySelectorAll('button')[1]);
+  expect(screen.getAllByText('Partial period')).toHaveLength(2);
+});

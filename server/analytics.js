@@ -15,7 +15,7 @@ function windowDays(value) {
   return [7, 30, 90, 365].includes(days) ? days : 30;
 }
 
-export function registerAnalyticsRoutes(app) {
+export function registerAnalyticsRoutes(app, getLogins = () => []) {
   app.post('/api/analytics', (req, res) => {
     if (!req.is('application/json')) return res.status(415).json({ error: 'Content-Type must be application/json' });
     if (Buffer.byteLength(JSON.stringify(req.body)) > 64 * 1024) return res.status(413).json({ error: 'Analytics batch is too large' });
@@ -44,7 +44,7 @@ export function registerAnalyticsRoutes(app) {
       throw error;
     }
     return res.json(buildEngagementAnalytics({
-      sessions: [...sessions.values()],
+      sessions: [...sessions.values()], logins: getLogins(),
       windowDays: windowDays(req.query.window),
     }));
   });

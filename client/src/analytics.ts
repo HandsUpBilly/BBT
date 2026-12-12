@@ -8,7 +8,7 @@ const MAX_BATCH_EVENTS = 50;
 const MAX_QUEUE_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 export type AnalyticsEventType =
-  | 'active-time'
+  | 'visit' | 'active-time'
   | 'puzzle-started' | 'puzzle-engaged' | 'puzzle-action' | 'puzzle-ended'
   | 'puzzle-restarted' | 'series-started' | 'series-advanced' | 'series-ended'
   | 'interaction';
@@ -104,8 +104,12 @@ export class AnalyticsCollector {
     this.pending = (safeParse<PendingBatch[]>(this.local, QUEUE_KEY) ?? []).filter(batch =>
       batch.events.some(event => Date.parse(event.at) >= queueCutoff),
     );
-    this.persistQueue();
+    // The existing retry queue persists even when empty. Its presence is
+    // enough to recognise a returning browser without a cross-session ID.
+    const seen = safeParse<PendingBatch[]>(this.local, QUEUE_KEY) !== null;
+    const stored = safeSet(this.local, QUEUE_KEY, this.pending);
     this.session = this.readOrCreateSession();
+    this.track('visit', { visitor: !stored ? 'unknown' : seen ? 'returning' : 'new' });
     this.doc?.addEventListener('visibilitychange', this.onVisibility);
     this.win?.addEventListener('pagehide', this.onPageHide);
     this.activeTimer = this.win?.setInterval(() => {
@@ -175,6 +179,9 @@ export class AnalyticsCollector {
     if (this.now().getTime() - Date.parse(this.session.lastActivityAt) < SESSION_TIMEOUT_MS) return;
     if (this.buffer.length > 0) void this.flush(false);
     this.session = this.readOrCreateSession();
+    this.buffer.push({ type: 'visit', at: this.session.startedAt, data: {
+      visitor: safeParse(this.local, QUEUE_KEY) === null ? 'unknown' : 'returning',
+    } });
     this.activeAttemptId = null;
   }
 

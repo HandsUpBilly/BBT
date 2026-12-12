@@ -81,7 +81,7 @@ function statisticsWindow(value) {
 
 app.use(express.json({ limit: '256kb' }));
 registerIdentityRoutes(app);
-registerAnalyticsRoutes(app);
+registerAnalyticsRoutes(app, () => loginEntries);
 registerEditorRoutes(app);
 registerPlayerProfileRoutes(app);
 
