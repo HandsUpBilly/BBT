@@ -4,7 +4,7 @@ import { blockCombinedProbability, fromKey } from '../bfs';
 import type { GameState, Position, Scenario } from '../types';
 import {
   applyBlockAction, applyBlockBoardState, applyBlockTarget, applyClick, applyHandoffAction,
-  applyHandoffTarget, applyPushChoice, makeScenarioState,
+  applyHandoffTarget, applyPassAction, applyPassTarget, applyPushChoice, makeScenarioState,
 } from '../useGameState';
 import trollToll from '../series/troll-toll.json';
 import bloodFeud from '../series/blood-feud.json';
@@ -16,15 +16,19 @@ const walk = (state: GameState, route: number[][]): GameState =>
   route.reduce((board, step) => applyClick(board, square(step)), state);
 const score = (state: GameState): number => state.actionLog.at(-1)?.cumulativeProb ?? 1;
 
-function touchdown(scenario: Scenario, target: string, route: number[][] | number[][][]) {
+// A plan is `run`, a receiver id (hand-off), or `pass:<receiver id>`.
+const receiverOf = (plan: string) => plan.replace(/^pass:/, '').split('/')[0];
+
+function touchdown(scenario: Scenario, plan: string, route: number[][] | number[][][]) {
   let state = makeScenarioState(scenario);
   const carrier = state.pieces.find(piece => piece.hasBall)!;
-  if (target === 'run') return walk(applyClick(state, carrier.position), route as number[][]);
-  const receiver = state.pieces.find(piece => piece.id === target)!;
+  if (plan === 'run') return walk(applyClick(state, carrier.position), route as number[][]);
+  const passing = plan.startsWith('pass:');
+  const receiver = state.pieces.find(piece => piece.id === receiverOf(plan))!;
   const [approach, finish] = route as number[][][];
-  state = walk(applyHandoffAction(state, carrier.id), approach);
+  state = walk(passing ? applyPassAction(state, carrier.id) : applyHandoffAction(state, carrier.id), approach);
   state = applyClick(state, approach.length ? square(approach.at(-1)!) : carrier.position);
-  state = applyHandoffTarget(state, receiver.position);
+  state = passing ? applyPassTarget(state, receiver.position) : applyHandoffTarget(state, receiver.position);
   return walk(applyClick(state, receiver.position), finish);
 }
 
@@ -65,8 +69,11 @@ for (const [id, candidates] of Object.entries(plans)) {
       return state.phase === 'touchdown' ? score(state) : 0;
     });
     // Two receivers, a carry versus a transfer, or two different surf victims.
-    expect(routes[0][0].split('/')[0]).not.toBe(routes[1][0].split('/')[0]);
+    expect(receiverOf(routes[0][0])).not.toBe(receiverOf(routes[1][0]));
     expect(Math.min(first, second)).toBeGreaterThan(0);
-    expect(Math.min(first, second) / Math.max(first, second)).toBeGreaterThanOrEqual(0.75);
+    const ratio = Math.min(first, second) / Math.max(first, second);
+    expect(ratio).toBeGreaterThanOrEqual(0.75);
+    // Identically scored routes are mirror images, not a decision.
+    expect(ratio).toBeLessThan(0.97);
   });
 }
