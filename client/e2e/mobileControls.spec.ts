@@ -88,7 +88,8 @@ test('keeps Parallel Universe selectors below the HUD and within the screen', as
   await page.locator('.piece-menu__confirm').click();
   await page.locator('.square[data-square="6G"]').click();
 
-  const blockDice = page.getByRole('dialog').locator('.block-die-icon__art');
+  const blockDice = page.getByRole('dialog').locator('.block-die-icon__face');
+  await expect(page.locator('.block-split .block-die-icon')).toHaveCount(2);
   await expect(blockDice.first()).toBeVisible();
   await expect.poll(() => blockDice.first().evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
 
