@@ -9,6 +9,7 @@ export interface AnalyticsBatch {
 }
 export interface AnalyticsSession {
   schemaVersion: 1; sessionId: string; startedAt: string; lastSeenAt: string;
+  visitor?: 'new' | 'returning' | 'unknown';
   activeSeconds: number; attempts: Array<Record<string, any>>; seriesRuns: Array<Record<string, any>>;
   interactions: Record<string, number>; processedBatchIds: string[];
 }

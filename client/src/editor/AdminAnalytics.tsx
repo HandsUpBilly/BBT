@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { EngagementAnalytics } from '../../../shared/analyticsStatistics.js';
+import type { EngagementAnalytics, GrowthPeriod } from '../../../shared/analyticsStatistics.js';
 import { fetchEngagementAnalytics } from './editorApi';
 
-interface Props { idToken: string | null }
+interface Props { idToken: string | null; refreshKey?: number }
 type WindowDays = 7 | 30 | 90 | 365;
 
 function number(value: number | null, digits = 0): string {
@@ -84,7 +84,70 @@ function Trend({ rows }: { rows: EngagementAnalytics['trend'] }) {
   );
 }
 
-export function AdminAnalytics({ idToken }: Props) {
+const metrics = [
+  ['visits', 'Visits'], ['newVisitors', 'New visitors'], ['logins', 'Logins'], ['newPlayers', 'New players'],
+  ['players', 'Distinct players'], ['engaged', 'Active sessions'], ['starts', 'Puzzles started'], ['completed', 'Puzzles finished'],
+] as const;
+
+function Growth({ periods, generatedAt }: { periods: GrowthPeriod[]; generatedAt: string }) {
+  const [days, setDays] = useState(1);
+  const period = periods.find(row => row.days === days);
+  if (!period) return null;
+  const range = (length: number) => length === 1 ? '24 hours' : length + ' days';
+  const { current, previous } = period;
+  return (
+    <section className="growth" aria-label="Player growth">
+      <header>
+        <div><h2>Players and activity</h2>
+          <p>Last {range(days)} vs previous {range(days)} · Updated {new Date(generatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+        </div>
+        <div role="group" aria-label="Growth period">
+          {periods.map(row => <button key={row.days} type="button" aria-pressed={days === row.days}
+            onClick={() => setDays(row.days)}>{range(row.days)}</button>)}
+        </div>
+      </header>
+      <div className="growth__grid" aria-live="polite">
+        {metrics.map(([key, title]) => {
+          const traffic = key === 'visits' || key === 'newVisitors';
+          const login = key === 'logins' || key === 'players' || key === 'newPlayers';
+          const unavailable = traffic ? !period.visitsSince : login && !period.loginsAvailable;
+          const partial = traffic ? period.visitsPartial : key === 'logins' && period.incomplete;
+          const comparable = !unavailable && !partial && (traffic ? period.visitsComparable
+            : !((key === 'players' || key === 'logins') && period.incompletePrevious));
+          const count = current[key];
+          const before = previous[key];
+          const delta = count - before;
+          const up = delta > 0;
+          const change = before ? (Math.abs(delta) / before).toLocaleString(undefined, {
+            style: 'percent', maximumFractionDigits: 1,
+          }) : '';
+          return (
+            <article key={key} aria-label={title} className="growth__metric">
+              <h3>{title}</h3>
+              <strong>{unavailable ? '—' : number(count) + (partial && !traffic ? '+' : '')}</strong>
+              {comparable ? <>
+                <span className={delta === 0 ? '' : up ? 'growth__up' : 'growth__down'}>
+                  {delta === 0 ? 'No change' : (up ? '↑ +' : '↓ −') + number(Math.abs(delta)) + (change ? ' · ' + change : ' from zero')}
+                </span>
+                <small>Previously {number(before)}</small>
+              </> : <small>{unavailable ? (traffic ? 'Awaiting visits' : 'Unavailable')
+                : partial ? (traffic ? 'Partial period' : 'Minimum recorded') : 'Building history'}</small>}
+            </article>
+          );
+        })}
+      </div>
+      {period.visitsSince && !period.visitsComparable && <p>Visit tracking started {new Date(period.visitsSince).toLocaleString()}. Comparisons appear after two full periods.</p>}
+      <details>
+        <summary>How these numbers are counted</summary>
+        <p>A visit is one browser tab session, renewed after 30 minutes of inactivity. New visitors are estimated from browsers without previous local game analytics. Clearing storage or changing devices can count someone again. {number(period.unknown)} visits had unknown browser history.</p>
+        <p>Logins include guests and restored profiles on each game load. Distinct players count each signed-in account or guest name once. New players logged in for the first time. Older records may lack repeat login dates. A plus after a count means it is a minimum.</p>
+        <p>Active sessions include a gameplay action. Starts and finishes count attempts, including repeat plays. These anonymous activity totals are independent of login records.</p>
+      </details>
+    </section>
+  );
+}
+
+export function AdminAnalytics({ idToken, refreshKey }: Props) {
   const [windowDays, setWindowDays] = useState<WindowDays>(30);
   const [analytics, setAnalytics] = useState<EngagementAnalytics | null>(null);
   const [loading, setLoading] = useState(true);
@@ -98,10 +161,11 @@ export function AdminAnalytics({ idToken }: Props) {
     finally { setLoading(false); }
   }, [idToken, windowDays]);
 
-  useEffect(() => { const timer = window.setTimeout(() => { void load(); }, 0); return () => window.clearTimeout(timer); }, [load]);
+  useEffect(() => { const timer = window.setTimeout(() => { void load(); }, 0); return () => window.clearTimeout(timer); }, [load, refreshKey]);
 
   return (
     <section className="admin-analytics" aria-labelledby="engagement-title">
+      {!!analytics?.growth?.length && <Growth periods={analytics.growth} generatedAt={analytics.generatedAt} />}
       <div className="admin-statistics__panel-heading admin-analytics__heading">
         <div>
           <h2 id="engagement-title">Engagement</h2>
@@ -110,7 +174,7 @@ export function AdminAnalytics({ idToken }: Props) {
         <button className="btn btn--secondary" disabled={loading} onClick={() => { void load(); }}>{loading ? 'Loading...' : 'Refresh'}</button>
       </div>
       <div className="admin-statistics__notice">
-        This first-party dashboard deliberately does not collect traffic, acquisition, device, browser, or location data.
+        Visits are counted without a persistent visitor ID.
         Open attempts become inferred inactive/closed after 30 minutes. Game-session detail is retained for 13 months.
       </div>
       <div className="admin-statistics__window" role="group" aria-label="Engagement period">

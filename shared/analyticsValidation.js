@@ -18,7 +18,7 @@ export const ANALYTICS_LIMITS = Object.freeze({
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const SCENARIO_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const EVENT_TYPES = new Set([
-  'active-time',
+  'visit', 'active-time',
   'puzzle-started', 'puzzle-engaged', 'puzzle-action', 'puzzle-ended',
   'puzzle-restarted', 'series-started', 'series-advanced', 'series-ended',
   'interaction',
@@ -157,6 +157,9 @@ function cleanEvent(event, receivedAt) {
   const data = event.data && typeof event.data === 'object' ? event.data : {};
   const clean = {};
 
+  if (type === 'visit') {
+    clean.visitor = enumValue(data.visitor, new Set(['new', 'returning', 'unknown']), 'visitor');
+  }
   if (type === 'active-time') {
     clean.seconds = finiteNumber(data.seconds, 'active seconds', 0, 60);
     clean.attemptId = data.attemptId ? uuid(data.attemptId, 'attemptId') : null;
@@ -244,6 +247,9 @@ export function reduceAnalyticsBatch(existing, batch) {
   for (const event of batch.events) {
     if (event.at > summary.lastSeenAt) summary.lastSeenAt = event.at;
     const data = event.data;
+    if (event.type === 'visit' && (!summary.visitor || data.visitor === 'new')) {
+      summary.visitor = data.visitor;
+    }
     if (event.type === 'active-time') {
       summary.activeSeconds += data.seconds;
       const attempt = data.attemptId && summary.attempts.find(item => item.id === data.attemptId);

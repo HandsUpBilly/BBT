@@ -35,7 +35,89 @@ function inferredRun(run, session, cutoff) {
   return { ...run, endedAt: session.lastSeenAt, outcome: 'inactive/closed' };
 }
 
-export function buildEngagementAnalytics({ sessions, generatedAt, windowDays = 30 }) {
+// Count events when they happen, even when a game crosses a window boundary.
+// Login identities and anonymous sessions never join. Return totals only.
+function growth(sessions, logins, now, days) {
+  const duration = days * DAY_MS;
+  const boundary = now - duration;
+  const start = boundary - duration;
+  const empty = () => ({
+    visits: 0, newVisitors: 0, logins: 0, players: 0, newPlayers: 0,
+    starts: 0, engaged: 0, completed: 0,
+  });
+  const current = empty();
+  const previous = empty();
+  const bucket = time => time > now || !(time > start) ? null : time > boundary ? current : previous;
+  let firstVisit = Infinity;
+  let unknown = 0;
+  for (const session of sessions) {
+    const time = Date.parse(session.startedAt);
+    const period = bucket(time);
+    if (session.visitor) {
+      firstVisit = Math.min(firstVisit, time);
+      if (period) {
+        period.visits++;
+        if (session.visitor === 'new') period.newVisitors++;
+        if (period === current && session.visitor === 'unknown') unknown++;
+      }
+    }
+    const played = new Set();
+    for (const attempt of session.attempts ?? []) {
+      const opened = bucket(Date.parse(attempt.startedAt));
+      if (opened) opened.starts++;
+      const active = bucket(Date.parse(attempt.engagedAt));
+      if (active) played.add(active);
+      const finished = bucket(Date.parse(attempt.endedAt));
+      if (finished && attempt.outcome === 'completed') finished.completed++;
+    }
+    for (const active of played) active.engaged++;
+  }
+  let incomplete = false;
+  let incompletePrevious = false;
+  for (const entry of logins ?? []) {
+    const first = Date.parse(entry.firstLoginAt);
+    const last = Date.parse(entry.lastLoginAt);
+    const debut = bucket(first);
+    if (debut) debut.newPlayers++;
+    const seen = new Set();
+    let known = 0;
+    function count(time, amount) {
+      known += amount;
+      const period = bucket(time);
+      if (!period) return;
+      period.logins += amount;
+      seen.add(period);
+    }
+    count(first, 1);
+    if (entry.loginCount > 1) count(last, 1);
+    let earliestKnown = last;
+    for (const [minute, amount] of Object.entries(entry.repeatMinutes ?? {})) {
+      const time = Number(minute) * 60000;
+      earliestKnown = Math.min(earliestKnown, time);
+      count(time, amount);
+    }
+    // Legacy records have first, last and lifetime count only. Missing
+    // repeats can only precede the earliest retained repeat.
+    const missing = entry.loginCount - known;
+    if (missing > 0 && earliestKnown > start) {
+      if (first > boundary && last <= now) current.logins += missing;
+      else if (first > start && last <= boundary) previous.logins += missing;
+      else {
+        if (earliestKnown > boundary) incomplete = true;
+        incompletePrevious = true;
+      }
+    }
+    for (const period of seen) period.players++;
+  }
+  return {
+    days, current, previous, unknown, loginsAvailable: Array.isArray(logins),
+    incomplete, incompletePrevious,
+    visitsSince: Number.isFinite(firstVisit) ? new Date(firstVisit).toISOString() : null,
+    visitsPartial: firstVisit > boundary, visitsComparable: firstVisit <= start,
+  };
+}
+
+export function buildEngagementAnalytics({ sessions, logins, generatedAt, windowDays = 30 }) {
   const nowIso = generatedAt ?? new Date().toISOString();
   const now = Date.parse(nowIso);
   const start = now - windowDays * DAY_MS;
@@ -43,6 +125,9 @@ export function buildEngagementAnalytics({ sessions, generatedAt, windowDays = 3
     session && Number.isFinite(Date.parse(session.startedAt)),
   );
   const selected = retained.filter(session => {
+    // Landing-only visits must not lower the existing play-time statistics.
+    if (session.visitor && !session.attempts?.length && !session.seriesRuns?.length
+      && !session.activeSeconds && !Object.keys(session.interactions ?? {}).length) return false;
     const value = Date.parse(session.startedAt);
     return value >= start && value <= now;
   });
@@ -115,6 +200,7 @@ export function buildEngagementAnalytics({ sessions, generatedAt, windowDays = 3
 
   return {
     generatedAt: nowIso,
+    growth: [1, 7, 30].map(days => growth(retained, logins, now, days)),
     windowDays,
     periodStart: new Date(start).toISOString(),
     periodEnd: new Date(now).toISOString(),

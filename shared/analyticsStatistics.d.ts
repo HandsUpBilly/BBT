@@ -1,5 +1,19 @@
 import type { AnalyticsSession } from './analyticsValidation.js';
+export type GrowthCounts = Record<'visits' | 'newVisitors' | 'logins' | 'players' | 'newPlayers' | 'starts' | 'engaged' | 'completed', number>;
+export interface GrowthPeriod {
+  days: number;
+  current: GrowthCounts;
+  previous: GrowthCounts;
+  visitsSince: string | null;
+  visitsPartial: boolean;
+  visitsComparable: boolean;
+  unknown: number;
+  loginsAvailable: boolean;
+  incomplete: boolean;
+  incompletePrevious: boolean;
+}
 export interface EngagementAnalytics {
+  growth?: GrowthPeriod[];
   generatedAt: string;
   windowDays: number;
   periodStart: string;
@@ -27,5 +41,6 @@ export interface EngagementAnalytics {
   interactions: Array<{ name: string; count: number }>;
 }
 export function buildEngagementAnalytics(input: {
+  logins?: Array<{ firstLoginAt: string; lastLoginAt: string; loginCount: number; repeatMinutes?: Record<string, number> }>;
   sessions: AnalyticsSession[]; generatedAt?: string; windowDays?: number;
 }): EngagementAnalytics;

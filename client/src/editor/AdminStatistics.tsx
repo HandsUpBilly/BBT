@@ -75,6 +75,7 @@ function downloadStatisticsCsv(statistics: PlayerStatistics): void {
 }
 
 export function AdminStatistics({ idToken, onBack }: Props) {
+  const [refreshKey, setRefreshKey] = useState(0);
   const [statistics, setStatistics] = useState<PlayerStatistics | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -135,23 +136,23 @@ export function AdminStatistics({ idToken, onBack }: Props) {
         <div>
           <h1 className="editor__title">Statistics</h1>
           <p className="editor__subtitle">
-            Anonymous player-performance summaries from {windowLabel.toLocaleLowerCase()}.
+            Traffic, logins and puzzle activity
           </p>
         </div>
         <div className="editor__header-actions">
           <button className="btn btn--secondary" onClick={onBack}>Back</button>
-          <button className="btn btn--primary" disabled={loading} onClick={() => { void load(); }}>
+          <button className="btn btn--primary" disabled={loading} onClick={() => { setRefreshKey(key => key + 1); void load(); }}>
             {loading ? 'Loading...' : 'Refresh'}
           </button>
         </div>
       </header>
 
+      <AdminAnalytics idToken={idToken} refreshKey={refreshKey} />
+
       <div className="admin-statistics__notice">
         Leaderboards retain one personal best per player. These figures are not attempt counts or completion rates,
         and no player names or move histories are included.
       </div>
-
-      <AdminAnalytics idToken={idToken} />
 
       {error && (
         <div className="admin-statistics__error" role="alert">

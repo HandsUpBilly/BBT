@@ -93,3 +93,10 @@ test('rejects direct identity and move-log fields', () => {
   ]), { receivedAt }), AnalyticsValidationError);
   assert.throws(() => validateAnalyticsBatch({ ...batch([]), playLog: [] }, { receivedAt }), AnalyticsValidationError);
 });
+
+test('visit is counted once per session and preserves first arrival across refresh', () => {
+  const visit = visitor => validateAnalyticsBatch(batch([{ type: 'visit', at: receivedAt, data: { visitor } }]), { receivedAt });
+  assert.throws(() => visit('id-123'), AnalyticsValidationError);
+  const first = reduceAnalyticsBatch(null, visit('new'));
+  assert.equal(reduceAnalyticsBatch(first, { ...visit('returning'), batchId: runId }).visitor, 'new');
+});

@@ -29,3 +29,44 @@ test('builds a session funnel and distinguishes completion from abandonment', ()
   assert.equal(result.puzzles[0].inactive, 1);
   assert.deepEqual(result.funnel.map(stage => stage.count), [2, 1, 1]);
 });
+
+test('growth compares adjacent windows and never joins logins to visits', () => {
+  const now = '2026-08-19T12:00:00.000Z';
+  const yesterday = '2026-08-18T12:00:00.000Z';
+  const today = '2026-08-19T11:10:00.000Z';
+  const sessions = [
+    session('a', '2026-08-15T11:00:00.000Z', [], { visitor: 'new' }),
+    session('b', yesterday, [{ startedAt: yesterday, engagedAt: today, endedAt: now, outcome: 'completed' }], { visitor: 'returning' }),
+    session('c', today, [], { visitor: 'new', activeSeconds: 0 }),
+  ];
+  const logins = [
+    { firstLoginAt: yesterday, lastLoginAt: now, loginCount: 4, name: 'private',
+      repeatMinutes: { [Date.parse(today) / 60000]: 2 } },
+    { firstLoginAt: today, lastLoginAt: today, loginCount: 1 },
+  ];
+  const result = buildEngagementAnalytics({ sessions, logins, generatedAt: now });
+  const [day, week] = result.growth;
+  assert.deepEqual(day.current, { visits: 1, newVisitors: 1, logins: 4, players: 2,
+    newPlayers: 1, starts: 0, engaged: 1, completed: 1 });
+  assert.equal(day.previous.logins, 1);
+  assert.equal(day.previous.starts, 1);
+  assert.equal(day.visitsComparable, true);
+  assert.equal(week.visitsComparable, false);
+  assert.equal(week.current.players, 2);
+  assert.equal(week.current.logins, 5);
+  assert.equal(JSON.stringify(result).includes('private'), false);
+  assert.equal(result.puzzlesPerSessionDistribution[0].count, 1);
+});
+
+test('legacy logins show a lower bound only where repeat dates are missing', () => {
+  const lastLoginAt = '2026-08-19T11:00:00Z';
+  const [day, week] = buildEngagementAnalytics({
+    sessions: [], generatedAt: '2026-08-19T12:00:00Z',
+    logins: [{ firstLoginAt: '2026-08-17T10:00:00Z', lastLoginAt, loginCount: 9 }],
+  }).growth;
+  assert.equal(day.incomplete, true);
+  assert.equal(day.current.logins, 1);
+  assert.equal(day.visitsSince, null);
+  assert.equal(week.current.logins, 9);
+  assert.equal(week.incomplete, false);
+});
