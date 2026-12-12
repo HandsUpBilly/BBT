@@ -25,6 +25,13 @@ controls. In the player menu, Floodlights toggles the stands and illumination
 independently of Animations. Sound is opt-in per visit. The OS reduced-motion
 setting takes priority. Animation completion never dispatches a game action.
 
+Stadium uses compact result cards and short confirmation dialogs. The
+number, dice faces and destination of the next universe come from the
+same unresolved branch used by the continue action. The block preview
+bars reuse the probabilities behind the percentages. Keep overlay styles
+in `stadium/Dialogs.css` scoped to Stadium and preserve the separate
+Classic result screens, focus traps and game callbacks.
+
 Stadium offers Fit, 1.5×, 2× and Swap ends. Zoom temporarily overrides
 the saved board size until the next size change or reload. Reversal changes
 the display order of both axes and the direction of trajectory artwork.
@@ -200,9 +207,10 @@ public avatars).
   Tackle Zones/Dodging, Hand-offs, and Pickups are request-only concepts;
   Movement/confirmation, Passing, activation order, Blocks/Blitzes, and
   cumulative probability may introduce themselves non-blockingly. Parallel
-  Universes is the sole first-use blocking explanation: a full split diagram
-  shows one Block becoming several live boards, then hands off to an opaque
-  explanation attached to the real universe strip. That explanation remains
+  Universes is the sole first-use blocking explanation. Stadium shows the
+  live boards with their universe numbers and dice faces. Classic shows an
+  illustrated split. Both hand off to an opaque explanation attached to
+  the real universe strip. That explanation remains
   until the player selects a universe or dismisses it. Editor previews never
   show guidance. `showTutorialGuidance` defaults on and suppresses every
   automatic part when disabled, including the Parallel Universes modal.

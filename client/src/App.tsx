@@ -97,6 +97,7 @@ import { Touchline } from './stadium/Touchline';
 import './stadium/Stadium.css';
 import './stadium/Table.css';
 import './stadium/Match.css';
+import './stadium/Dialogs.css';
 import { Terraces } from './stadium/Terraces';
 import { StadiumContext } from './stadium/context';
 
@@ -1295,23 +1296,26 @@ export default function App() {
   }, [appMode, editorPreviewScenario, endAnalyticsAttempt, seriesRun,
       state.actionLog.length, state.activeTeam, state.pieces]);
 
+  // The result card and both continuation actions use the same destination.
+  const nextUniverse = unresolvedBranchList.find(branch => branch.id !== viewedBranchId);
+  const resultView = display.stadium && (showStalledRunDialog || showUnfinishedBranchesDialog)
+    ? { current: branchedBoards.strip.find(branch => branch.isViewed)?.number, next: nextUniverse }
+    : undefined;
   const handleContinueUnfinishedBranches = useCallback(() => {
     setAcknowledgedBranchTouchdowns(current => {
       const next = new Set(current);
       next.add(viewedBranchId);
       return next;
     });
-    const nextBranch = unresolvedBranchList[0];
-    if (nextBranch) branchedBoards.handleSelectBranch(nextBranch.id);
-  }, [branchedBoards, unresolvedBranchList, viewedBranchId]);
+    if (nextUniverse) branchedBoards.handleSelectBranch(nextUniverse.id);
+  }, [branchedBoards, nextUniverse, viewedBranchId]);
 
   // A dead end after a dice split is not a failed puzzle: only this universe
   // contributes zero. Keep successful siblings and move to the next live line.
   const handleConcedeStalledUniverse = useCallback(() => {
-    const next = unresolvedBranchList.find(branch => branch.id !== viewedBranchId);
     branchedBoards.handleConcedeBranch(viewedBranchId);
-    if (next) branchedBoards.handleSelectBranch(next.id);
-  }, [branchedBoards, unresolvedBranchList, viewedBranchId]);
+    if (nextUniverse) branchedBoards.handleSelectBranch(nextUniverse.id);
+  }, [branchedBoards, nextUniverse, viewedBranchId]);
 
   // ── Series mode handlers ──────────────────────────────────────────────────
   const startSeries = useCallback((selectedSeries: SeriesDefinition) => {
@@ -2224,12 +2228,14 @@ export default function App() {
 
       {showStalledRunDialog && (branchedBoards.hasSplit ? (
         <RunOutcomeDialog
+          stadium={resultView}
           variant="failed-branch"
           remainingBranches={unresolvedBranchList.filter(branch => branch.id !== viewedBranchId).length}
           onConcede={handleConcedeStalledUniverse}
         />
       ) : (
         <RunOutcomeDialog
+          stadium={resultView}
           variant="failed"
           objective={state.objective}
           onRestart={handleRestartTurn}
@@ -2239,6 +2245,7 @@ export default function App() {
 
       {showUnfinishedBranchesDialog && (
         <RunOutcomeDialog
+          stadium={resultView}
           variant="unfinished-branches"
           remainingBranches={unresolvedBranchList.length}
           onContinue={handleContinueUnfinishedBranches}
@@ -2377,6 +2384,7 @@ export default function App() {
       )}
       {parallelUniversesIntroOpen && activeScenario && !confirmLeaveSeries && !reportOpen && !aboutOpen && !contactOpen && !releaseNotesOpen && (
         <ParallelUniversesIntroDialog
+          stadiumBranches={display.stadium ? branchedBoards.strip : undefined}
           concept={tutorialConceptFor('parallel-universes')}
           state={state}
           onContinue={() => {

@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { StadiumContext } from './stadium/context';
 import { BlockSplitPanel } from './BlockSplitPanel';
 import { blockBoardStates } from './blockBranching';
 
@@ -10,6 +11,27 @@ afterEach(cleanup);
 const resolution = blockBoardStates(['Block'], []);
 
 describe('BlockSplitPanel', () => {
+  it('draws the live and turnover probabilities in Stadium without changing the controls', () => {
+    const onAccept = vi.fn();
+    const onReject = vi.fn();
+    const { container } = render(
+      <StadiumContext.Provider value={{ motion: false, compare: false, localIds: [] }}>
+        <BlockSplitPanel attackerName="Aldric" defenderName="Grukk"
+          attackerStrength={3} attackerAssists={0} defenderStrength={3} defenderAssists={0}
+          diceCount={1} picker="attacker" resolution={resolution}
+          onAccept={onAccept} onReject={onReject} />
+      </StadiumContext.Provider>,
+    );
+    const bars = Array.from(container.querySelectorAll<HTMLElement>('.block-split__chance > span'));
+    expect(bars).toHaveLength(4);
+    expect(bars.reduce((sum, bar) => sum + parseFloat(bar.style.width), 0)).toBeCloseTo(100);
+    expect(parseFloat(bars[3].style.width)).toBeCloseTo(100 / 6);
+    fireEvent.click(screen.getByRole('button', { name: 'Play outcomes' }));
+    expect(onAccept).toHaveBeenCalledOnce();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onReject).toHaveBeenCalledOnce();
+  });
+
   it('shows every live board state plus the turnover chance, no checkboxes', () => {
     render(
       <BlockSplitPanel

@@ -2,9 +2,10 @@ import { useId } from 'react';
 import driveFailedLockup from './assets/drive-failed-lockup.webp';
 import parallelUniversesArt from './assets/parallel-universes-decision-tree.webp';
 import { useModalFocus } from './useModalFocus';
+import { StadiumResult, type ResultView } from './stadium/StadiumResult';
 import './RunOutcomeDialog.css';
 
-type Props = {
+export type RunOutcomeProps = {
   variant: 'failed';
   onRestart: () => void;
   onExit: () => void;
@@ -19,7 +20,13 @@ type Props = {
   onContinue: () => void;
 };
 
-export function RunOutcomeDialog(props: Props) {
+export function RunOutcomeDialog({ stadium, ...props }: RunOutcomeProps & { stadium?: ResultView }) {
+  return stadium
+    ? <StadiumResult outcome={props} view={stadium} />
+    : <ClassicResult {...props} />;
+}
+
+function ClassicResult(props: RunOutcomeProps) {
   const titleId = useId();
   const descriptionId = useId();
   const dialogRef = useModalFocus<HTMLDivElement>();
