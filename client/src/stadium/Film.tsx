@@ -26,13 +26,16 @@ const routine = (e: ActionLogEntry) => e.kind === 'move' && !e.isGfi && e.dodgeT
 export function Film({ session, scenario, log, describe, orientation }: Props) {
   const frames = useMemo(() => storyboard(scenario, log), [scenario,log]);
   const { leader, personal } = benchmarks(session.rankings ?? [], session.localIds, session.userId);
-  const [tab, setTab] = useState<'film'|'routes'|'compare'>('film');
-  const [step, setStep] = useState(log.length);
+  const [tab, setTab] = useState<'film'|'routes'|'compare'>('routes');
+  const [step, setStep] = useState(0);
   const [running, setRunning] = useState(false);
   const [follow, setFollow] = useState(true);
   const [fast, setFast] = useState(false);
   const field = useRef<HTMLDivElement>(null);
   const n = Math.min(step,log.length);
+  // Frame 1 is the overview. Each subsequent frame points to one action.
+  const frame = n + 1;
+  const totalFrames = log.length + 1;
   const entry = log[n-1];
   const complete = n === log.length;
   const current = frames?.[n];
@@ -75,8 +78,8 @@ export function Film({ session, scenario, log, describe, orientation }: Props) {
       <header className="stadium-film__header">
         <strong>{best ? 'New personal best' : session.compare ? 'Your score' : 'This line'} · {pct(probability)}</strong>
         <div role="group" aria-label="Replay mode">
-          {frames && <button type="button" aria-pressed={mode === 'film'} onClick={() => show('film')}>Pitch</button>}
           <button type="button" aria-pressed={mode === 'routes'} onClick={() => show('routes')}>Routes</button>
+          {frames && <button type="button" aria-pressed={mode === 'film'} onClick={() => show('film')}>Pitch</button>}
           {canCompare && <button type="button" aria-pressed={mode === 'compare'} onClick={() => show('compare')}>Compare</button>}
         </div>
       </header>
@@ -106,20 +109,22 @@ export function Film({ session, scenario, log, describe, orientation }: Props) {
                 {current.ball && onPitch(current.ball) && <i className="film-ball" style={place(current.ball)} />}
               </div>
             </div>
-          ) : <PlayDiagram scenario={scenario} orientation={orientation} actionLog={log.slice(0,n)} caption="Plotted route" />}
+          ) : <PlayDiagram scenario={scenario} orientation={orientation} actionLog={log}
+              activePosition={entry?.to} caption={entry ? 'Gold ring marks the current action' : 'Starting formation and complete route'} />}
           <div className="stadium-film__controls">
             <button type="button" onClick={() => {
               if (complete && !running) setStep(0);
               setRunning(!running);
-            }}>{running ? 'Pause' : complete ? 'Replay' : 'Play'}</button>
-            <input type="range" aria-label="Replay step" min={0} max={log.length} value={n}
-              onChange={event => seek(event.currentTarget.valueAsNumber)} />
-            <output>{n} / {log.length}</output>
+            }}>{running ? 'Pause' : n === 0 || complete ? 'Replay' : 'Play'}</button>
+            <input type="range" aria-label="Replay step" min={1} max={totalFrames} value={frame}
+              aria-valuetext={'Frame '+frame+' of '+totalFrames}
+              onChange={event => seek(event.currentTarget.valueAsNumber - 1)} />
+            <output>{frame} / {totalFrames}</output>
             <button type="button" aria-label="Double playback speed" aria-pressed={fast} onClick={() => setFast(!fast)}>{fast ? '2×' : '1×'}</button>
             {mode === 'film' && session.motion && <button type="button" className="film-follow"
               aria-pressed={follow} onClick={() => setFollow(!follow)}>Follow</button>}
           </div>
-          <p>{entry ? entry.pieceName+' · '+(routine(entry) ? 'Move' : describe(entry))+' · '+pct(entry.cumulativeProb) : 'Starting formation'}</p>
+          <p>{entry ? entry.pieceName+' · '+(routine(entry) ? 'Move' : describe(entry))+' · '+pct(entry.cumulativeProb) : mode === 'routes' ? 'Press Replay or drag the slider to follow the play.' : 'Starting formation'}</p>
         </>
       )}
     </section>

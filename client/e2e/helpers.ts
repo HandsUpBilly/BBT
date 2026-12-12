@@ -63,7 +63,9 @@ export async function signInAsGuest(page: Page, playerName: string): Promise<voi
  * geometry under test is the geometry a player actually gets.
  */
 export async function startGame(page: Page, playerName = 'E2E Tester'): Promise<void> {
-  await page.goto('/');
+  // This helper exercises the Classic series picker and layout. Stadium
+  // has its own tutorial entry and dedicated default-view coverage.
+  await page.goto('/?view=classic');
 
   await signInAsGuest(page, playerName);
 
@@ -92,8 +94,9 @@ export async function startScenario(
   page: Page,
   scenarioName: string | RegExp,
   playerName = 'E2E Tester',
+  view?: 'classic' | 'stadium',
 ): Promise<void> {
-  await page.goto('/');
+  await page.goto(view ? '/?view=' + view : '/');
 
   await signInAsGuest(page, playerName);
 
