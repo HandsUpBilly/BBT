@@ -294,7 +294,7 @@ export function AdminStatistics({ idToken, onBack }: Props) {
             </dl>
           </section>
 
-          <AdminLogins idToken={idToken} />
+          <AdminLogins idToken={idToken} refreshKey={refreshKey} />
         </>
       )}
     </section>

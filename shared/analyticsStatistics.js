@@ -48,6 +48,16 @@ function growth(sessions, logins, now, days) {
   const current = empty();
   const previous = empty();
   const bucket = time => time > now || !(time > start) ? null : time > boundary ? current : previous;
+  const steps = days < 1 ? 12 : days === 1 ? 24 : days;
+  const interval = duration / steps;
+  const history = Array.from({ length: steps }, (_, i) => ({
+    end: boundary + (i + 1) * interval,
+    visits: 0, newVisitors: 0, newPlayers: 0, logins: 0, starts: 0, completed: 0,
+  }));
+  function mark(time, key, amount = 1) {
+    if (time > boundary && time <= now) history[Math.ceil((time - boundary) / interval) - 1][key] += amount;
+  }
+  let undatedLogins = 0;
   let firstVisit = Infinity;
   let unknown = 0;
   for (const session of sessions) {
@@ -56,6 +66,8 @@ function growth(sessions, logins, now, days) {
     if (session.visitor) {
       firstVisit = Math.min(firstVisit, time);
       if (period) {
+        mark(time, 'visits');
+        if (session.visitor === 'new') mark(time, 'newVisitors');
         period.visits++;
         if (session.visitor === 'new') period.newVisitors++;
         if (period === current && session.visitor === 'unknown') unknown++;
@@ -65,10 +77,14 @@ function growth(sessions, logins, now, days) {
     for (const attempt of session.attempts ?? []) {
       const opened = bucket(Date.parse(attempt.startedAt));
       if (opened) opened.starts++;
+      if (opened === current) mark(Date.parse(attempt.startedAt), 'starts');
       const active = bucket(Date.parse(attempt.engagedAt));
       if (active) played.add(active);
       const finished = bucket(Date.parse(attempt.endedAt));
-      if (finished && attempt.outcome === 'completed') finished.completed++;
+      if (finished && attempt.outcome === 'completed') {
+        finished.completed++;
+        mark(Date.parse(attempt.endedAt), 'completed');
+      }
     }
     for (const active of played) active.engaged++;
   }
@@ -79,6 +95,7 @@ function growth(sessions, logins, now, days) {
     const last = Date.parse(entry.lastLoginAt);
     const debut = bucket(first);
     if (debut) debut.newPlayers++;
+    mark(first, 'newPlayers');
     const seen = new Set();
     let known = 0;
     function count(time, amount) {
@@ -86,6 +103,7 @@ function growth(sessions, logins, now, days) {
       const period = bucket(time);
       if (!period) return;
       period.logins += amount;
+      mark(time, 'logins', amount);
       seen.add(period);
     }
     count(first, 1);
@@ -100,8 +118,10 @@ function growth(sessions, logins, now, days) {
     // repeats can only precede the earliest retained repeat.
     const missing = entry.loginCount - known;
     if (missing > 0 && earliestKnown > start) {
-      if (first > boundary && last <= now) current.logins += missing;
-      else if (first > start && last <= boundary) previous.logins += missing;
+      if (first > boundary && last <= now) {
+        current.logins += missing;
+        undatedLogins += missing;
+      } else if (first > start && last <= boundary) previous.logins += missing;
       else {
         if (earliestKnown > boundary) incomplete = true;
         incompletePrevious = true;
@@ -110,7 +130,7 @@ function growth(sessions, logins, now, days) {
     for (const period of seen) period.players++;
   }
   return {
-    days, current, previous, unknown, loginsAvailable: Array.isArray(logins),
+    days, current, previous, history, interval, undatedLogins, unknown, loginsAvailable: Array.isArray(logins),
     incomplete, incompletePrevious,
     visitsSince: Number.isFinite(firstVisit) ? new Date(firstVisit).toISOString() : null,
     visitsPartial: firstVisit > boundary, visitsComparable: firstVisit <= start,
@@ -200,7 +220,7 @@ export function buildEngagementAnalytics({ sessions, logins, generatedAt, window
 
   return {
     generatedAt: nowIso,
-    growth: [1, 7, 30].map(days => growth(retained, logins, now, days)),
+    growth: [1, 7, 30, 1 / 24].map(days => growth(retained, logins, now, days)),
     windowDays,
     periodStart: new Date(start).toISOString(),
     periodEnd: new Date(now).toISOString(),
