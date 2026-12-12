@@ -70,3 +70,11 @@ test('legacy logins show a lower bound only where repeat dates are missing', () 
   assert.equal(week.current.logins, 9);
   assert.equal(week.incomplete, false);
 });
+
+test('missing login storage differs from an empty login list', () => {
+  const unavailable = buildEngagementAnalytics({ sessions: [] });
+  const empty = buildEngagementAnalytics({ sessions: [], logins: [] });
+  assert.equal(unavailable.growth[0].loginsAvailable, false);
+  assert.equal(empty.growth[0].loginsAvailable, true);
+  assert.equal(empty.growth[0].current.logins, 0);
+});
