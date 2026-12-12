@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { AdminLoginEntry } from '../../../shared/loginTracking.js';
 import { fetchPlayerLogins, updateLoginAdmin } from './editorApi';
 
-interface Props { idToken: string | null }
+interface Props { idToken: string | null; refreshKey?: number }
 
 type SortKey = 'name' | 'first' | 'last' | 'count';
 type SortDirection = 'ascending' | 'descending';
@@ -40,7 +40,7 @@ function downloadLoginsCsv(entries: AdminLoginEntry[]): void {
   URL.revokeObjectURL(url);
 }
 
-export function AdminLogins({ idToken }: Props) {
+export function AdminLogins({ idToken, refreshKey }: Props) {
   const [entries, setEntries] = useState<AdminLoginEntry[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>();
@@ -64,7 +64,7 @@ export function AdminLogins({ idToken }: Props) {
   useEffect(() => {
     const timer = window.setTimeout(() => { void load(); }, 0);
     return () => window.clearTimeout(timer);
-  }, [load]);
+  }, [load, refreshKey]);
 
   const toggleSort = (nextKey: SortKey) => {
     if (nextKey === sortKey) {

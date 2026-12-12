@@ -89,11 +89,72 @@ const metrics = [
   ['players', 'Distinct players'], ['engaged', 'Active sessions'], ['starts', 'Puzzles started'], ['completed', 'Puzzles finished'],
 ] as const;
 
+const series = {
+  newPlayers: 'New players', visits: 'Visits', newVisitors: 'New visitors',
+  logins: 'Logins', starts: 'Puzzles started', completed: 'Puzzles finished',
+};
+
+function ActivityHistory({ period }: { period: GrowthPeriod }) {
+  const [metric, setMetric] = useState<keyof typeof series>(period.loginsAvailable ? 'newPlayers' : 'starts');
+  const [selected, setSelected] = useState<number>();
+  const { history, interval, visitsSince } = period;
+  const traffic = metric === 'visits' || metric === 'newVisitors';
+  const since = traffic ? Date.parse(visitsSince ?? '') : -Infinity;
+  const values = history.map(point => point[metric]);
+  const peak = Math.max(...values);
+  const index = selected ?? values.lastIndexOf(peak);
+  const stamp = (time: number) => new Date(time).toLocaleString(undefined, {
+    ...(period.days > 1 ? { month: 'short', day: 'numeric' } as const : {}),
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  });
+  const end = history[index].end;
+  const slot = (i: number) => {
+    if (traffic && !(history[i].end >= since)) return 'No tracking';
+    return number(values[i]) + (history[i].end - interval < since ? ' (partial)' : '');
+  };
+  const intervalLabel = period.days < 1 ? '5 min' : period.days === 1 ? 'hour' : 'day';
+  const description = stamp(end - interval) + ' – ' + stamp(end) + ' · ' + slot(index);
+  return (
+    <section className="growth-history" aria-label="Activity over time">
+      <header>
+        <select aria-label="Chart metric" value={metric} onChange={event => {
+          setMetric(event.target.value as keyof typeof series);
+          setSelected(undefined);
+        }}>
+          {Object.entries(series).map(([key, title]) => <option key={key} value={key}
+            disabled={!period.loginsAvailable && (key === 'logins' || key === 'newPlayers')}>{title}</option>)}
+        </select>
+        <div className="growth-history__value">
+          <span>{peak > 0 && values[index] === peak ? 'Peak' : 'Selected'} · per {intervalLabel}</span>
+          <strong>{description}</strong>
+        </div>
+      </header>
+      <div className="growth-history__plot">
+        {history.map((point, i) => (
+          <div key={point.end} aria-hidden="true" className={i === index ? 'is-selected' : ''}
+            data-missing={traffic && !(point.end >= since)}>
+            <i style={{ height: (peak ? values[i] / peak * 100 : 0) + '%' }} />
+          </div>
+        ))}
+        <input type="range" min={0} max={values.length - 1} value={index}
+          aria-label="Inspect activity interval" aria-valuetext={description}
+          onChange={event => setSelected(Number(event.target.value))} />
+      </div>
+      <div className="growth-history__axis"><span>{stamp(history[0].end - interval)}</span>
+        <span>{stamp(history[history.length - 1].end)}</span></div>
+      <p>Tap or drag across the bars for exact counts. Times are local.</p>
+      {traffic && period.visitsPartial && <p>Striped intervals predate visit tracking.</p>}
+      {metric === 'logins' && (period.incomplete || period.undatedLogins > 0) &&
+        <p>Only logins with known times appear in the chart. Older repeat logins may be missing.</p>}
+    </section>
+  );
+}
+
 function Growth({ periods, generatedAt }: { periods: GrowthPeriod[]; generatedAt: string }) {
   const [days, setDays] = useState(1);
   const period = periods.find(row => row.days === days);
   if (!period) return null;
-  const range = (length: number) => length === 1 ? '24 hours' : length + ' days';
+  const range = (length: number) => length < 1 ? '1 hour' : length === 1 ? '24 hours' : length + ' days';
   const { current, previous } = period;
   return (
     <section className="growth" aria-label="Player growth">
@@ -102,7 +163,7 @@ function Growth({ periods, generatedAt }: { periods: GrowthPeriod[]; generatedAt
           <p>Last {range(days)} vs previous {range(days)} · Updated {new Date(generatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
         </div>
         <div role="group" aria-label="Growth period">
-          {periods.map(row => <button key={row.days} type="button" aria-pressed={days === row.days}
+          {[...periods].sort((a, b) => a.days - b.days).map(row => <button key={row.days} type="button" aria-pressed={days === row.days}
             onClick={() => setDays(row.days)}>{range(row.days)}</button>)}
         </div>
       </header>
@@ -136,12 +197,19 @@ function Growth({ periods, generatedAt }: { periods: GrowthPeriod[]; generatedAt
           );
         })}
       </div>
+      {period.loginsAvailable && current.players > 0 && (
+        <div className="growth-mix">
+          <div><b>{number(current.newPlayers)} new</b><span>{number(current.players - current.newPlayers)} returning</span></div>
+          <div aria-hidden="true"><i style={{ width: (current.newPlayers / current.players * 100) + '%' }} /></div>
+        </div>
+      )}
+      {!!period.history?.length && <ActivityHistory key={days} period={period} />}
       {period.visitsSince && !period.visitsComparable && <p>Visit tracking started {new Date(period.visitsSince).toLocaleString()}. Comparisons appear after two full periods.</p>}
       <details>
         <summary>How these numbers are counted</summary>
         <p>A visit is one browser tab session, renewed after 30 minutes of inactivity. New visitors are estimated from browsers without previous local game analytics. Clearing storage or changing devices can count someone again. {number(period.unknown)} visits had unknown browser history.</p>
         <p>Logins include guests and restored profiles on each game load. Distinct players count each signed-in account or guest name once. New players logged in for the first time. Older records may lack repeat login dates. A plus after a count means it is a minimum.</p>
-        <p>Active sessions include a gameplay action. Starts and finishes count attempts, including repeat plays. These anonymous activity totals are independent of login records.</p>
+        <p>Returning players first logged in before this period. Active sessions include a gameplay action. Starts and finishes count attempts, including repeat plays. These anonymous activity totals are independent of login records.</p>
       </details>
     </section>
   );

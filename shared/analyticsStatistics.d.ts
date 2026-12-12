@@ -2,6 +2,9 @@ import type { AnalyticsSession } from './analyticsValidation.js';
 export type GrowthCounts = Record<'visits' | 'newVisitors' | 'logins' | 'players' | 'newPlayers' | 'starts' | 'engaged' | 'completed', number>;
 export interface GrowthPeriod {
   days: number;
+  interval: number;
+  history: Array<Pick<GrowthCounts, 'visits' | 'newVisitors' | 'newPlayers' | 'logins' | 'starts' | 'completed'> & { end: number }>;
+  undatedLogins: number;
   current: GrowthCounts;
   previous: GrowthCounts;
   visitsSince: string | null;
