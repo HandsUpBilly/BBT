@@ -35,6 +35,7 @@ const reloadOnRulesUpdate = (): Plugin => ({
 export default defineConfig({
   plugins: [react(), reloadOnRulesUpdate()],
   define: {
+    __BBT_IMAGE_CDN__: JSON.stringify(process.env.NETLIFY === 'true'),
     __BBT_VERSION__: JSON.stringify(
       deploymentVersion(version, process.env.VITE_APP_VERSION),
     ),

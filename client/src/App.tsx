@@ -92,6 +92,7 @@ import './App.css';
 import './PlaybookTheme.css';
 import { usePresentation, type Presentation } from './stadium/usePresentation';
 import { ViewSwitch } from './stadium/ViewSwitch';
+import { StadiumArt } from './stadium/StadiumHome';
 import { Touchline } from './stadium/Touchline';
 import './stadium/Stadium.css';
 import './stadium/Table.css';
@@ -218,6 +219,7 @@ function IdentityGate({
     <div className="identity-gate">
       <ViewSwitch display={display} />
       <div className="identity-gate__shell">
+        {display.stadium && <StadiumArt />}
         <h1 className="identity-gate__title">Turn 16</h1>
         <div className="identity-gate__panel">
           {display.stadium && (

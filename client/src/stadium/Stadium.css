@@ -100,8 +100,7 @@
   align-items: center;
   width: 100%;
   min-height: clamp(365px, 36vw, 570px);
-  background: linear-gradient(90deg, #040e0df5, #06141288 31%, transparent 57%),
-    url('./stadium.png') center 40% / cover no-repeat, #061412;
+  background: #061412;
   isolation: isolate;
   overflow: hidden;
 }
@@ -109,15 +108,25 @@
   min-height: max(70dvh, 470px);
   border: 0;
   box-shadow: none;
-  background-position: center, 68% center;
 }
+.stadium-art {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+}
+.identity-gate__shell .stadium-art { object-position: 68% center; }
 .app[data-stadium] .identity-gate__shell::after, .stadium-hero::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(0deg, #071110a6, transparent 22%);
+  background: linear-gradient(0deg, #071110a6, transparent 22%),
+    linear-gradient(90deg, #040e0df5, #06141288 31%, transparent 57%);
 }
 .app[data-stadium] .identity-gate__panel, .stadium-hero__copy {
   position: relative;
@@ -308,9 +317,14 @@
     align-items: flex-end;
     min-height: 0;
     padding-top: min(48vw, 284px);
-    background:
-      linear-gradient(0deg, #081513 0 calc(100% - min(46vw, 277px)), transparent calc(100% - min(24vw, 165px))),
-      url('./stadium.png') 89% 0 / auto min(54vw, 330px) no-repeat, #081513;
+    background: #081513;
+  }
+  .app[data-stadium] .stadium-art {
+    height: min(54vw, 330px);
+    object-position: 89% center;
+  }
+  .app[data-stadium] .identity-gate__shell::after, .stadium-hero::after {
+    background: linear-gradient(0deg, #081513 0 calc(100% - min(46vw, 277px)), transparent calc(100% - min(24vw, 165px)));
   }
   .app[data-stadium] .identity-gate__shell { margin-top: 78px; }
   .app[data-stadium] .identity-gate__panel, .app[data-stadium] .stadium-hero__copy {

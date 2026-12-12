@@ -1,6 +1,24 @@
 import { useId } from 'react';
 import type { Scenario, SeriesDefinition } from '../types';
 import { teamPluralLabel } from '../teamPresentation';
+import art from './stadium.png';
+
+// Only mount the image in Stadium. Netlify can negotiate compressed formats
+// and widths. Local/static builds and failed transformations use the original.
+export function StadiumArt() {
+  const sources = typeof __BBT_IMAGE_CDN__ !== 'undefined' && __BBT_IMAGE_CDN__
+    ? [720, 1080, 1440, 1984].map(width =>
+      '/.netlify/images?url=' + encodeURIComponent(art) + '&w=' + width + '&q=84 ' + width + 'w',
+    ).join(', ') : undefined;
+  return (
+    <img className="stadium-art" alt="" src={art} srcSet={sources}
+      sizes={sources ? '(max-width: 760px) 135vw, 100vw' : undefined}
+      fetchPriority="high" draggable={false}
+      onError={event => {
+        if (event.currentTarget.hasAttribute('srcset')) event.currentTarget.removeAttribute('srcset');
+      }} />
+  );
+}
 
 interface HeroProps {
   series: SeriesDefinition[];
@@ -14,10 +32,11 @@ export function StadiumHero({ series, onStart, onHelp }: HeroProps) {
   );
   return (
     <section className="stadium-hero">
+      <StadiumArt />
       <div className="stadium-hero__copy">
         <p className="stadium-kicker">One-turn football puzzles</p>
         <h1>The last <em>drive</em></h1>
-        <p className="stadium-intro">Every roll costs you odds. Find the safest sequence of moves to finish the job in one turn.</p>
+        <p className="stadium-intro">One turn left. Can you find the route with the best odds?</p>
         <div className="stadium-hero__actions">
           {tutorial && (
             <button type="button" className="btn btn--primary" onClick={() => onStart(tutorial)}>
