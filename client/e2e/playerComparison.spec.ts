@@ -15,7 +15,7 @@ test.describe('two-player comparison', () => {
   test.beforeEach(async ({ page }) => {
     test.skip(!(await canHover(page)), 'the comparison is driven by hover');
     test.skip(await isCompact(page), 'the side rail is the wide layout');
-    await startScenario(page, 'Loose Ball on the Goal Line');
+    await startScenario(page, 'Things are getting serious');
   });
 
   /** Declares a Block on the human already in contact at 7F. */

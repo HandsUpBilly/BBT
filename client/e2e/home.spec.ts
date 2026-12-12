@@ -73,12 +73,17 @@ test.describe('home account controls', () => {
     await expect(page.getByText('The final puzzle from the tutorial, with every action available.')).toBeVisible();
     expect(await hasHorizontalOverflow(page)).toBe(false);
 
+    const tiles = page.locator('.challenge-tile');
+    const total = await tiles.count();
+    const special = tiles.filter({ hasText: 'The Broken Crown' });
+    await expect(special).toBeVisible();
     await page.getByRole('button', { name: 'Specials' }).click();
-    await expect(page.getByText('No special matches are available yet.')).toBeVisible();
-    await expect(page.locator('.challenge-tile')).toHaveCount(0);
+    await expect(special).toBeVisible();
+    await expect(page.getByText('From the tutorial', { exact: true })).toHaveCount(0);
+    expect(await tiles.count()).toBeLessThan(total);
 
     await page.getByRole('button', { name: 'All matches' }).click();
-    await expect(page.locator('.challenge-tile')).toHaveCount(1);
+    await expect(tiles).toHaveCount(total);
   });
 
   test('the wide hero preserves the artwork proportions', async ({ page }) => {
@@ -101,7 +106,7 @@ test.describe('home account controls', () => {
   });
 
   test('the archive footer stays at the bottom of the page', async ({ page }) => {
-    await page.getByRole('button', { name: 'Rankings' }).click();
+    await page.locator('.series-row').first().getByRole('button', { name: 'Rankings' }).click();
     await page.locator('.leaderboard').waitFor({ state: 'visible' });
 
     expectFooterAtPageBottom(await footerPlacement(page));

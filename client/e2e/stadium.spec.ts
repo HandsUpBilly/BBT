@@ -6,6 +6,29 @@ async function toggle(page: Page, name: string) {
   await page.getByRole('menuitem', { name, exact: true }).click();
 }
 
+test('Stadium fills a phone screen without pushing login below the fold', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const hero = page.locator('[data-stadium] .identity-gate__shell');
+  const login = page.getByRole('button', { name: 'Log in', exact: true });
+  const toggle = page.getByRole('group', { name: 'Interface' });
+  for (const [width, height] of [[320, 568], [390, 844], [430, 932], [844, 390], [568, 320]]) {
+    await page.setViewportSize({ width, height });
+    // WebKit can retain the preceding viewport's dynamic height for the
+    // first layout after resizing. Check each cold visit at its device size.
+    await page.goto('/');
+    await expect.poll(async () => Math.abs((await boxOf(hero)).height - height)).toBeLessThan(1);
+    const bounds = await boxOf(hero);
+    expect(Math.abs(bounds.top)).toBeLessThan(1);
+    expect(Math.abs(bounds.width - width)).toBeLessThan(1);
+    const artwork = await boxOf(hero.locator('.stadium-art'));
+    expect(artwork.top).toBeCloseTo(0, 0);
+    expect(artwork.height).toBeGreaterThan(height * .55);
+    await expect(toggle).toBeInViewport({ ratio: .99 });
+    await expect(login).toBeInViewport({ ratio: .99 });
+    expect(await hasHorizontalOverflow(page)).toBe(false);
+  }
+});
+
 test('Stadium default, saved preference, temporary links and Free Play', async ({ page }) => {
   await page.goto('/');
   const selector = page.getByRole('group', { name: 'Interface' });
@@ -251,15 +274,15 @@ test('Stadium block preview keeps outcome odds and actions reachable', async ({ 
   await expect(playerName).toBeVisible();
   expect(await playerName.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   const block = page.locator('.piece-menu__item', { hasText: 'Block' });
-  await block.locator('input').check({ force: true });
+  // Stay on the keyboard throughout. A synthetic mouse click on the
+  // floating menu leaves a pointer over the pitch as the menu closes.
+  await block.locator('input').press('Space');
   await expect(block.locator('input')).toBeChecked();
   await page.locator('.piece-menu__confirm').press('Enter');
   const target = page.locator('.square[data-square="6F"]');
   await expect(target).toHaveClass(/square--block-target/);
   const boardBeforeComparison = await boxOf(page.locator('.pitch__grid'));
-  // Move off the picker and onto the target after the picker restores focus.
   await expect(page.locator('.piece-menu')).toHaveCount(0);
-  await page.locator('.square[data-square="7F"]').focus();
   await target.focus();
   await expect(target).toBeFocused();
   const sheet = page.locator('.info-sheet');
@@ -277,7 +300,7 @@ test('Stadium block preview keeps outcome odds and actions reachable', async ({ 
     }));
     expect(Math.abs(stats[0].top - stats[1].top)).toBeLessThan(1);
   }
-  await target.click({ force: true });
+  await target.press('Enter');
   const preview = page.locator('.block-split');
   const play = preview.getByRole('button', { name: 'Play outcomes' });
   await expect(play).toBeVisible({ timeout: 30_000 });
