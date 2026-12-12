@@ -116,7 +116,7 @@ export function Leaderboard({ scenario, onBack, highlightId, initialEntries, onE
                       onClick={event => { event.stopPropagation(); onRowClick(e); }}>
                       {e.name}
                     </button>
-                  ) : <span>{e.name}</span>
+                  ) : <span>{e.name}</span>}
                   {e.profile?.country && <span className="lb-table__country">{e.profile.country}</span>}
                 </td>
                 <td className="lb-table__prob">{pct(e.probability)}</td>
