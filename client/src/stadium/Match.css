@@ -1,3 +1,96 @@
+/* Keep the pitch available after a split. Full ancestry remains accessible
+   as numbered rows, without a sticky column covering the result controls. */
+.app--compact[data-stadium] .branch-strip {
+  width: 100%;
+  padding: 4px;
+  gap: 5px;
+  background: #0d201f;
+}
+.universe-switch {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  font: 600 .96rem/1.12 var(--font-display);
+}
+.universe-switch button {
+  min-height: 44px;
+  min-width: 0;
+  padding: 5px clamp(6px, 2vw, 14px);
+  border-radius: 5px;
+  font: inherit;
+  color: #ffdb96;
+  background: #352b1a;
+  border: 1px solid #886636;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.universe-switch button:last-child {
+  background: #193b33;
+  color: #c6f6df;
+  border-color: #477465;
+}
+.universe-switch div { min-width: 0; text-align: center; overflow-wrap: anywhere; }
+.universe-switch strong { display: block; color: #fff5da; }
+.universe-switch div span { color: #bdd6ca; font: 500 .8rem/1.15 var(--font-body); }
+.app--compact[data-stadium] .branch-strip__header {
+  flex-wrap: wrap;
+  white-space: normal;
+  gap: 4px 10px;
+  padding-inline: 4px;
+}
+.app--compact[data-stadium] .branch-strip__dead { color: #b6cbc3; }
+.app--compact[data-stadium] .branch-tree-nav__filters { margin: 0; justify-content: flex-start; }
+.app--compact[data-stadium] .branch-tree-nav__filter { min-height: 44px; font-size: .84rem; }
+.app--compact[data-stadium] .branch-tree-nav__toolbar:has(.branch-tree-nav__filters:empty) { display: none; }
+.app--compact[data-stadium] .branch-tree-nav__scroll {
+  max-height: clamp(160px, 40dvh, 360px);
+  overscroll-behavior: contain;
+}
+.app--compact[data-stadium] .branch-tree-strips { width: 100%; }
+.app--compact[data-stadium] .branch-strip-row {
+  display: block;
+  padding: 4px;
+}
+.app--compact[data-stadium] .branch-strip-row__label {
+  position: static;
+  padding: 4px 2px 8px;
+  gap: 4px;
+}
+.app--compact[data-stadium] .branch-strip-row__matchup { display: flex; align-items: center; justify-content: space-between; }
+.app--compact[data-stadium] .branch-strip-row__players { display: flex; align-items: baseline; gap: 4px; flex-wrap: wrap; }
+.app--compact[data-stadium] .branch-strip-row__players strong { font-size: .82rem; max-width: 100%; }
+.app--compact[data-stadium] .branch-strip-row__dice-count { flex: none; font-size: .75rem; }
+.app--compact[data-stadium] :is(.branch-strip-row__content, .branch-strip-row__states) {
+  /* Bound the desktop grid's inline pixel widths to the phone. */
+  max-width: 100%;
+}
+.app--compact[data-stadium] .branch-strip-row__guides,
+.app--compact[data-stadium] .branch-strip-state::before { display: none; }
+.app--compact[data-stadium] .branch-strip-row__states { display: flex; flex-direction: column; }
+.app--compact[data-stadium] .branch-strip-state__actions { width: 100%; height: auto; }
+.app--compact[data-stadium] .branch-chip {
+  min-width: 0;
+  min-height: 50px;
+  padding: 4px 6px;
+  grid-template-areas: "dice dice weight" "number status status";
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 2px;
+  align-items: center;
+}
+.app--compact[data-stadium] .branch-chip__dice { min-width: 0; width: auto; gap: 2px; }
+.app--compact[data-stadium] .branch-chip__number { display: inline; color: #ffdb96; grid-area: number; overflow-wrap: anywhere; justify-self: start; font-size: .8rem; }
+.app--compact[data-stadium] .branch-chip__status { justify-self: end; font-size: .68rem; letter-spacing: 0; }
+.app--compact[data-stadium] .branch-chip__die.block-dice-graphic { flex-basis: 22px; width: 22px; height: 22px; }
+.app--compact[data-stadium] .branch-chip__die .block-die-icon { width: 22px !important; height: 22px !important; }
+.app--compact[data-stadium] :is(.branch-chip__rewind,.branch-chip__concede) { flex-basis: 44px; }
+.app--compact[data-stadium] .branch-chip__reset { flex-basis: 50px; padding: 3px; }
+@media (orientation: portrait) {
+  .app.app--compact.app--game[data-stadium] .branch-strip + .game-area {
+    min-height: clamp(355px, calc(100dvh - 255px), 575px);
+  }
+}
+
 /* The lights sit outside the grid and never cover a square or take focus. */
 .app--game[data-stadium] .game-area {
   --rail: clamp(218px, 18vw, 280px);
