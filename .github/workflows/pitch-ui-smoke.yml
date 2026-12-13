@@ -9,6 +9,7 @@ on:
       - 'client/src/stadium/**'
       - 'client/e2e/stadium.spec.ts'
       - 'client/e2e/pitchSplitNavigation.spec.ts'
+      - 'client/e2e/coaching.spec.ts'
       - '.github/workflows/pitch-ui-smoke.yml'
   workflow_dispatch:
 
@@ -30,4 +31,4 @@ jobs:
       - name: Install browser dependencies
         run: cd client && npx playwright install --with-deps chromium webkit
       - name: Verify split navigation and Stadium on desktop and iPhone
-        run: cd client && npx playwright test e2e/pitchSplitNavigation.spec.ts e2e/stadium.spec.ts --project=desktop --project=iphone-se
+        run: cd client && npx playwright test e2e/pitchSplitNavigation.spec.ts e2e/stadium.spec.ts e2e/coaching.spec.ts --project=desktop --project=iphone-se

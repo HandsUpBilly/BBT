@@ -975,7 +975,6 @@ export default function App() {
     // which player to show — including opponents, whose skills are exactly
     // what you need before deciding whether to block them.
     if (!hoverCapable) setHoveredPiece(piece);
-    if (compact) setMobileInfoOpen(true);
 
     // During handoff targeting, clicking a highlighted receiver stages it for confirmation.
     if (state.isHandoffTargeting) {
@@ -1115,7 +1114,6 @@ export default function App() {
 
   const dismissMenu = useCallback(() => {
     setPieceMenu(null);
-    if (compact) setMobileInfoOpen(true);
   }, [compact]);
 
   const handleSquareHover = useCallback((col: number, row: number, directHover = false) => {
@@ -1130,7 +1128,6 @@ export default function App() {
     const k = key({ col, row });
     const piece = state.pieces.find(p => key(p.position) === k);
     setHoveredPiece(piece ?? null);
-    if (compact && directHover && piece) setMobileInfoOpen(true);
   }, [hoverCapable, activeArmedMove, activeFinishedMove, hookSquareHover, state.pieces, compact]);
   const handleSquareLeave = useCallback((directHover = false) => {
     if (!hoverCapable && !directHover) return;

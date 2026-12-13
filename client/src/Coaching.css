@@ -23,7 +23,6 @@
 .app--compact.app--game .game-area { min-height: 200px !important; flex: 1 1 0; }
 .app--compact.app--game .stadium-thumbs { display: flex; flex-wrap: wrap; }
 .app--compact.app--game .info-sheet:not(.info-sheet--open) { flex-basis: 44px; }
-.app--compact.app--game .info-sheet:not(:has(.panel__stats)) { display: none; }
 .app--compact.app--game .stadium-seats { display: none; }
 .app--compact.app--game .pitch-wrapper { min-height: 180px; overscroll-behavior: contain; }
 .app--compact.app--game .hud__status { font-size: 1rem; }
