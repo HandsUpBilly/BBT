@@ -2141,29 +2141,31 @@ export default function App() {
         {/* Two cards while a two-player action is being aimed. The rail
             scrolls rather than squeezing the board, and the cards go compact
             (see .side-col--comparing) so both usually fit without it. */}
-        <div className={`side-col side-col--right${comparisonPiece ? ' side-col--comparing' : ''}`}>
-          {!compact && universeNavigation}
-          {!compact && gameControls}
-          {display.stadium && !compact && (
-            <Touchline display={display} name={activeScenario?.name} state={state}
-              committed={lastCommittedProb} projected={liveProbPct}
-              onReplan={allowReplan ? replan : undefined} />
-          )}
-          {comparisonPiece ? (
-            <div
-              className="player-matchup"
-              role="group"
-              aria-label={`${inspectedPiece?.name ?? 'Acting player'} versus ${comparisonPiece.name}`}
-            >
-              <PlayerPanel piece={inspectedPiece} side="right" role="acting" />
-              <div className="player-matchup__divider" aria-hidden="true">VS</div>
-              <PlayerPanel piece={comparisonPiece} side="right" role="target" />
-            </div>
-          ) : (
-            <PlayerPanel piece={inspectedPiece ?? (display.stadium || !compact
-              ? state.pieces.find(piece => piece.hasBall) ?? state.pieces.find(piece => piece.team === state.activeTeam) ?? null
-              : null)} side="right" />
-          )}
+        <div className={compact ? 'sidebar-shell' : 'desktop-sidebar'}>
+          <div className={`side-col side-col--right${comparisonPiece ? ' side-col--comparing' : ''}`}>
+            {!compact && universeNavigation}
+            {!compact && gameControls}
+            {display.stadium && !compact && (
+              <Touchline display={display} name={activeScenario?.name} state={state}
+                committed={lastCommittedProb} projected={liveProbPct}
+                onReplan={allowReplan ? replan : undefined} />
+            )}
+            {comparisonPiece ? (
+              <div
+                className="player-matchup"
+                role="group"
+                aria-label={`${inspectedPiece?.name ?? 'Acting player'} versus ${comparisonPiece.name}`}
+              >
+                <PlayerPanel piece={inspectedPiece} side="right" role="acting" />
+                <div className="player-matchup__divider" aria-hidden="true">VS</div>
+                <PlayerPanel piece={comparisonPiece} side="right" role="target" />
+              </div>
+            ) : (
+              <PlayerPanel piece={inspectedPiece ?? (display.stadium || !compact
+                ? state.pieces.find(piece => piece.hasBall) ?? state.pieces.find(piece => piece.team === state.activeTeam) ?? null
+                : null)} side="right" />
+            )}
+          </div>
         </div>
 
       </div>
