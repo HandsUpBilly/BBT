@@ -1,10 +1,13 @@
 import { test, expect } from '@playwright/test';
-import { hasHorizontalOverflow, startScenario } from './helpers';
+import { hasHorizontalOverflow, startScenario, boxOf, isCompact } from './helpers';
 
 test.setTimeout(120_000);
 
 test('game tree switches universes without overlaying sibling boards', async ({ page }) => {
   await startScenario(page, /Loose Ball on the Goal Line|Things are getting serious/, 'Split Point Tester', 'classic');
+
+  const desktop = !(await isCompact(page));
+  const initialPitch = await boxOf(page.locator('.pitch__grid'));
 
   // Make the real first block in this drill. The board state is shared with
   // blockDialog.spec.ts, so both outcomes come from actual game data.
@@ -61,5 +64,31 @@ test('game tree switches universes without overlaying sibling boards', async ({ 
     if (number === original) await expect.poll(board).toEqual(originalBoard);
     else await expect.poll(board).not.toEqual(originalBoard);
     expect(await hasHorizontalOverflow(page)).toBe(false);
+  }
+  if (desktop) {
+    const stable = async () => {
+      const box = await boxOf(page.locator('.pitch__grid'));
+      for (const key of ['x', 'y', 'width', 'height'] as const) {
+        expect(Math.abs(box[key] - initialPitch[key]), `tree changed pitch ${key}`).toBeLessThanOrEqual(0.5);
+      }
+    };
+    await stable();
+    await page.getByRole('button', { name: 'Collapse game tree', exact: true }).click();
+    await expect(page.locator('.universe-switch')).toContainText('Universe');
+    await stable();
+    await page.getByRole('button', { name: 'Expand game tree', exact: true }).click();
+    await stable();
+    // Stress the real rendered tree's containment with many additional rows.
+    // This checks layout growth, not rules-engine branching semantics.
+    const scroll = page.locator('.branch-tree-nav__scroll');
+    await scroll.evaluate(element => {
+      const rows = element.querySelector('.branch-tree-strips')!;
+      const row = rows.firstElementChild!;
+      for (let i = 0; i < 20; i++) rows.appendChild(row.cloneNode(true));
+      element.scrollTop = element.scrollHeight;
+    });
+    expect(await scroll.evaluate(el => el.scrollHeight > el.clientHeight && el.scrollTop > 0)).toBe(true);
+    await stable();
+    expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1)).toBe(true);
   }
 });

@@ -213,6 +213,12 @@
     "desktop | crowdPush.spec.ts | stadium: direct push must use the pitch before the crowd": {
       "status": "passed"
     },
+    "desktop | desktopWorkspace.spec.ts | classic desktop pitch stays fixed through action selection and cancellation": {
+      "status": "passed"
+    },
+    "desktop | desktopWorkspace.spec.ts | stadium desktop pitch stays fixed through action selection and cancellation": {
+      "status": "passed"
+    },
     "desktop | editorWorkflow.spec.ts | editor preserves a rejected draft and separates save from confirmed publish": {
       "status": "passed"
     },
@@ -419,6 +425,12 @@
     "desktop-firefox | coaching.spec.ts | movement drill teaches preview and confirmation, explains the result and permits another route": {
       "status": "passed"
     },
+    "desktop-firefox | desktopWorkspace.spec.ts | classic desktop pitch stays fixed through action selection and cancellation": {
+      "status": "passed"
+    },
+    "desktop-firefox | desktopWorkspace.spec.ts | stadium desktop pitch stays fixed through action selection and cancellation": {
+      "status": "passed"
+    },
     "desktop-firefox | helpScreen.spec.ts | Help & rules illustrates Parallel Universes without overflowing the phone": {
       "status": "passed"
     },
@@ -535,6 +547,12 @@
     "desktop-touch | blockDialog.spec.ts | explains the dice and fits every supported viewport": {
       "status": "passed"
     },
+    "desktop-touch | desktopWorkspace.spec.ts | classic desktop pitch stays fixed through action selection and cancellation": {
+      "status": "passed"
+    },
+    "desktop-touch | desktopWorkspace.spec.ts | stadium desktop pitch stays fixed through action selection and cancellation": {
+      "status": "passed"
+    },
     "desktop-touch | home.spec.ts | @smoke the guest alias form gives the name field useful writing room": {
       "status": "passed"
     },
@@ -642,6 +660,12 @@
       "status": "passed"
     },
     "desktop-webkit | coaching.spec.ts | movement drill teaches preview and confirmation, explains the result and permits another route": {
+      "status": "passed"
+    },
+    "desktop-webkit | desktopWorkspace.spec.ts | classic desktop pitch stays fixed through action selection and cancellation": {
+      "status": "passed"
+    },
+    "desktop-webkit | desktopWorkspace.spec.ts | stadium desktop pitch stays fixed through action selection and cancellation": {
       "status": "passed"
     },
     "desktop-webkit | helpScreen.spec.ts | Help & rules illustrates Parallel Universes without overflowing the phone": {
