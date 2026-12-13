@@ -55,6 +55,14 @@ probability against a whole-policy score.
 Test with `cd client && npx playwright test e2e/stadium.spec.ts
 --project=desktop --project=iphone-se`.
 
+## Button shapes
+
+Text action controls use the shared `--radius-button` token (5px) in Classic
+and Stadium, including universe filters, replay, help tabs, dialogs and admin
+controls. Joined universe actions keep square internal seams and use the same
+radius on their outer corners. Keep circular icon-only pitch controls, player
+tokens and avatars separate from this button treatment.
+
 ## App Modes
 
 `AppMode` lives in `types.ts`.
