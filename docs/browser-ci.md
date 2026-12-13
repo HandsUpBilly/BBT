@@ -1,7 +1,10 @@
 # Browser CI and release qualification
 
 The full suite is sharded into sixteen jobs across eleven Playwright projects.
-Each job runs two workers; at most eight shard jobs run concurrently. Chromium,
+WebKit jobs run one worker; Chromium and Firefox jobs run two. At most eight
+shard jobs run concurrently. This isolates WebKit after a repeated round stopped
+producing frames during a home-page animation with two concurrent workers.
+No assertion, action timeout or retry policy is relaxed. Chromium,
 WebKit and Firefox are installed only where required. This is browser emulation,
 not evidence of a physical iOS Safari run.
 

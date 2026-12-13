@@ -68,7 +68,8 @@ jobs:
           CI: 'true'
           PROJECT: ${{ matrix.project }}
           SHARD: ${{ matrix.shard }}
-        run: npm run test:e2e:full -- --project="$PROJECT" --shard="$SHARD" --workers=2
+          WORKERS: ${{ matrix.engine == 'webkit' && 1 || 2 }}
+        run: npm run test:e2e:full -- --project="$PROJECT" --shard="$SHARD" --workers="$WORKERS"
       - name: Upload browser results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

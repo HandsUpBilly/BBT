@@ -8,7 +8,7 @@ export default defineConfig({
   testDir: './deployment',
   retries: 0,
   forbidOnly: true,
-  workers: 2,
+  workers: 1,
   timeout: 45_000,
   reporter: [['line'], ['html', { outputFolder: 'deployment-report', open: 'never' }]],
   use: { baseURL, trace: 'retain-on-failure', screenshot: 'only-on-failure', video: 'retain-on-failure' },
