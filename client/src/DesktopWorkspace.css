@@ -22,13 +22,22 @@
   min-height: 0;
   height: 100%;
 }
-.app.app--game:not(.app--compact) .side-col--right {
+.sidebar-shell { display: contents; }
+.app--game:not(.app--compact) .desktop-sidebar {
   width: var(--rail);
+  flex: 0 0 var(--rail);
   height: 100%;
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
+}
+.app.app--game:not(.app--compact) .side-col--right {
+  width: 100%;
+  height: auto;
+  min-height: 100%;
+  max-height: none;
+  overflow: visible;
 }
 .app--game:not(.app--compact) .side-col--right > * { flex-shrink: 0; }
 .app--game:not(.app--compact) .action-dock {

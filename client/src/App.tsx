@@ -2125,6 +2125,7 @@ export default function App() {
         {/* Two cards while a two-player action is being aimed. The rail
             scrolls rather than squeezing the board, and the cards go compact
             (see .side-col--comparing) so both usually fit without it. */}
+        <div className={compact ? 'sidebar-shell' : 'desktop-sidebar'}>
         <div className={`side-col side-col--right${comparisonPiece ? ' side-col--comparing' : ''}`}>
           {!compact && universeNavigation}
           {!compact && gameControls}
@@ -2148,6 +2149,7 @@ export default function App() {
               ? state.pieces.find(piece => piece.hasBall) ?? state.pieces.find(piece => piece.team === state.activeTeam) ?? null
               : null)} side="right" />
           )}
+        </div>
         </div>
 
       </div>
