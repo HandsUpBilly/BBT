@@ -45,7 +45,7 @@ test('block split can be revisited on pitch and switched by dice outcome', async
   expect(box.bottom).toBeLessThanOrEqual(viewport.height + 1);
 
   const second = popover.locator('.pitch-split-point__choice').nth(1);
-  await second.click({ force: true });
+  await second.click();
   await expect(popover).toHaveCount(0);
 
   // Reopen at the original block location: the chosen universe is now active.
