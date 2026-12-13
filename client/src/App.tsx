@@ -2065,9 +2065,6 @@ export default function App() {
             pitchSurface={prefs.pitchSurface ?? 'grass'}
             showCoordinates={prefs.showCoordinates ?? true}
             teams={activeScenario?.teams}
-            branchGhosts={branchedBoards.ghosts}
-            branchTree={compact && display.stadium ? null : branchedBoards.tree}
-            onSelectBranch={branchedBoards.handleSelectBranch}
             moveDecision={crowdSurfTarget && crowdSurfPosition ? {
               position: crowdSurfPosition,
               probability: null,
