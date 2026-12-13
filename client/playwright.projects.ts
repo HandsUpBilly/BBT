@@ -38,7 +38,7 @@ const compactGeometry = /(?:layout|blockDialog|mobileControls)\.spec\.ts/;
 const sizeAndInput = /(?:layout|inputAndSize)\.spec\.ts/;
 const landscapeCoverage = /(?:layout|inputAndSize|mobileControls|actionLog|blockDialog|stadium|pitchSplitNavigation|coaching)\.spec\.ts/;
 const tabletCoverage = /(?:layout|inputAndSize|puzzleCreatorLayout)\.spec\.ts/;
-const surfaceCoverage = /(?:layout|inputAndSize|blockDialog|home)\.spec\.ts/;
+const surfaceCoverage = /(?:layout|inputAndSize|blockDialog|home|desktopWorkspace)\.spec\.ts/;
 const phoneOnly = /(?:touch|actionLog|mobileControls)\.spec\.ts/;
 
 /**
@@ -57,7 +57,7 @@ export const fullProjects: Projects = [
   },
   {
     name: 'iphone-se',
-    testIgnore: /playerComparison\.spec\.ts/,
+    testIgnore: /(?:playerComparison|desktopWorkspace)\.spec\.ts/,
     use: { ...devices['iPhone SE'] },
   },
   {
@@ -95,7 +95,7 @@ export const fullProjects: Projects = [
   },
   {
     name: 'iphone-large',
-    testIgnore: /playerComparison\.spec\.ts/,
+    testIgnore: /(?:playerComparison|desktopWorkspace)\.spec\.ts/,
     use: { ...devices['iPhone 14'], viewport: { width: 430, height: 932 }, contextOptions: { screen: { width: 430, height: 932 } }, deviceScaleFactor: 3 },
   },
   {
@@ -105,12 +105,12 @@ export const fullProjects: Projects = [
   },
   {
     name: 'desktop-webkit',
-    testMatch: /(?:home|stadium|pitchSplitNavigation|layout|settings|helpScreen|coaching)\.spec\.ts/,
+    testMatch: /(?:home|stadium|pitchSplitNavigation|layout|settings|helpScreen|coaching|desktopWorkspace)\.spec\.ts/,
     use: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 900 } },
   },
   {
     name: 'desktop-firefox',
-    testMatch: /(?:home|stadium|pitchSplitNavigation|layout|settings|helpScreen|coaching)\.spec\.ts/,
+    testMatch: /(?:home|stadium|pitchSplitNavigation|layout|settings|helpScreen|coaching|desktopWorkspace)\.spec\.ts/,
     use: { ...devices['Desktop Firefox'], viewport: { width: 1440, height: 900 } },
   },
 ];

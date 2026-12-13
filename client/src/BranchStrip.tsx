@@ -7,6 +7,7 @@ import './BranchStrip.css';
 
 interface Props {
   compact?: boolean;
+  collapsible?: boolean;
   branches: BranchStripEntry[];
   tree: BranchTreeBlockView | null;
   /** Probability lost to blocks that put the attacker down. */
@@ -206,11 +207,11 @@ function BlockMatchup({ block }: { block: BranchTreeBlockView }) {
 
 /** One block depth per row, with each Block's immediate outcomes kept compact. */
 export function BranchStrip({
-  branches, tree, deadWeight, score, spotlight = false, compact = false,
+  branches, tree, deadWeight, score, spotlight = false, compact = false, collapsible = false,
   onDismissSpotlight,
   onSelect, onReset, onResetToBranchPoint, onConcede,
 }: Props) {
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(collapsible);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const [hideNeedsAttention, setHideNeedsAttention] = useState(false);
@@ -228,9 +229,9 @@ export function BranchStrip({
   const completed = branches.filter(branch => branch.status === 'scored');
   const unresolved = branches.filter(branch => branch.status === 'authoring' || branch.status === 'needs-attention');
   const current = branches.find(branch => branch.isViewed);
-  const open = !compact || expanded || spotlight;
+  const open = (!compact && !collapsible) || expanded || spotlight;
   const currentIndex = branches.findIndex(branch => branch.isViewed);
-  const next = compact && [...branches.slice(currentIndex + 1), ...branches.slice(0, currentIndex)]
+  const next = (compact || collapsible) && [...branches.slice(currentIndex + 1), ...branches.slice(0, currentIndex)]
     .find(branch => !branch.isViewed && (branch.status === 'authoring' || branch.status === 'needs-attention'));
 
   function chooseBoard(id: string) {
@@ -285,13 +286,13 @@ export function BranchStrip({
           )}
         </aside>
       )}
-      {compact && (
+      {(compact || collapsible) && (
         <div className="universe-switch">
           <button type="button" ref={toggleRef} aria-expanded={open} onClick={() => {
             if (spotlight) onDismissSpotlight?.();
             setExpanded(!open);
           }}>
-            {open ? 'Hide tree' : 'Game tree'} <span aria-hidden="true">{open ? '▴' : '▾'}</span>
+            {collapsible ? (open ? 'Collapse game tree' : 'Expand game tree') : (open ? 'Hide tree' : 'Game tree')} <span aria-hidden="true">{open ? '▴' : '▾'}</span>
           </button>
           <div aria-live="polite" aria-atomic="true">
             <strong>Universe {current?.number}</strong>
