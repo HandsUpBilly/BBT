@@ -2,7 +2,7 @@ import { useState, useCallback, useEffect, useLayoutEffect, useMemo, useRef } fr
 import { makeEmptyState, makeScenarioState, pathPreviewProb, passActionAvailability } from './useGameState';
 import { useBranchRun } from './useBranchRun';
 import { BranchStrip } from './BranchStrip';
-import { BranchRunSummary } from './BranchRunSummary';
+import { benchmarks } from './stadium/storyboard';
 import { toSubmissionTree } from './branchRun';
 import { Pitch } from './Pitch';
 import type { PitchOrientation } from './Pitch';
@@ -507,18 +507,10 @@ export default function App() {
           handleBlockAction, handleBlockTarget, handleFoulAction, handleFoulTarget, handlePushChoice } = game;
 
   const setBranchedState = branchedBoards.setState;
-  // `phase: 'touchdown'` marks one branch scoring, not the run finishing, so
-  // the branching summary needs its own dismissal flag rather than borrowing
-  // the single-board trick of rewinding the phase.
-  const [branchSummaryDismissed, setBranchSummaryDismissed] = useState(false);
-  const [acknowledgedBranchTouchdowns, setAcknowledgedBranchTouchdowns] = useState<Set<string>>(
-    () => new Set(),
-  );
   const analyticsSplitRecordedRef = useRef(false);
   const resetBoards = useCallback((next: GameState) => {
     setBranchedState(next);
-    setBranchSummaryDismissed(false);
-    setAcknowledgedBranchTouchdowns(new Set());
+    setReviewingCompletedBoard(false);
   }, [setBranchedState]);
 
   const analyticsAttemptIdRef = useRef<string | null>(null);
@@ -819,7 +811,7 @@ export default function App() {
     position: Position;
   } | null>(null);
   const movementContext = state.selectedPieceId
-    ? `${state.selectedPieceId}:${state.walkedSquares.length}`
+    ? `${branchedBoards.run.viewedId}:${state.selectedPieceId}:${state.walkedSquares.length}`
     : null;
   const activeArmedMove = armedMove?.context === movementContext ? armedMove : null;
   const activeFinishedMove = finishedMove?.context === movementContext ? finishedMove : null;
@@ -961,7 +953,7 @@ export default function App() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') cancelAction();
+      if (e.key === 'Escape' && !document.querySelector('[aria-modal="true"]')) cancelAction();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -1135,7 +1127,7 @@ export default function App() {
     const k = key({ col, row });
     const piece = state.pieces.find(p => key(p.position) === k);
     setHoveredPiece(piece ?? null);
-  }, [hoverCapable, activeArmedMove, activeFinishedMove, hookSquareHover, state.pieces, compact]);
+  }, [hoverCapable, activeArmedMove, activeFinishedMove, hookSquareHover, state.pieces]);
   const handleSquareLeave = useCallback((directHover = false) => {
     if (!hoverCapable && !directHover) return;
     if (activeArmedMove || activeFinishedMove) return;
@@ -1172,10 +1164,6 @@ export default function App() {
       && isScoringRunStalled(state, enabledScenarioActions(activeScenario)),
     [state, activeScenario, branchedBoards.run.lines, viewedBranchId, runFinished],
   );
-  const showUnfinishedBranchesDialog = branchedBoards.hasSplit
-    && state.phase !== 'playing'
-    && unresolvedBranchList.length > 0
-    && !acknowledgedBranchTouchdowns.has(viewedBranchId);
   useEffect(() => {
     if (!runFinished) {
       attemptRecordedRef.current = false;
@@ -1251,7 +1239,6 @@ export default function App() {
       rememberLocalScore(activeScenario.id, entry.id);
       setLeaderboardHighlight(entry.id);
       setProgressRefreshKey(k => k + 1);
-      setBranchSummaryDismissed(true);
       setAppMode('leaderboard');
       await new Promise(res => setTimeout(res, LEADERBOARD_CONSISTENCY_DELAY_MS));
       const entries = await fetchLeaderboard(activeScenario.id);
@@ -1266,9 +1253,10 @@ export default function App() {
 
   const handleSkipSubmit = useCallback(() => {
     trackAnalytics('interaction', { name: 'score-submit', outcome: 'skipped' });
-    setState(s => ({ ...s, phase: 'playing' }));
-    setAppMode('home');
-  }, [setState]);
+    setReviewingCompletedBoard(false);
+    setActiveScenario(null);
+    setAppMode(editorPreviewScenario ? 'admin' : 'home');
+  }, [editorPreviewScenario]);
 
   const handleRestartTurn = useCallback(() => {
     if (!activeScenario) return;
@@ -1294,7 +1282,6 @@ export default function App() {
       reason: 'activated-ball-carrier',
     });
     setReviewingCompletedBoard(false);
-    setAcknowledgedBranchTouchdowns(new Set());
     setActiveScenario(null);
     setTutorialConceptGuideOpen(false);
     setPieceMenu(null);
@@ -1306,26 +1293,16 @@ export default function App() {
   }, [appMode, editorPreviewScenario, endAnalyticsAttempt, seriesRun,
       state.actionLog.length, state.activeTeam, state.pieces]);
 
-  // The result card and both continuation actions use the same destination.
   const nextUniverse = unresolvedBranchList.find(branch => branch.id !== viewedBranchId);
-  const resultView = display.stadium && (showStalledRunDialog || showUnfinishedBranchesDialog)
+  const resultView = showStalledRunDialog && (display.stadium || branchedBoards.hasSplit)
     ? { current: branchedBoards.strip.find(branch => branch.isViewed)?.number, next: nextUniverse }
     : undefined;
-  const handleContinueUnfinishedBranches = useCallback(() => {
-    setAcknowledgedBranchTouchdowns(current => {
-      const next = new Set(current);
-      next.add(viewedBranchId);
-      return next;
-    });
-    if (nextUniverse) branchedBoards.handleSelectBranch(nextUniverse.id);
-  }, [branchedBoards, nextUniverse, viewedBranchId]);
 
   // A dead end after a dice split is not a failed puzzle: only this universe
   // contributes zero. Keep successful siblings and move to the next live line.
   const handleConcedeStalledUniverse = useCallback(() => {
     branchedBoards.handleConcedeBranch(viewedBranchId);
-    if (nextUniverse) branchedBoards.handleSelectBranch(nextUniverse.id);
-  }, [branchedBoards, nextUniverse, viewedBranchId]);
+  }, [branchedBoards, viewedBranchId]);
 
   // ── Series mode handlers ──────────────────────────────────────────────────
   const startSeries = useCallback((selectedSeries: SeriesDefinition) => {
@@ -1867,7 +1844,7 @@ export default function App() {
   // accumulates the same per-step values, so it is always already inside
   // lastCommittedProb. Including it counted the current piece's rolls twice
   // and made the HUD disagree with the score that gets submitted.
-  const liveProbPct = Math.round(lastCommittedProb * previewProb * 100);
+  const liveProbPct = Number((lastCommittedProb * previewProb * 100).toFixed(1));
   // Only meaningful once a dice roll is actually in play — hide the pointless 100% default.
   const showSuccessChance = liveProbPct < 100;
 
@@ -1878,7 +1855,7 @@ export default function App() {
     hookSquareLeave();
     handleResetMovement();
   };
-  const allowReplan = !!(state.phase === 'playing' && state.selectedPieceId && state.activationSnapshot
+  const allowReplan = !!(!branchedBoards.run.lines[viewedBranchId]?.conceded && state.phase === 'playing' && state.selectedPieceId && state.activationSnapshot
     && (state.committedPath.length || activeArmedMove || activeFinishedMove)
     && !state.pendingBlockResolution && !state.blockChoice && !state.isBlockTargeting
     && !state.isPassTargeting && !state.isHandoffTargeting && !state.isFoulTargeting
@@ -1891,7 +1868,10 @@ export default function App() {
   const offerCancel = compact && display.stadium && !!state.selectedPieceId
     && !allowReplan && !state.pendingBlockResolution && !state.blockChoice
     && state.phase === 'playing' && state.actionLog.length === state.activationLogStart;
-  const boardHint = compact && display.stadium
+  const viewOnly = runFinished || state.phase !== 'playing' || branchedBoards.run.lines[viewedBranchId]?.conceded;
+  const boardHint = viewOnly
+    ? runFinished ? 'Reviewing the completed board.' : 'Reviewing this universe. Select Next to resume play.'
+    : compact && display.stadium
     ? activationStatus.replace(' Press Esc to cancel.', '').replace('Click the', 'Tap the')
     : activationStatus;
   const backLabel = editorPreviewScenario ? 'Designer' : 'Menu';
@@ -1919,6 +1899,10 @@ export default function App() {
   const conceptIsAvailable = (id: TutorialConceptId) => activeTutorialConcepts.some(concept => concept.id === id);
   const tutorialGuidanceAvailable = !editorPreviewScenario && activeTutorialConcepts.length > 0;
 
+  const inSeries = effectiveAppMode === 'series-puzzle' && !!seriesRun;
+  const personalBest = activeScenario && runFinished && !editorPreviewScenario
+    ? benchmarks(progress?.scenarios[activeScenario.id] ?? [], readLocalScores()[activeScenario.id] ?? [], currentUser?.id).personal
+    : undefined;
   return (
     <StadiumContext.Provider value={display.stadium ? {
       motion: display.motion,
@@ -1991,7 +1975,9 @@ export default function App() {
       </header>
 
       <BranchStrip
-        compact={compact && display.stadium}
+        compact={compact}
+        notice={branchedBoards.notice}
+        onDismissNotice={branchedBoards.dismissNotice}
         branches={branchedBoards.strip}
         tree={branchedBoards.tree}
         deadWeight={branchedBoards.summary.deadWeight}
@@ -2000,10 +1986,17 @@ export default function App() {
         onDismissSpotlight={() => setParallelUniversesSpotlight(false)}
         onSelect={id => {
           setParallelUniversesSpotlight(false);
+          setPieceMenu(null);
+          setHoveredPiece(null);
+          setHandoffWarning(null);
+          disarm();
           branchedBoards.handleSelectBranch(id);
         }}
         onReset={branchedBoards.handleResetBranch}
-        onResetToBranchPoint={branchedBoards.handleResetBranchToPoint}
+        onResetToBranchPoint={id => {
+          setReviewingCompletedBoard(false);
+          branchedBoards.handleResetBranchToPoint(id);
+        }}
         onConcede={id => {
           if (analyticsAttemptIdRef.current) {
             trackAnalytics('puzzle-action', {
@@ -2021,8 +2014,8 @@ export default function App() {
             display={display}
             viewedBranchId={viewedBranchId}
             state={state}
-            onSquareClick={handleSquareClick}
-            onPieceClick={handlePieceClick}
+            onSquareClick={viewOnly ? () => undefined : handleSquareClick}
+            onPieceClick={viewOnly ? () => undefined : handlePieceClick}
             onSquareHover={handleSquareHover}
             onSquareLeave={handleSquareLeave}
             orientation={pitchOrientation}
@@ -2031,7 +2024,7 @@ export default function App() {
             showCoordinates={prefs.showCoordinates ?? true}
             teams={activeScenario?.teams}
             decisionDock={decisionDock}
-            moveDecision={crowdSurfTarget && crowdSurfPosition ? {
+            moveDecision={viewOnly ? undefined : crowdSurfTarget && crowdSurfPosition ? {
               position: crowdSurfPosition,
               probability: null,
               ariaLabel: 'Crowd push',
@@ -2084,7 +2077,7 @@ export default function App() {
             {offerCancel
               ? <button type="button" onClick={cancelAction}>{activeTransfer ? 'Back' : 'Cancel action'}</button>
               : <button type="button" disabled={!allowReplan} onClick={replan}>Clear route</button>}
-            <output aria-label="Route odds">{liveProbPct}%</output>
+            <output aria-label="Route odds">{liveProbPct.toFixed(1)}%</output>
           </div>
         )}
 
@@ -2143,98 +2136,42 @@ export default function App() {
         {state.selectedPieceId && <small className="route-key">Route: gold · Reachable: pale · Marked: red corners · Risky steps show the required roll</small>}
       </section>
 
-      {/* Touchdown — show summary and submit score */}
-      {!branchedBoards.hasSplit && branchedBoards.complete && effectiveAppMode === 'series-puzzle' && seriesRun && activeScenario && !reviewingCompletedBoard && (
-        <SubmitModal
-          replay={display.stadium}
-          scenario={activeScenario}
-          actionLog={state.actionLog}
-          orientation={pitchOrientation}
-          onSubmit={handleSeriesContinue}
-          onDismiss={handleSeriesContinue}
-          seriesMode
-          onReviewBoard={() => setReviewingCompletedBoard(true)}
-          error={submitError}
-          continueLabel={
-            completedSeriesPuzzlesAfterCurrent < seriesScenarios.length
+      {runFinished && (inSeries || effectiveAppMode === 'puzzle') && activeScenario && (
+        reviewingCompletedBoard ? (
+          <div className="touchdown-review-bar" role="region" aria-label="Completed board review">
+            <span>Reviewing the completed board</span>
+            <button className="btn btn--primary" onClick={() => setReviewingCompletedBoard(false)} autoFocus>
+              Back to results
+            </button>
+          </div>
+        ) : (
+          <SubmitModal
+            scenario={activeScenario}
+            actionLog={state.actionLog}
+            orientation={pitchOrientation}
+            analysis={branchedBoards.hasSplit ? {
+              run: branchedBoards.run, summary: branchedBoards.summary, branches: branchedBoards.strip,
+            } : undefined}
+            personalBest={personalBest?.probability}
+            onSubmit={inSeries ? handleSeriesContinue : branchedBoards.hasSplit ? handleBranchSubmit : handleSubmit}
+            onDismiss={inSeries ? handleExitFailedPuzzle : handleSkipSubmit}
+            defaultName={identityName}
+            signedInName={inSeries ? seriesRun?.playerName : identityName}
+            seriesMode={inSeries}
+            onReviewBoard={() => setReviewingCompletedBoard(true)}
+            error={submitError}
+            continueLabel={completedSeriesPuzzlesAfterCurrent < seriesScenarios.length
               ? (isTutorialSeries ? 'Choose Next Tutorial' : 'Choose Next Match')
-              : 'Finish Series'
-          }
-          onTryAnotherRoute={tutorialGuidanceAvailable ? handleRestartTurn : undefined}
-        />
+              : 'Finish Series'}
+            onTryAnotherRoute={handleRestartTurn}
+          />
+        )
       )}
-      {branchedBoards.hasSplit && branchedBoards.complete && effectiveAppMode === 'series-puzzle'
-        && seriesRun && activeScenario && !reviewingCompletedBoard && (
-        <BranchRunSummary
-          replay={display.stadium}
-          scenarioName={activeScenario.name}
-          scenario={activeScenario}
-          orientation={pitchOrientation}
-          run={branchedBoards.run}
-          summary={branchedBoards.summary}
-          branches={branchedBoards.strip}
-          onSubmit={handleSeriesContinue}
-          onDismiss={handleSeriesContinue}
-          signedInName={seriesRun.playerName}
-          error={submitError}
-          seriesMode
-          onReviewBoard={() => setReviewingCompletedBoard(true)}
-          continueLabel={
-            completedSeriesPuzzlesAfterCurrent < seriesScenarios.length
-              ? (isTutorialSeries ? 'Choose Next Tutorial' : 'Choose Next Match')
-              : 'Finish Series'
-          }
-        />
-      )}
-      {branchedBoards.complete && effectiveAppMode === 'series-puzzle' && seriesRun && reviewingCompletedBoard && (
-        <div className="touchdown-review-bar" role="region" aria-label="Completed board review">
-          <span>Reviewing the completed board</span>
-          <button
-            className="btn btn--primary"
-            onClick={() => setReviewingCompletedBoard(false)}
-            autoFocus
-          >
-            View Analysis &amp; Continue
-          </button>
-        </div>
-      )}
-      {!branchedBoards.hasSplit && state.phase !== 'playing' && effectiveAppMode === 'puzzle' && activeScenario && (
-        <SubmitModal
-          replay={display.stadium}
-          scenario={activeScenario}
-          actionLog={state.actionLog}
-          orientation={pitchOrientation}
-          onSubmit={handleSubmit}
-          onDismiss={handleSkipSubmit}
-          defaultName={identityName}
-          signedInName={identityName}
-          error={submitError}
-        />
-      )}
-
-      {/* Branching runs finish when every branch is resolved, not when one scores. */}
-      {branchedBoards.hasSplit && branchedBoards.complete && !branchSummaryDismissed
-        && effectiveAppMode === 'puzzle' && activeScenario && (
-        <BranchRunSummary
-          replay={display.stadium}
-          scenarioName={activeScenario.name}
-          scenario={activeScenario}
-          orientation={pitchOrientation}
-          run={branchedBoards.run}
-          summary={branchedBoards.summary}
-          branches={branchedBoards.strip}
-          onSubmit={handleBranchSubmit}
-          onDismiss={() => setBranchSummaryDismissed(true)}
-          defaultName={identityName}
-          signedInName={identityName}
-          error={submitError}
-        />
-      )}
-
       {showStalledRunDialog && (branchedBoards.hasSplit ? (
         <RunOutcomeDialog
           stadium={resultView}
           variant="failed-branch"
+          objective={state.objective}
           remainingBranches={unresolvedBranchList.filter(branch => branch.id !== viewedBranchId).length}
           onConcede={handleConcedeStalledUniverse}
         />
@@ -2247,15 +2184,6 @@ export default function App() {
           onExit={handleExitFailedPuzzle}
         />
       ))}
-
-      {showUnfinishedBranchesDialog && (
-        <RunOutcomeDialog
-          stadium={resultView}
-          variant="unfinished-branches"
-          remainingBranches={unresolvedBranchList.length}
-          onContinue={handleContinueUnfinishedBranches}
-        />
-      )}
 
       {/* Confirm leaving a series run in progress */}
       {confirmLeaveSeries && (

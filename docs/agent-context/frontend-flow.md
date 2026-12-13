@@ -27,12 +27,13 @@ controls. In the player menu, Floodlights toggles the stands and illumination
 independently of Animations. Sound is opt-in per visit. The OS reduced-motion
 setting takes priority. Animation completion never dispatches a game action.
 
-Stadium uses compact result cards and short confirmation dialogs. The
-number, dice faces and destination of the next universe come from the
-same unresolved branch used by the continue action. The block preview
-bars reuse the probabilities behind the percentages. Keep overlay styles
-in `stadium/Dialogs.css` scoped to Stadium and preserve the separate
-Classic result screens, focus traps and game callbacks.
+The game tree opens over the pitch from a fixed-height bar in both views.
+After a scoring move, `runNavigation.ts` opens the first unfinished board
+and keeps a score update with Return until dismissed, superseded, reset
+or finished. Reviewing a scored board never triggers another automatic
+switch. A stalled universe requires an explicit give-up. The last outcome
+opens the whole puzzle result. Route chance includes the current preview,
+while overall score includes completed outcomes only.
 
 Stadium offers Fit, 1.5×, 2× and Swap ends. Zoom temporarily overrides
 the saved board size until the next size change or reload. Reversal changes
@@ -388,14 +389,12 @@ built from the risky-roll list.
 Parallel Universes use hierarchical addresses everywhere they are shown: the
 root is implicit, its first split creates 1, 2, 3, and a later split inside 2
 creates 2.1, 2.2, and so on. Summary rows and drill-downs use
-these compact numbers so a long chain of player names and block outcomes cannot
-crowd the action log out of a phone viewport. The drill-down is a wide tactical
-review surface: its header keeps the compact universe number and final outcome,
-then shows the complete branch path as visible context. The play diagram and
-branch playbook sit in an asymmetric pair on wide screens and stack below 920px.
-The numbered decision log follows them, with cumulative probability promoted as
-the review's conclusion; its rows collapse to a readable two-column treatment
-on narrow screens.
+these compact numbers. `SubmitModal` presents the overall score, outcome
+breakdown, personal best when available, and explicit actions. Its Game
+tree view reuses the live cards in read-only mode. A grouped view combines
+linked outcomes. Selecting a card opens Replay, with a route selector,
+diagram, path and decision log. A successful leaf's weight already includes
+its roll probability and is its score contribution. Never multiply it again.
 
 The live pitch shows only the selected universe. Sibling ghost pieces, status
 flags and pitch split markers are not rendered during play. Universe selection
@@ -404,11 +403,10 @@ actual board and switching back restores its authored state. Movement-preview
 ghosts within the selected universe remain available. Compact game-tree labels
 scroll with the outcomes so they cannot cover selectable cards in landscape.
 
-During a series, the touchdown analysis has a **Review Board** action. It hides
-the analysis without submitting or advancing, leaving the scored board exactly
-as played. A persistent **View Analysis & Continue** bar returns to the same
-analysis; the player cannot accidentally bypass the normal score submission or
-next-puzzle transition while reviewing.
+Review Board is available for standalone and series results. Back to results
+returns to the analysis without submitting. Escape from Replay or Game tree
+returns to Overview. At Overview it never submits, skips or advances.
+A zero score offers restart or exit.
 
 ## Player-Facing Brand
 

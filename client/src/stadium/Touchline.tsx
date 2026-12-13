@@ -30,9 +30,9 @@ export function Touchline({ display, name, state, committed, projected, onReplan
         <p>{teamPluralLabel(state.activeTeam)} · {available.length} available</p>
         <h2>{name}</h2>
         <dl>
-          <div><dt>Current line</dt><dd>{Math.round(committed * 100)}%</dd></div>
+          <div><dt>Current line</dt><dd>{(committed * 100).toFixed(1)}%</dd></div>
           {state.pathPreview.length > 0 && (
-            <div><dt>With route</dt><dd>{projected}%</dd></div>
+            <div><dt>With route</dt><dd>{projected.toFixed(1)}%</dd></div>
           )}
         </dl>
         <div className="touchline__bar" aria-hidden="true">

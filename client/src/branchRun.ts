@@ -68,6 +68,7 @@ export interface RunLine {
   conceded: boolean;
   /** Replay refused an inherited action, so this branch needs authoring. */
   needsAttention: boolean;
+  attentionReason?: string;
   /** Set once this segment ends in a block. */
   split: RunSplit | null;
 }
@@ -216,6 +217,7 @@ function authorAcrossGroup(
       updates.push({
         ...sibling,
         state: stopped,
+        attentionReason: 'An extra tackle zone changes this route.',
         needsAttention: true,
         lockstepId: `G${seq++}`,
       });
@@ -228,7 +230,10 @@ function authorAcrossGroup(
     } else {
       // Out of lockstep from here on: its own group, and flagged so the branch
       // strip can point the player at it.
-      updates.push({ ...sibling, needsAttention: true, lockstepId: `G${seq++}` });
+      updates.push({
+        ...sibling, needsAttention: true, lockstepId: `G${seq++}`,
+        attentionReason: replayed ? 'This route needs different rolls.' : 'This move is unavailable here.',
+      });
     }
   }
 
@@ -387,6 +392,7 @@ export function resetBranchActivation(run: BranchRun, id: string): BranchRun {
   const reset = {
     ...line,
     state,
+    attentionReason: 'Move reset. Choose a new route.',
     needsAttention: true,
     lockstepId: `G${run.seq}`,
   };
@@ -648,14 +654,14 @@ export interface BranchStripEntry {
   value: number;
   status: 'scored' | 'conceded' | 'needs-attention' | 'authoring';
   isViewed: boolean;
+  attentionReason?: string;
+  lockstepId?: string;
   /** This leaf inherited movement that can be rewound to its activation start. */
   canResetActivation: boolean;
 }
 
 export interface BranchTreeStateView extends Omit<BranchStripEntry, 'status'> {
   status: BranchStripEntry['status'] | 'continued';
-  /** States with the same key kept following one authored plan. */
-  lockstepId?: string;
   /** Historical states have already forked again and are display-only. */
   isSelectable: boolean;
   /** Whether authored play exists after this branch's creation snapshot. */
@@ -840,6 +846,8 @@ export function branchStrip(run: BranchRun): BranchStripEntry[] {
         weight: summary?.weight ?? 0,
         value: summary?.value ?? 0,
         status,
+        attentionReason: line.needsAttention ? line.attentionReason : undefined,
+        lockstepId: line.lockstepId,
         isViewed: line.id === run.viewedId,
         canResetActivation: canResetLineActivation(line),
       };

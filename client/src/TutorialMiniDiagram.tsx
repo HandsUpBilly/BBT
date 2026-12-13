@@ -196,7 +196,7 @@ export function TutorialMiniDiagram({ state, hint }: Props) {
         {hint.focus.kind === 'probability' && (
           <g className="tutorial-mini-diagram__probability" transform="translate(346 166)">
             <rect width="144" height="42" rx="8" />
-            <text x="72" y="17" textAnchor="middle">SUCCESS CHANCE</text>
+            <text x="72" y="17" textAnchor="middle">ROUTE CHANCE</text>
             <text x="72" y="34" textAnchor="middle">compare routes</text>
           </g>
         )}

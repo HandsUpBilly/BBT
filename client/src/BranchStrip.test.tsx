@@ -83,8 +83,7 @@ function renderTree(
   onReset = vi.fn(),
   onResetToBranchPoint = vi.fn(),
 ) {
-  return {
-    ...render(
+  const result = render(
       <BranchStrip
         branches={[scoredBranch, attentionBranch]}
         tree={tree}
@@ -95,7 +94,10 @@ function renderTree(
         onResetToBranchPoint={onResetToBranchPoint}
         onConcede={onConcede}
       />,
-    ),
+    );
+  fireEvent.click(screen.getByRole('button', { name: 'Game tree' }));
+  return {
+    ...result,
     onSelect,
     onConcede,
     onReset,
@@ -200,6 +202,7 @@ describe('BranchStrip game tree', () => {
       />,
     );
 
+    fireEvent.click(screen.getByRole('button', { name: 'Game tree' }));
     const completedParent = screen.getByLabelText(/Aldric ⚔ Grukk: Pushed;.*All branches scored/);
     expect(completedParent.classList.contains('branch-chip--complete')).toBe(true);
     expect(completedParent.textContent).toContain('All branches scored');
@@ -226,6 +229,7 @@ describe('BranchStrip game tree', () => {
       />,
     );
 
+    fireEvent.click(screen.getByRole('button', { name: 'Game tree' }));
     fireEvent.click(screen.getByRole('button', { name: 'Collapse completed branches (1)' }));
 
     expect(onSelect).toHaveBeenCalledWith(waitingBranch.id);
