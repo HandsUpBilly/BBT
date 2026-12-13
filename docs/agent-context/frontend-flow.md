@@ -55,6 +55,20 @@ probability against a whole-policy score.
 Test with `cd client && npx playwright test e2e/stadium.spec.ts
 --project=desktop --project=iphone-se`.
 
+## Desktop workspace
+
+On non-compact screens, Classic and Stadium reserve the viewport below the HUD
+for the pitch and an independently scrolling sidebar. The fixed-height action
+dock lives inside that sidebar; changing actions must never resize or move the
+pitch. The universe tree also lives in the sidebar, with its own bounded scroll
+area and an explicit collapse/expand control. Its current-universe summary stays
+visible when collapsed. Compact layouts retain their existing dock placement.
+
+`desktopWorkspace.spec.ts` measures pitch bounds across action transitions;
+`pitchSplitNavigation.spec.ts` measures them across universe creation, tree
+visibility and overflow growth. Do not replace these with static viewport-fit
+checks: a control can fit while still moving the board underneath the player.
+
 ## App Modes
 
 `AppMode` lives in `types.ts`.

@@ -1,0 +1,50 @@
+/* The desktop board owns the available viewport. Sidebar content scrolls
+   inside its column and never participates in pitch height calculation. */
+.app.app--game:not(.app--compact) {
+  height: 100dvh;
+  overflow: hidden;
+}
+.app.app--game:not(.app--compact) > .hud {
+  flex: 0 0 64px;
+  height: 64px;
+  min-height: 64px;
+  max-height: 64px;
+}
+.app--game:not(.app--compact) .hud__status { max-height: 100%; overflow-y: auto; }
+.app.app--game:not(.app--compact) .game-area {
+  flex: 1 1 0;
+  min-height: 0;
+  align-items: stretch;
+  --rail: 380px;
+}
+.app.app--game:not(.app--compact) .pitch-wrapper {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+.app.app--game:not(.app--compact) .side-col--right {
+  width: var(--rail);
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.app--game:not(.app--compact) .side-col--right > * { flex-shrink: 0; }
+.app--game:not(.app--compact) .action-dock {
+  height: 310px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.app--game:not(.app--compact) .branch-strip { padding: 8px; }
+.app--game:not(.app--compact) .branch-strip__introduction { flex-direction: column; align-items: stretch; }
+.app--game:not(.app--compact) .branch-tree-nav__scroll {
+  max-height: 260px;
+  overscroll-behavior: contain;
+}
+.app--game:not(.app--compact) .branch-strip-row__label { position: static; }
+/* Put matchup labels above their outcomes so a whole card is visible in
+   the rail; additional branches pan inside the tree, not the page. */
+.app--game:not(.app--compact) .branch-strip-row { display: block; padding: 6px; }
+.app--game:not(.app--compact) .branch-strip-row__label { max-width: 300px; padding-bottom: 8px; }

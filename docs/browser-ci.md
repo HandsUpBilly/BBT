@@ -18,8 +18,8 @@ promotes to production.
 ## Inventory and skips
 
 `client/ci/browser-inventory.json` is the reviewed list of project/file/test
-identities and expected results. The integrated release covers 505 cases:
-422 required passes and 83 reviewed capability skips, including 14 coaching
+identities and expected results. The integrated release covers 513 cases:
+430 required passes and 83 reviewed capability skips, including 14 coaching
 cases across seven projects. It is not regenerated in CI. For an intentional
 coverage change, run:
 
@@ -84,6 +84,9 @@ The unconditional `Pitch UI Smoke` PR check includes home, layout, Stadium and
 split navigation. It no longer depends on a narrow path list.
 
 ## Regression coverage
+
+- Desktop Classic/Stadium pitch coordinates and dimensions stay fixed through action selection, confirmation and cancellation. Coverage includes Chromium, WebKit, Firefox and desktop touch.
+- Universe creation, tree collapse/expansion and a large rendered-tree overflow stress check cannot move or shrink the desktop pitch. The real universe-switching flow still verifies board restoration.
 
 - Real block splits, repeated 2×/Fit, touch controls and rotation with restored
   square geometry, containment and universe state.

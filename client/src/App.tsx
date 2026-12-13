@@ -98,6 +98,7 @@ import './stadium/Table.css';
 import './stadium/Match.css';
 import './stadium/Dialogs.css';
 import './Coaching.css';
+import './DesktopWorkspace.css';
 import { Terraces } from './stadium/Terraces';
 import { StadiumContext } from './stadium/context';
 
@@ -1919,6 +1920,61 @@ export default function App() {
   const conceptIsAvailable = (id: TutorialConceptId) => activeTutorialConcepts.some(concept => concept.id === id);
   const tutorialGuidanceAvailable = !editorPreviewScenario && activeTutorialConcepts.length > 0;
 
+  const universeNavigation = (
+    <BranchStrip
+        compact={compact && display.stadium}
+        collapsible={!compact}
+        branches={branchedBoards.strip}
+        tree={branchedBoards.tree}
+        deadWeight={branchedBoards.summary.deadWeight}
+        score={branchedBoards.summary.score}
+        spotlight={parallelUniversesSpotlight}
+        onDismissSpotlight={() => setParallelUniversesSpotlight(false)}
+        onSelect={id => {
+          setParallelUniversesSpotlight(false);
+          branchedBoards.handleSelectBranch(id);
+        }}
+        onReset={branchedBoards.handleResetBranch}
+        onResetToBranchPoint={branchedBoards.handleResetBranchToPoint}
+        onConcede={id => {
+          if (analyticsAttemptIdRef.current) {
+            trackAnalytics('puzzle-action', {
+              attemptId: analyticsAttemptIdRef.current, action: 'universe-give-up',
+            });
+          }
+          branchedBoards.handleConcedeBranch(id);
+        }}
+      />
+  );
+  const gameControls = (
+    <section className="action-dock" aria-label="Game controls" data-piece-menu-companion="true">
+        {compact && !pieceMenu && (
+          <MobileInfoSheet
+            piece={inspectedPiece}
+            comparisonPiece={comparisonPiece}
+            open={mobileInfoOpen}
+            onToggle={() => setMobileInfoOpen(value => !value)}
+          />
+        )}
+        {tutorialGuidanceAvailable && guidanceEnabled && !coachingSkipped && !state.selectedPieceId && !pieceMenu && <small>{activeScenario && tutorialLessonFor(activeScenario.id)?.title} · {puzzleObjectiveText(state.objective)}{compact && seriesCounter}</small>}
+        {tutorialGuidanceAvailable && guidanceEnabled && !coachingSkipped ? <CoachingPanel
+          handoffLesson={activeScenario?.id === 'scenario-002'} state={state} choosingAction={!!pieceMenu} previewReady={!!finishedPreview} routeArmed={!!activeArmedMove}
+          transferReady={!!activeTransfer} onRestart={handleRestartTurn}
+          onSkip={() => setCoachingSkipped(true)} /> : compact && !pieceMenu && <div className="status-strip">{statusLine}</div>}
+        {handoffWarning && <p className="action-dock__warning" role="alert">{handoffWarning}<button onClick={() => setHandoffWarning(null)}>Dismiss</button></p>}
+        <div ref={setActionDock} className="action-dock__selection" />
+        <div ref={setDecisionDock} className="action-dock__decision" />
+        {(state.pendingHandoff || state.pendingPass) && !finishedPreview && !activeArmedMove && <button onClick={() => {
+          const warning = transferGuidance(state);
+          if (warning) { setHandoffWarning(warning); return; }
+          setHandoffWarning(null);
+          const position = state.committedPath.at(-1) ?? selectedPiece?.position;
+          if (position) hookSquareClick(position.col, position.row);
+        }}>Choose receiver</button>}
+        {state.selectedPieceId && <small className="route-key">Route: gold · Reachable: pale · Marked: red corners · Risky steps show the required roll</small>}
+      </section>
+  );
+
   return (
     <StadiumContext.Provider value={display.stadium ? {
       motion: display.motion,
@@ -1990,29 +2046,7 @@ export default function App() {
 
       </header>
 
-      <BranchStrip
-        compact={compact && display.stadium}
-        branches={branchedBoards.strip}
-        tree={branchedBoards.tree}
-        deadWeight={branchedBoards.summary.deadWeight}
-        score={branchedBoards.summary.score}
-        spotlight={parallelUniversesSpotlight}
-        onDismissSpotlight={() => setParallelUniversesSpotlight(false)}
-        onSelect={id => {
-          setParallelUniversesSpotlight(false);
-          branchedBoards.handleSelectBranch(id);
-        }}
-        onReset={branchedBoards.handleResetBranch}
-        onResetToBranchPoint={branchedBoards.handleResetBranchToPoint}
-        onConcede={id => {
-          if (analyticsAttemptIdRef.current) {
-            trackAnalytics('puzzle-action', {
-              attemptId: analyticsAttemptIdRef.current, action: 'universe-give-up',
-            });
-          }
-          branchedBoards.handleConcedeBranch(id);
-        }}
-      />
+      {compact && universeNavigation}
 
       <div className="game-area">
         {display.stadium && display.lights && <Terraces />}
@@ -2092,6 +2126,8 @@ export default function App() {
             scrolls rather than squeezing the board, and the cards go compact
             (see .side-col--comparing) so both usually fit without it. */}
         <div className={`side-col side-col--right${comparisonPiece ? ' side-col--comparing' : ''}`}>
+          {!compact && universeNavigation}
+          {!compact && gameControls}
           {display.stadium && !compact && (
             <Touchline display={display} name={activeScenario?.name} state={state}
               committed={lastCommittedProb} projected={liveProbPct}
@@ -2116,32 +2152,7 @@ export default function App() {
 
       </div>
 
-      <section className="action-dock" aria-label="Game controls" data-piece-menu-companion="true">
-        {compact && !pieceMenu && (
-          <MobileInfoSheet
-            piece={inspectedPiece}
-            comparisonPiece={comparisonPiece}
-            open={mobileInfoOpen}
-            onToggle={() => setMobileInfoOpen(value => !value)}
-          />
-        )}
-        {tutorialGuidanceAvailable && guidanceEnabled && !coachingSkipped && !state.selectedPieceId && !pieceMenu && <small>{activeScenario && tutorialLessonFor(activeScenario.id)?.title} · {puzzleObjectiveText(state.objective)}{compact && seriesCounter}</small>}
-        {tutorialGuidanceAvailable && guidanceEnabled && !coachingSkipped ? <CoachingPanel
-          handoffLesson={activeScenario?.id === 'scenario-002'} state={state} choosingAction={!!pieceMenu} previewReady={!!finishedPreview} routeArmed={!!activeArmedMove}
-          transferReady={!!activeTransfer} onRestart={handleRestartTurn}
-          onSkip={() => setCoachingSkipped(true)} /> : compact && !pieceMenu && <div className="status-strip">{statusLine}</div>}
-        {handoffWarning && <p className="action-dock__warning" role="alert">{handoffWarning}<button onClick={() => setHandoffWarning(null)}>Dismiss</button></p>}
-        <div ref={setActionDock} className="action-dock__selection" />
-        <div ref={setDecisionDock} className="action-dock__decision" />
-        {(state.pendingHandoff || state.pendingPass) && !finishedPreview && !activeArmedMove && <button onClick={() => {
-          const warning = transferGuidance(state);
-          if (warning) { setHandoffWarning(warning); return; }
-          setHandoffWarning(null);
-          const position = state.committedPath.at(-1) ?? selectedPiece?.position;
-          if (position) hookSquareClick(position.col, position.row);
-        }}>Choose receiver</button>}
-        {state.selectedPieceId && <small className="route-key">Route: gold · Reachable: pale · Marked: red corners · Risky steps show the required roll</small>}
-      </section>
+      {compact && gameControls}
 
       {/* Touchdown — show summary and submit score */}
       {!branchedBoards.hasSplit && branchedBoards.complete && effectiveAppMode === 'series-puzzle' && seriesRun && activeScenario && !reviewingCompletedBoard && (
