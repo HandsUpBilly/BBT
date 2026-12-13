@@ -435,6 +435,10 @@ export default function App() {
   const [actionDock, setActionDock] = useState<HTMLDivElement | null>(null);
   const [decisionDock, setDecisionDock] = useState<HTMLDivElement | null>(null);
   const [coachingSkipped, setCoachingSkipped] = useState(false);
+  useLayoutEffect(() => {
+    // Return to the board after dismissing coaching below a tall Classic pitch.
+    if (coachingSkipped) window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [coachingSkipped]);
   const [handoffWarning, setHandoffWarning] = useState<string | null>(null);
   const [tutorialConceptGuideOpen, setTutorialConceptGuideOpen] = useState(false);
   const [dismissedTutorialConcepts, setDismissedTutorialConcepts] = useState<Set<TutorialConceptId>>(() => new Set());
@@ -2125,7 +2129,7 @@ export default function App() {
         {tutorialGuidanceAvailable && guidanceEnabled && !coachingSkipped ? <CoachingPanel
           handoffLesson={activeScenario?.id === 'scenario-002'} state={state} choosingAction={!!pieceMenu} previewReady={!!finishedPreview} routeArmed={!!activeArmedMove}
           transferReady={!!activeTransfer} onRestart={handleRestartTurn}
-          onSkip={() => setCoachingSkipped(true)} /> : !pieceMenu && <div className="status-strip">{statusLine}</div>}
+          onSkip={() => setCoachingSkipped(true)} /> : compact && !pieceMenu && <div className="status-strip">{statusLine}</div>}
         {compact && display.stadium && (offerCancel || allowReplan) && (
           <button className="btn btn--secondary stadium-landscape-action" type="button"
             onClick={offerCancel ? cancelAction : replan}>

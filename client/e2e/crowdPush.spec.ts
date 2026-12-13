@@ -19,7 +19,9 @@ for (const view of ['classic', 'stadium'] as const) {
       } }));
       await startScenario(page, 'CI crowd priority', 'Push QA', view);
       await page.locator('[data-square="1E"]').press('Enter');
-      await page.locator('.piece-menu__item', { hasText: 'Block' }).locator('input').press('Space');
+      const block = page.getByRole('button', { name: 'Block', exact: true });
+      await block.press('Enter');
+      await expect(block).toHaveAttribute('aria-pressed', 'true');
       await page.locator('.piece-menu__confirm').press('Enter');
       await page.locator('[data-square="0F"]').press('Enter');
       await page.locator('.block-split').getByRole('button', { name: view === 'classic' ? 'Progress' : 'Play outcomes' }).click();
