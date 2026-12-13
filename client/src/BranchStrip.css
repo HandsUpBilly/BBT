@@ -156,6 +156,11 @@
   font-size: 0.7rem;
 }
 
+/* Leave the full width available for selecting outcomes on phones. */
+@media (max-width: 600px) {
+  .branch-strip-row__label { position: static; z-index: auto; }
+}
+
 .branch-strip-row__label > strong {
   color: var(--color-text-strong);
   font-size: 0.72rem;
