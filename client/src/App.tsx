@@ -98,6 +98,7 @@ import './stadium/Table.css';
 import './stadium/Match.css';
 import './stadium/Dialogs.css';
 import './Coaching.css';
+import './DesktopWorkspace.css';
 import { Terraces } from './stadium/Terraces';
 import { StadiumContext } from './stadium/context';
 
@@ -1899,6 +1900,93 @@ export default function App() {
   const conceptIsAvailable = (id: TutorialConceptId) => activeTutorialConcepts.some(concept => concept.id === id);
   const tutorialGuidanceAvailable = !editorPreviewScenario && activeTutorialConcepts.length > 0;
 
+  const universeNavigation = (
+    <BranchStrip
+      compact={compact}
+      notice={branchedBoards.notice}
+      onDismissNotice={branchedBoards.dismissNotice}
+      branches={branchedBoards.strip}
+      tree={branchedBoards.tree}
+      deadWeight={branchedBoards.summary.deadWeight}
+      score={branchedBoards.summary.score}
+      spotlight={parallelUniversesSpotlight}
+      onDismissSpotlight={() => setParallelUniversesSpotlight(false)}
+      onSelect={id => {
+        setParallelUniversesSpotlight(false);
+        setPieceMenu(null);
+        setHoveredPiece(null);
+        setHandoffWarning(null);
+        disarm();
+        branchedBoards.handleSelectBranch(id);
+      }}
+      onReset={branchedBoards.handleResetBranch}
+      onResetToBranchPoint={id => {
+        setReviewingCompletedBoard(false);
+        branchedBoards.handleResetBranchToPoint(id);
+      }}
+      onConcede={id => {
+        if (analyticsAttemptIdRef.current) {
+          trackAnalytics('puzzle-action', {
+            attemptId: analyticsAttemptIdRef.current, action: 'universe-give-up',
+          });
+        }
+        branchedBoards.handleConcedeBranch(id);
+      }}
+    />
+  );
+  const gameControls = (
+    <section className="action-dock" aria-label="Game controls" data-piece-menu-companion="true">
+      {compact && !pieceMenu && (
+        <MobileInfoSheet
+          piece={inspectedPiece}
+          comparisonPiece={comparisonPiece}
+          open={mobileInfoOpen}
+          onToggle={() => setMobileInfoOpen(value => !value)}
+        />
+      )}
+      {tutorialGuidanceAvailable && guidanceEnabled && !coachingSkipped && !state.selectedPieceId && !pieceMenu && <small>{activeScenario && tutorialLessonFor(activeScenario.id)?.title} · {puzzleObjectiveText(state.objective)}{compact && seriesCounter}</small>}
+      {tutorialGuidanceAvailable && guidanceEnabled && !coachingSkipped ? <CoachingPanel
+        handoffLesson={activeScenario?.id === 'scenario-002'} state={state} choosingAction={!!pieceMenu} previewReady={!!finishedPreview} routeArmed={!!activeArmedMove}
+        transferReady={!!activeTransfer} onRestart={handleRestartTurn}
+        onSkip={() => setCoachingSkipped(true)} /> : compact && !pieceMenu && <div className="status-strip">{statusLine}</div>}
+      {!compact && !pieceMenu && !finishedPreview && !activeTransfer && !crowdSurfTarget
+        && !(tutorialGuidanceAvailable && guidanceEnabled && !coachingSkipped) && (
+        <section className="turn-progress">
+          <span>{viewOnly ? 'Board review' : selectedPiece?.name ?? 'Your turn'}</span>
+          <h3>{boardHint.replace(/^[A-Z -]+: /, '')}</h3>
+          {branchedBoards.hasSplit ? (
+            <dl>
+              <div><dt>Overall score</dt><dd>{(branchedSummary.score * 100).toFixed(1)}%</dd></div>
+              <div><dt>Open universes</dt><dd>{unresolvedBranchList.length}</dd></div>
+              <div><dt>Lost to turnovers</dt><dd>{(branchedSummary.deadWeight * 100).toFixed(1)}%</dd></div>
+              <div><dt>Lost to rolls</dt><dd>{(branchedSummary.failedRollWeight * 100).toFixed(1)}%</dd></div>
+            </dl>
+          ) : (
+            <dl>
+              <div><dt>Available players</dt><dd>{ownPieces.filter(piece => !piece.activated && !piece.down).length}</dd></div>
+              <div><dt>Activated</dt><dd>{ownPieces.filter(piece => piece.activated).length}</dd></div>
+              <div><dt>Route chance</dt><dd>{liveProbPct.toFixed(1)}%</dd></div>
+              {enabledScenarioActions(activeScenario).includes('blitz') && (
+                <div><dt>Blitz</dt><dd>{state.blitzUsed ? 'Used' : 'Unused'}</dd></div>
+              )}
+            </dl>
+          )}
+        </section>
+      )}
+      {handoffWarning && <p className="action-dock__warning" role="alert">{handoffWarning}<button onClick={() => setHandoffWarning(null)}>Dismiss</button></p>}
+      <div ref={setActionDock} className="action-dock__selection" />
+      <div ref={setDecisionDock} className="action-dock__decision" />
+      {(state.pendingHandoff || state.pendingPass) && !finishedPreview && !activeArmedMove && <button onClick={() => {
+        const warning = transferGuidance(state);
+        if (warning) { setHandoffWarning(warning); return; }
+        setHandoffWarning(null);
+        const position = state.committedPath.at(-1) ?? selectedPiece?.position;
+        if (position) hookSquareClick(position.col, position.row);
+      }}>Choose receiver</button>}
+      {state.selectedPieceId && <small className="route-key">Route: gold · Reachable: pale · Marked: red corners · Risky steps show the required roll</small>}
+    </section>
+  );
+
   const inSeries = effectiveAppMode === 'series-puzzle' && !!seriesRun;
   const personalBest = activeScenario && runFinished && !editorPreviewScenario
     ? benchmarks(progress?.scenarios[activeScenario.id] ?? [], readLocalScores()[activeScenario.id] ?? [], currentUser?.id).personal
@@ -1974,38 +2062,7 @@ export default function App() {
 
       </header>
 
-      <BranchStrip
-        compact={compact}
-        notice={branchedBoards.notice}
-        onDismissNotice={branchedBoards.dismissNotice}
-        branches={branchedBoards.strip}
-        tree={branchedBoards.tree}
-        deadWeight={branchedBoards.summary.deadWeight}
-        score={branchedBoards.summary.score}
-        spotlight={parallelUniversesSpotlight}
-        onDismissSpotlight={() => setParallelUniversesSpotlight(false)}
-        onSelect={id => {
-          setParallelUniversesSpotlight(false);
-          setPieceMenu(null);
-          setHoveredPiece(null);
-          setHandoffWarning(null);
-          disarm();
-          branchedBoards.handleSelectBranch(id);
-        }}
-        onReset={branchedBoards.handleResetBranch}
-        onResetToBranchPoint={id => {
-          setReviewingCompletedBoard(false);
-          branchedBoards.handleResetBranchToPoint(id);
-        }}
-        onConcede={id => {
-          if (analyticsAttemptIdRef.current) {
-            trackAnalytics('puzzle-action', {
-              attemptId: analyticsAttemptIdRef.current, action: 'universe-give-up',
-            });
-          }
-          branchedBoards.handleConcedeBranch(id);
-        }}
-      />
+      {compact && universeNavigation}
 
       <div className="game-area">
         {display.stadium && display.lights && <Terraces />}
@@ -2085,6 +2142,8 @@ export default function App() {
             scrolls rather than squeezing the board, and the cards go compact
             (see .side-col--comparing) so both usually fit without it. */}
         <div className={`side-col side-col--right${comparisonPiece ? ' side-col--comparing' : ''}`}>
+          {!compact && universeNavigation}
+          {!compact && gameControls}
           {display.stadium && !compact && (
             <Touchline display={display} name={activeScenario?.name} state={state}
               committed={lastCommittedProb} projected={liveProbPct}
@@ -2101,7 +2160,7 @@ export default function App() {
               <PlayerPanel piece={comparisonPiece} side="right" role="target" />
             </div>
           ) : (
-            <PlayerPanel piece={inspectedPiece ?? (display.stadium
+            <PlayerPanel piece={inspectedPiece ?? (display.stadium || !compact
               ? state.pieces.find(piece => piece.hasBall) ?? state.pieces.find(piece => piece.team === state.activeTeam) ?? null
               : null)} side="right" />
           )}
@@ -2109,32 +2168,7 @@ export default function App() {
 
       </div>
 
-      <section className="action-dock" aria-label="Game controls" data-piece-menu-companion="true">
-        {compact && !pieceMenu && (
-          <MobileInfoSheet
-            piece={inspectedPiece}
-            comparisonPiece={comparisonPiece}
-            open={mobileInfoOpen}
-            onToggle={() => setMobileInfoOpen(value => !value)}
-          />
-        )}
-        {tutorialGuidanceAvailable && guidanceEnabled && !coachingSkipped && !state.selectedPieceId && !pieceMenu && <small>{activeScenario && tutorialLessonFor(activeScenario.id)?.title} · {puzzleObjectiveText(state.objective)}{compact && seriesCounter}</small>}
-        {tutorialGuidanceAvailable && guidanceEnabled && !coachingSkipped ? <CoachingPanel
-          handoffLesson={activeScenario?.id === 'scenario-002'} state={state} choosingAction={!!pieceMenu} previewReady={!!finishedPreview} routeArmed={!!activeArmedMove}
-          transferReady={!!activeTransfer} onRestart={handleRestartTurn}
-          onSkip={() => setCoachingSkipped(true)} /> : compact && !pieceMenu && <div className="status-strip">{statusLine}</div>}
-        {handoffWarning && <p className="action-dock__warning" role="alert">{handoffWarning}<button onClick={() => setHandoffWarning(null)}>Dismiss</button></p>}
-        <div ref={setActionDock} className="action-dock__selection" />
-        <div ref={setDecisionDock} className="action-dock__decision" />
-        {(state.pendingHandoff || state.pendingPass) && !finishedPreview && !activeArmedMove && <button onClick={() => {
-          const warning = transferGuidance(state);
-          if (warning) { setHandoffWarning(warning); return; }
-          setHandoffWarning(null);
-          const position = state.committedPath.at(-1) ?? selectedPiece?.position;
-          if (position) hookSquareClick(position.col, position.row);
-        }}>Choose receiver</button>}
-        {state.selectedPieceId && <small className="route-key">Route: gold · Reachable: pale · Marked: red corners · Risky steps show the required roll</small>}
-      </section>
+      {compact && gameControls}
 
       {runFinished && (inSeries || effectiveAppMode === 'puzzle') && activeScenario && (
         reviewingCompletedBoard ? (

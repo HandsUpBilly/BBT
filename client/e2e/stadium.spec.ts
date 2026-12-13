@@ -196,7 +196,7 @@ test('an old Arena link opens Stadium with flat tokens, zoom and replay', async 
   await page.locator('.piece-menu__item', { hasText: 'Move' }).first().click();
   await page.locator('.piece-menu__confirm').click();
   const waypoint = page.locator('[data-square="5H"]');
-  if (compact) {
+  if (!(await canHover(page))) {
     await waypoint.tap();
     await waypoint.tap();
   } else {

@@ -1,0 +1,89 @@
+/* The desktop board owns the available viewport. Sidebar content scrolls
+   inside its column and never participates in pitch height calculation. */
+.app.app--game:not(.app--compact) {
+  height: 100dvh;
+  overflow: hidden;
+}
+.app.app--game:not(.app--compact) > .hud {
+  flex: 0 0 64px;
+  height: 64px;
+  min-height: 64px;
+  max-height: 64px;
+}
+.app--game:not(.app--compact) .hud__status { max-height: 100%; overflow-y: auto; }
+.app.app--game:not(.app--compact) .game-area {
+  flex: 1 1 0;
+  min-height: 0;
+  align-items: stretch;
+  --rail: 380px;
+}
+.app.app--game:not(.app--compact) .pitch-wrapper {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+.app.app--game:not(.app--compact) .side-col--right {
+  width: var(--rail);
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.app--game:not(.app--compact) .side-col--right > * { flex-shrink: 0; }
+.app--game:not(.app--compact) .action-dock {
+  height: 310px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+/* Keep navigation within the same rail as the action dock. Opening the full
+   map does not consume another row or change the pitch dimensions. */
+.app--game:not(.app--compact) .side-col--right > .branch-strip {
+  padding: 6px;
+  width: 100%;
+  min-width: 0;
+}
+.app .side-col--right .universe-switch {
+  grid-template-columns: auto minmax(0,1fr) minmax(0,1fr) auto;
+  grid-template-rows: 46px 44px;
+  height: 94px;
+  gap: 4px;
+  font-size: .92rem;
+}
+.app .side-col--right .universe-switch div { min-width: 0; }
+.app .side-col--right .universe-switch div span { display: block; font-size: .75rem; }
+.app .side-col--right .universe-switch button { padding-inline: 6px; }
+.app .side-col--right .universe-update { grid-row: 2; grid-column: 1/-1; }
+.app .side-col--right .universe-next { grid-column: 4; }
+.app .game-area:has(.universe-overlay) { isolation: auto; }
+
+.app.app--game:not(.app--compact) .hud__status {
+  align-items: safe center;
+  font-size: .84rem;
+  line-height: 1.15;
+}
+.app--game:not(.app--compact) .action-dock:has(.turn-progress) { border-radius: 7px; }
+.turn-progress { width: 100%; padding: 10px; text-align: left; }
+.turn-progress > span {
+  font: 600 .85rem var(--font-display);
+  color: #f4c47a;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.turn-progress h3 {
+  font: 600 1.28rem/1.18 var(--font-display);
+  color: #f4f5ed;
+  margin: 4px 0 12px;
+}
+.turn-progress dl { margin: 0; }
+.turn-progress dl div {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-top: 1px solid #36524b;
+  font-size: .91rem;
+  color: #c3d4cb;
+}
+.turn-progress dd { margin: 0; font-weight: 700; color: #f3f6ed; font-variant-numeric: tabular-nums; }
