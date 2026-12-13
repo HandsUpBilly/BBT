@@ -66,10 +66,18 @@ jobs:
         timeout-minutes: 15
         env:
           CI: 'true'
+          ENGINE: ${{ matrix.engine }}
           PROJECT: ${{ matrix.project }}
           SHARD: ${{ matrix.shard }}
           WORKERS: ${{ matrix.engine == 'webkit' && 1 || 2 }}
-        run: npm run test:e2e:full -- --project="$PROJECT" --shard="$SHARD" --workers="$WORKERS"
+        run: |
+          # Keep WebKit's frame clock attached to a display. Headless Linux
+          # intermittently stopped producing frames during actionability checks.
+          if [ "$ENGINE" = webkit ]; then
+            xvfb-run --auto-servernum npm run test:e2e:full -- --project="$PROJECT" --shard="$SHARD" --workers="$WORKERS" --headed
+          else
+            npm run test:e2e:full -- --project="$PROJECT" --shard="$SHARD" --workers="$WORKERS"
+          fi
       - name: Upload browser results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

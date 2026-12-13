@@ -37,6 +37,18 @@ duplicate results, retries, unexpected skips, expected failures, interrupted
 tests and runner errors all fail qualification. Every spec must be discovered
 in at least one project.
 
+## WebKit execution
+
+WebKit matrix shards use one worker and a headed browser under Xvfb. In run
+49096483041, two complete rounds passed before a third-round iPhone SE trace
+stopped producing frames during the Free Play tab's stability check. The
+10-second action deadline expired without a click, and the failure snapshot
+also stalled. This is evidence of a browser execution stall, not proof of an
+application defect. Headed execution is being qualified to keep frame scheduling
+attached to a display. Chromium and Firefox retain their existing execution mode.
+Assertions, animations, deadlines, retries, case inventory and skip rules are
+unchanged. Qualification restarts from round one after this runner change.
+
 ## Diagnostics and time limits
 
 Each shard has a 13-minute Playwright deadline inside a 15-minute test step and
