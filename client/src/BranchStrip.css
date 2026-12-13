@@ -63,7 +63,7 @@
   color: var(--color-text-strong);
   background: var(--color-surface-3);
   border: 1px solid var(--color-border);
-  border-radius: 5px;
+  border-radius: var(--radius-button);
   cursor: pointer;
 }
 
@@ -106,7 +106,7 @@
   color: var(--color-text-muted);
   background: var(--color-surface-2);
   border: 1px solid var(--color-border);
-  border-radius: 999px;
+  border-radius: var(--radius-button);
   cursor: pointer;
 }
 
@@ -288,7 +288,7 @@
   color: var(--color-text);
   background: var(--color-surface-2);
   border: 1px solid var(--color-border);
-  border-radius: 6px 0 0 6px;
+  border-radius: var(--radius-button) 0 0 var(--radius-button);
 }
 
 .branch-strip-state__actions > .branch-chip {
@@ -358,7 +358,7 @@ button.branch-chip:hover { background: var(--color-surface-hover); }
   background: var(--color-surface-2);
   border: 1px solid var(--color-border);
   border-left: none;
-  border-radius: 0 6px 6px 0;
+  border-radius: 0 var(--radius-button) var(--radius-button) 0;
   cursor: pointer;
 }
 
@@ -391,12 +391,12 @@ button.branch-chip:hover { background: var(--color-surface-hover); }
   line-height: 1;
 }
 
-.branch-chip__reset:last-child { border-radius: 0 6px 6px 0; }
-.branch-chip__rewind:last-child { border-radius: 0 6px 6px 0; }
+.branch-chip__reset:last-child { border-radius: 0 var(--radius-button) var(--radius-button) 0; }
+.branch-chip__rewind:last-child { border-radius: 0 var(--radius-button) var(--radius-button) 0; }
 .branch-chip__reset:hover { color: var(--color-text-strong); background: var(--color-surface-hover); }
 .branch-chip__rewind:hover { color: var(--color-danger); background: var(--color-surface-hover); }
 .branch-chip__concede:hover { color: var(--color-danger); background: var(--color-surface-hover); }
-.branch-strip-state__actions > .branch-chip:only-child { border-radius: 6px; }
+.branch-strip-state__actions > .branch-chip:only-child { border-radius: var(--radius-button); }
 
 .branch-tree-nav__empty,
 .branch-strip__hint { margin: 0; color: var(--color-text-muted); font-size: 0.75rem; }

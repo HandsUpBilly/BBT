@@ -11,7 +11,7 @@
   min-height: 32px;
   padding: 5px 12px;
   color: #c1c9c7;
-  border-radius: 3px;
+  border-radius: var(--radius-button);
   background: transparent;
   border: 0;
   cursor: pointer;
@@ -67,7 +67,6 @@
   --gradient-accent: linear-gradient(120deg, #a23e24, #732517);
   --radius-panel: 6px;
   --radius-card: 6px;
-  --radius-button: 4px;
   background: radial-gradient(ellipse at 65% 0, #18322f, transparent 70vh), var(--color-bg);
 }
 .app[data-stadium]::before, .app[data-stadium]::after { display: none; }
@@ -449,7 +448,7 @@
   flex: 1 0 auto;
   padding: 6px clamp(8px, 2vw, 20px);
   border: 1px solid transparent;
-  border-radius: 4px;
+  border-radius: var(--radius-button);
   background: transparent;
   font: 600 .94rem var(--font-display);
   color: #c1d2cb;

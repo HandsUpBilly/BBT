@@ -68,6 +68,7 @@
   --move-danger: rgba(196, 74, 55, 0.55);
 
   /* ── Radii ────────────────────────────────────────────────────────── */
+  /* Shared text-action corners; icon controls and tokens keep their geometry. */
   --radius-button: 5px;
   --radius-card: 7px;
   --radius-panel: 8px;
