@@ -31,7 +31,7 @@ function initial(): Navigation {
   return { run: choosePush(separate, push, false) };
 }
 
-function Fixture() {
+export function Fixture() {
   const [navigation, setNavigation] = useState(initial);
   const { run, notice } = navigation;
   const branches = branchStrip(run);

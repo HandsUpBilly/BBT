@@ -1113,7 +1113,7 @@ export default function App() {
 
   const dismissMenu = useCallback(() => {
     setPieceMenu(null);
-  }, [compact]);
+  }, []);
 
   const handleSquareHover = useCallback((col: number, row: number, directHover = false) => {
     // Surface-class hybrid devices can report `(any-hover: none)` even while
