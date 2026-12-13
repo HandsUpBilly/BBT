@@ -73,6 +73,8 @@ split navigation. It no longer depends on a narrow path list.
   completion.
 - Editor 409 responses retain unsaved edits; Save Draft does not publish;
   publication requires confirmation and sends both revision guards.
+- Landscape route clearing remains reachable alongside the status text; returning
+  from rankings restores the clicked card even when the last scroll event is pending.
 - Android split popovers stay inside the viewport. Short landscape inspection
   must not resize the board between pointer events. Portrait comparisons align
   their statistics; narrow landscape rails stack complete, scrollable cards.

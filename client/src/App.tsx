@@ -784,6 +784,9 @@ export default function App() {
   }, [resetBoards]);
 
   const goLeaderboard = useCallback((scenario: Scenario, returnMode: 'home' | 'series-select' = 'home') => {
+    // A click may navigate before the browser dispatches its last scroll
+    // event. Capture the menu position while the clicked card still exists.
+    if (returnMode === 'home') menuScroll.current = window.scrollY;
     setActiveScenario(scenario);
     setLeaderboardHighlight(undefined);
     setLeaderboardReturnMode(returnMode);
@@ -2165,7 +2168,15 @@ export default function App() {
         />
       )}
 
-      {compact && <div className="status-strip">{statusLine}</div>}
+      {compact && <div className="status-strip">
+        {statusLine}
+        {display.stadium && (offerCancel || allowReplan) && (
+          <button className="btn btn--secondary stadium-landscape-action" type="button"
+            onClick={offerCancel ? cancelAction : replan}>
+            {offerCancel ? (activeTransfer ? 'Back' : 'Cancel action') : 'Clear route'}
+          </button>
+        )}
+      </div>}
 
       {/* Touchdown — show summary and submit score */}
       {!branchedBoards.hasSplit && branchedBoards.complete && effectiveAppMode === 'series-puzzle' && seriesRun && activeScenario && !reviewingCompletedBoard && (
