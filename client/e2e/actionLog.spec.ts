@@ -70,7 +70,7 @@ test.describe('action log', () => {
     // Each listed roll shows its own chance; the footer shows their product.
     const shown = await panel.locator('.dice-log__prob-pct').allTextContents();
     const factors = shown.map(t => Number(t.replace(/[()%]/g, '')) / 100);
-    test.skip(factors.length === 0, 'this scenario reached no roll');
+    expect(factors.length, 'the exhaustion fixture must exercise rolls').toBeGreaterThan(0);
 
     const expected = factors.reduce((a, b) => a * b, 1);
     const footer = await panel.locator('.dice-log__prob-total').textContent();

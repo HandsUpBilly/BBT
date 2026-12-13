@@ -25,10 +25,10 @@ than waiting on the hosted run — and `check:functions` is the step that
 matters, for the reason below. It is not optional and it is not implied by the
 other three.
 
-`.github/workflows/pitch-ui-smoke.yml` separately runs the Playwright
-`pitchSplitNavigation.spec.ts` on Chromium and WebKit, but only for PRs that
-touch `PitchSplitMarkers*`, `pitchSplitPoints*`, or `Pitch.tsx` — it does not
-cover the rest of `client/e2e/`.
+`.github/workflows/pitch-ui-smoke.yml` runs unconditional critical browser
+coverage on PRs. `browser-matrix.yml` runs three sequential complete sharded
+matrices with inventory enforcement and revision-bound preview/staging smoke.
+See `docs/browser-ci.md` for the device matrix, diagnostics and release gates.
 
 Individually:
 
@@ -149,30 +149,18 @@ Notes:
 
 ### Scheduled/release matrix
 
-The old config multiplied roughly 65 test declarations by 11 browser projects,
-scheduling about 715 cases. Many then performed setup before discovering a
-runtime `test.skip`, so they still consumed time without adding coverage.
-
-`playwright.full.config.ts` uses a coverage matrix instead. Desktop and iPhone
-SE are the broad representatives; Galaxy S8, landscape phone, tablet, desktop
-touch, and the wide mobile-browser viewport run only the specs that can expose
-their particular boundary. It currently schedules 232 cases instead of about
-715 (68% fewer), preserving distinct geometry and input risks while removing
-redundant mid-sized portrait-phone repetition.
-
-The complete matrix is suitable for a daily job or explicit release check:
+`playwright.full.config.ts` selects eleven browser/device projects with focused
+coverage on boundary devices. CI shards this into sixteen jobs and requires
+three consecutive full rounds, with no retries. See `docs/browser-ci.md`.
+The reviewed discovery and runtime skip inventory lives in
+`client/ci/browser-inventory.json`; CI never silently updates its expectations.
 
 ```bash
 npm --prefix client run test:e2e:full
 ```
 
-If a CI runner needs a shorter wall-clock time, split the same deterministic
-matrix across jobs with Playwright sharding, for example `-- --shard=1/2` and
-`-- --shard=2/2`. Do not promote a focused failure into this full run merely to
-collect more output.
-
-For docs-only changes, build/lint/test are not usually necessary, but at least
-check `git diff --stat` and file paths.
+Focused local checks remain available for implementation feedback. A local
+focused pass does not qualify a release or replace the complete hosted matrix.
 
 ## Test Layout
 

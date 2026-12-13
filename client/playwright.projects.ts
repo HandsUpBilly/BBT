@@ -36,7 +36,7 @@ export const focusedProjects: Projects = [
 
 const compactGeometry = /(?:layout|blockDialog|mobileControls)\.spec\.ts/;
 const sizeAndInput = /(?:layout|inputAndSize)\.spec\.ts/;
-const landscapeCoverage = /(?:layout|inputAndSize|mobileControls|actionLog|blockDialog)\.spec\.ts/;
+const landscapeCoverage = /(?:layout|inputAndSize|mobileControls|actionLog|blockDialog|stadium|pitchSplitNavigation|coaching)\.spec\.ts/;
 const tabletCoverage = /(?:layout|inputAndSize|puzzleCreatorLayout)\.spec\.ts/;
 const surfaceCoverage = /(?:layout|inputAndSize|blockDialog|home)\.spec\.ts/;
 const phoneOnly = /(?:touch|actionLog|mobileControls)\.spec\.ts/;
@@ -92,5 +92,25 @@ export const fullProjects: Projects = [
       hasTouch: true,
       isMobile: false,
     },
+  },
+  {
+    name: 'iphone-large',
+    testIgnore: /playerComparison\.spec\.ts/,
+    use: { ...devices['iPhone 14'], viewport: { width: 430, height: 932 }, contextOptions: { screen: { width: 430, height: 932 } }, deviceScaleFactor: 3 },
+  },
+  {
+    name: 'android-modern',
+    testMatch: /(?:home|stadium|pitchSplitNavigation|layout|inputAndSize|touch|mobileControls|blockDialog|actionLog|coaching)\.spec\.ts/,
+    use: { ...devices['Pixel 7'] },
+  },
+  {
+    name: 'desktop-webkit',
+    testMatch: /(?:home|stadium|pitchSplitNavigation|layout|settings|helpScreen|coaching)\.spec\.ts/,
+    use: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 900 } },
+  },
+  {
+    name: 'desktop-firefox',
+    testMatch: /(?:home|stadium|pitchSplitNavigation|layout|settings|helpScreen|coaching)\.spec\.ts/,
+    use: { ...devices['Desktop Firefox'], viewport: { width: 1440, height: 900 } },
   },
 ];

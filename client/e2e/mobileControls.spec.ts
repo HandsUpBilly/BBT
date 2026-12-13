@@ -75,7 +75,7 @@ test('keeps Parallel Universe selectors below the HUD and within the screen', as
   test.setTimeout(90_000);
   // Cedric has Block, so Both Down leaves a live "Down in place" universe.
   // Following up in the pushed universe then places Cedric on the square
-  // where the alternate defender ghost remains — the overlap regression.
+  // where the alternate defender would appear if sibling boards leaked.
   await page.locator('.square[data-square="7G"]').tap();
   await page.locator('.piece-menu__item', { hasText: 'Block' }).click();
   await page.locator('.piece-menu__confirm').click();
@@ -157,16 +157,19 @@ test('keeps Parallel Universe selectors below the HUD and within the screen', as
   await page.locator('.square--push-target').first().click();
   await page.getByRole('button', { name: 'Follow Up' }).click();
 
-  const ghost = page.locator('.piece--branch-ghost').first();
-  await expect(ghost).toBeVisible();
-  expect(await ghost.evaluate(element => getComputedStyle(element).position),
-    'branch ghosts must overlay other square contents instead of joining the flex row').toBe('absolute');
-
-  const squareBox = await boxOf(ghost.locator('..'));
-  const ghostBox = await boxOf(ghost);
-  expect(ghostBox.width, 'the ghost token should keep its full width').toBeCloseTo(squareBox.width * 0.88, 0);
-  expect(ghostBox.left, 'the ghost should remain centred in its square')
-    .toBeCloseTo(squareBox.left + squareBox.width * 0.06, 0);
-  expect(ghostBox.top, 'the ghost should remain centred in its square')
-    .toBeCloseTo(squareBox.top + squareBox.height * 0.06, 0);
+  await expect(page.locator('.piece--branch-ghost, .square--branch-ghost, .pitch-splits')).toHaveCount(0);
+  // The followed-up attacker must occupy the defender's original square alone.
+  const token = page.locator('.square[data-square="6G"] > .piece');
+  await expect(token).toHaveCount(1);
+  await expect(token).toBeVisible();
+  await expect(token).toHaveClass(/piece--human/);
+  await expect.poll(() => token.evaluate(element => {
+    const square = element.parentElement!.getBoundingClientRect();
+    const piece = element.getBoundingClientRect();
+    return Math.max(
+      Math.abs(piece.width - square.width * .88),
+      Math.abs(piece.left - square.left - square.width * .06),
+      Math.abs(piece.top - square.top - square.height * .06),
+    );
+  }), { message: 'selected-universe token remains centred at full size after follow-up' }).toBeLessThan(.5);
 });

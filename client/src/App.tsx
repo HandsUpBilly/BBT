@@ -435,6 +435,10 @@ export default function App() {
   const [actionDock, setActionDock] = useState<HTMLDivElement | null>(null);
   const [decisionDock, setDecisionDock] = useState<HTMLDivElement | null>(null);
   const [coachingSkipped, setCoachingSkipped] = useState(false);
+  useLayoutEffect(() => {
+    // Return to the board after dismissing coaching below a tall Classic pitch.
+    if (coachingSkipped) window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [coachingSkipped]);
   const [handoffWarning, setHandoffWarning] = useState<string | null>(null);
   const [tutorialConceptGuideOpen, setTutorialConceptGuideOpen] = useState(false);
   const [dismissedTutorialConcepts, setDismissedTutorialConcepts] = useState<Set<TutorialConceptId>>(() => new Set());
@@ -781,6 +785,9 @@ export default function App() {
   }, [resetBoards]);
 
   const goLeaderboard = useCallback((scenario: Scenario, returnMode: 'home' | 'series-select' = 'home') => {
+    // A click may navigate before the browser dispatches its last scroll
+    // event. Capture the menu position while the clicked card still exists.
+    if (returnMode === 'home') menuScroll.current = window.scrollY;
     setActiveScenario(scenario);
     setLeaderboardHighlight(undefined);
     setLeaderboardReturnMode(returnMode);
@@ -2023,9 +2030,6 @@ export default function App() {
             pitchSurface={prefs.pitchSurface ?? 'grass'}
             showCoordinates={prefs.showCoordinates ?? true}
             teams={activeScenario?.teams}
-            branchGhosts={branchedBoards.ghosts}
-            branchTree={compact && display.stadium ? null : branchedBoards.tree}
-            onSelectBranch={branchedBoards.handleSelectBranch}
             decisionDock={decisionDock}
             moveDecision={crowdSurfTarget && crowdSurfPosition ? {
               position: crowdSurfPosition,
@@ -2125,7 +2129,7 @@ export default function App() {
         {tutorialGuidanceAvailable && guidanceEnabled && !coachingSkipped ? <CoachingPanel
           handoffLesson={activeScenario?.id === 'scenario-002'} state={state} choosingAction={!!pieceMenu} previewReady={!!finishedPreview} routeArmed={!!activeArmedMove}
           transferReady={!!activeTransfer} onRestart={handleRestartTurn}
-          onSkip={() => setCoachingSkipped(true)} /> : <div className="status-strip">{statusLine}</div>}
+          onSkip={() => setCoachingSkipped(true)} /> : compact && !pieceMenu && <div className="status-strip">{statusLine}</div>}
         {handoffWarning && <p className="action-dock__warning" role="alert">{handoffWarning}<button onClick={() => setHandoffWarning(null)}>Dismiss</button></p>}
         <div ref={setActionDock} className="action-dock__selection" />
         <div ref={setDecisionDock} className="action-dock__decision" />

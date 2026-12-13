@@ -1,0 +1,79 @@
+name: Browser Matrix
+on:
+  pull_request:
+    branches: [main, staging]
+  push:
+    branches: [main, staging]
+  workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: browser-matrix-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  first:
+    name: Full matrix 1
+    uses: ./.github/workflows/browser-suite.yml
+    with:
+      round: '1'
+  second:
+    name: Full matrix 2
+    needs: first
+    uses: ./.github/workflows/browser-suite.yml
+    with:
+      round: '2'
+  third:
+    name: Full matrix 3
+    needs: second
+    uses: ./.github/workflows/browser-suite.yml
+    with:
+      round: '3'
+  deployment:
+    name: Deployment smoke
+    if: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/staging' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      E2E_DEPLOY_URL: ${{ github.event_name == 'pull_request' && format('https://deploy-preview-{0}--turn-16.netlify.app', github.event.pull_request.number) || 'https://staging--turn-16.netlify.app' }}
+      E2E_EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+      - run: npm ci --prefix client
+      - run: node client/ci/wait-deployment.mjs
+      - working-directory: client
+        run: npx playwright install --with-deps chromium webkit
+      - working-directory: client
+        run: npx playwright test -c playwright.deployment.config.ts
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ !cancelled() }}
+        with:
+          name: deployment-smoke
+          path: |
+            client/deployment-report/
+            client/test-results/
+          retention-days: 14
+  browser-gate:
+    name: Browser release gate
+    needs: [first, second, third, deployment]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require three consecutive complete matrices on this revision
+        env:
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          FIRST: ${{ needs.first.result }}
+          SECOND: ${{ needs.second.result }}
+          THIRD: ${{ needs.third.result }}
+          DEPLOYMENT: ${{ needs.deployment.result }}
+          DEPLOYMENT_REQUIRED: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/staging' }}
+        run: |
+          test "$RUN_ATTEMPT" = 1
+          test "$FIRST" = success
+          test "$SECOND" = success
+          test "$THIRD" = success
+          if [ "$DEPLOYMENT_REQUIRED" = true ]; then test "$DEPLOYMENT" = success; fi

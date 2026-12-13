@@ -1,13 +1,13 @@
 import { test, expect } from '@playwright/test';
-import { boxOf, hasHorizontalOverflow, startScenario } from './helpers';
+import { hasHorizontalOverflow, startScenario } from './helpers';
 
 test.setTimeout(120_000);
 
-test('block split can be revisited on pitch and switched by dice outcome', async ({ page }) => {
+test('game tree switches universes without overlaying sibling boards', async ({ page }) => {
   await startScenario(page, /Loose Ball on the Goal Line|Things are getting serious/, 'Split Point Tester', 'classic');
 
   // Make the real first block in this drill. The board state is shared with
-  // blockDialog.spec.ts, so the marker location comes from actual game data.
+  // blockDialog.spec.ts, so both outcomes come from actual game data.
   // Keyboard activation exercises the square's accessible route and avoids
   // WebKit tap-hit ambiguity over small pitch tokens.
   await page.locator('.square[data-square="7F"]').press('Enter');
@@ -26,30 +26,40 @@ test('block split can be revisited on pitch and switched by dice outcome', async
 
   const introContinue = page.getByRole('button', { name: 'Show the universe strip' });
   if (await introContinue.isVisible()) await introContinue.click();
+  const dismiss = page.locator('.branch-strip').getByRole('button', { name: 'Dismiss' });
+  if (await dismiss.isVisible()) await dismiss.click();
 
-  const trigger = page.locator('.pitch-split-point__trigger').first();
-  await expect(trigger).toBeVisible();
-  await trigger.click({ force: true });
+  // Complete one outcome so the universes have observably different boards.
+  await page.locator('.square--push-target').first().press('Enter');
+  await page.getByRole('button', { name: 'Follow Up', exact: true }).click();
 
-  const popover = page.locator('.pitch-split-point__popover');
-  await expect(popover).toBeVisible();
-  const options = popover.locator('.pitch-split-point__choice');
-  expect(await options.count()).toBeGreaterThan(1);
-  await expect(popover.locator('.block-dice-graphic').first()).toBeVisible();
+  const cards = page.locator('button.branch-chip');
+  const current = page.locator('button.branch-chip[aria-current="true"]');
+  const overlays = page.locator('.pitch-splits, .pitch-split-point__trigger, .piece--branch-ghost, .square--branch-ghost, .square__branch-flag, .square[aria-label*="other universes"]');
+  const indicator = page.locator('.branch-strip__hint strong');
+  await expect(cards.nth(1)).toBeVisible();
+  await expect(cards.first().locator('.branch-chip__dice')).toBeVisible();
+  await expect(current).toHaveCount(1);
+  await expect(overlays).toHaveCount(0);
+  const board = () => page.locator('.square:has(> .piece)').evaluateAll(squares =>
+    squares.map(square => ({
+      square: square.getAttribute('data-square'),
+      pieces: Array.from(square.querySelectorAll(':scope > .piece')).map(piece => piece.className),
+    })));
+  const originalBoard = await board();
+  const original = await current.locator('.branch-chip__number').innerText();
+  const other = page.locator('button.branch-chip:not([aria-current])').first();
+  const alternate = await other.locator('.branch-chip__number').innerText();
 
-  const box = await boxOf(popover);
-  const viewport = page.viewportSize()!;
-  expect(box.left).toBeGreaterThanOrEqual(-1);
-  expect(box.right).toBeLessThanOrEqual(viewport.width + 1);
-  expect(box.top).toBeGreaterThanOrEqual(-1);
-  expect(box.bottom).toBeLessThanOrEqual(viewport.height + 1);
-
-  const second = popover.locator('.pitch-split-point__choice').nth(1);
-  await second.click();
-  await expect(popover).toHaveCount(0);
-
-  // Reopen at the original block location: the chosen universe is now active.
-  await trigger.click({ force: true });
-  await expect(popover.locator('.pitch-split-point__choice').nth(1)).toHaveAttribute('aria-current', 'true');
-  expect(await hasHorizontalOverflow(page)).toBe(false);
+  for (const number of [alternate, original]) {
+    const card = page.locator('button.branch-chip[aria-label^="Universe ' + number + ':"]');
+    await card.click();
+    await expect(card).toHaveAttribute('aria-current', 'true');
+    await expect(current).toHaveCount(1);
+    await expect(indicator).toContainText('universe ' + number + ' (');
+    await expect(overlays).toHaveCount(0);
+    if (number === original) await expect.poll(board).toEqual(originalBoard);
+    else await expect.poll(board).not.toEqual(originalBoard);
+    expect(await hasHorizontalOverflow(page)).toBe(false);
+  }
 });

@@ -406,8 +406,15 @@ export function BranchStrip({
         )}
       </div>
 
-      {unresolved.length > 0 && (
-        <p className="branch-strip__hint">Resolve every universe. Score or give it up.</p>
+      {(!compact && current || unresolved.length > 0) && (
+        <p className="branch-strip__hint">
+          {!compact && current && (
+            <strong aria-live="polite" aria-atomic="true">
+              {current.status === 'scored' || current.status === 'conceded' ? 'Viewing' : 'Playing'} universe {current.number} ({currentIndex + 1} of {branches.length})
+            </strong>
+          )}
+          {unresolved.length > 0 && ' Resolve every universe. Score or give it up.'}
+        </p>
       )}
       </>}
       </section>

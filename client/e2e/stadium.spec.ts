@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { boxOf, canHover, clippedSquares, hasHorizontalOverflow, signInAsGuest, startScenario } from './helpers';
+import { boxOf, isTouch, canHover, clippedSquares, hasHorizontalOverflow, signInAsGuest, startScenario } from './helpers';
 
 async function toggle(page: Page, name: string) {
   await page.getByRole('button', { name: /Player menu for/ }).click();
@@ -344,7 +344,16 @@ test('Stadium block preview keeps outcome odds and actions reachable', async ({ 
       expect((await boxOf(card.locator('.panel__role-tag'))).bottom).toBeLessThanOrEqual(name.top + 1);
       return line;
     }));
-    expect(Math.abs(stats[0].top - stats[1].top)).toBeLessThan(1);
+    if ((await boxOf(sheet)).width >= 282) {
+      expect(Math.abs(stats[0].top - stats[1].top)).toBeLessThan(1);
+    } else {
+      expect(stats[1].top).toBeGreaterThan(stats[0].bottom);
+      for (const card of await cards.all()) {
+        await card.locator('.panel__stats').scrollIntoViewIfNeeded();
+        await expect(card.locator('.panel__stats')).toBeInViewport();
+        expect(await card.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+      }
+    }
   }
   await target.press('Enter');
   const preview = page.locator('.block-split');
@@ -415,13 +424,14 @@ test('Stadium block preview keeps outcome odds and actions reachable', async ({ 
   await expect(list.locator('button.branch-chip[aria-current="true"]')).toHaveCount(1);
   await tree.click();
   await expect(list).toHaveCount(0);
+  const touch = await isTouch(page);
   const original = await boxOf(grid);
   for (let cycle = 0; cycle < 2; cycle++) {
-    await zoom.click();
+    if (touch) await zoom.tap(); else await zoom.click();
     await expect(fit).toBeVisible();
     expect((await boxOf(grid)).width).toBeGreaterThan(original.width * 1.8);
     await wrapper.evaluate(el => { el.scrollTop = 150; el.scrollLeft = 65; });
-    await fit.click();
+    if (touch) await fit.tap(); else await fit.click();
     await expect(zoom).toBeVisible();
     const board = await boxOf(grid);
     const frame = await boxOf(wrapper);
@@ -436,6 +446,17 @@ test('Stadium block preview keeps outcome odds and actions reachable', async ({ 
         return Math.abs(rect.width - rect.height);
       })));
     expect(distortion).toBeLessThan(1);
+  }
+  for (const viewport of [{ width: 775, height: 430 }, { width: 430, height: 775 }]) {
+    await page.setViewportSize(viewport);
+    await expect.poll(async () => (await clippedSquares(page)).count).toBe(0);
+    const distortion = await grid.locator('.square').evaluateAll(cells => Math.max(...cells.map(el => {
+      const rect = el.getBoundingClientRect();
+      return Math.abs(rect.width - rect.height);
+    })));
+    expect(distortion).toBeLessThan(1);
+    expect(await hasHorizontalOverflow(page)).toBe(false);
+    await expect(page.locator('.universe-switch strong')).toHaveText('Universe 1.1');
   }
   await square('5G').press('Enter');
   await stay.press('Enter');

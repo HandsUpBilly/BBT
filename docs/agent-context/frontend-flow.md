@@ -397,17 +397,12 @@ The numbered decision log follows them, with cumulative probability promoted as
 the review's conclusion; its rows collapse to a readable two-column treatment
 on narrow screens.
 
-The live pitch also marks each block split on the ancestry of the currently
-viewed universe. A small gold branching badge sits next to the original
-attacker's square, not inside a playable square. Selecting it reveals the
-block's distinct board-state outcomes with the actual grouped block-die faces
-and a universe address. Selecting one navigates to its current playable leaf;
-for a historical state which has split again, navigation follows that branch
-down to a leaf rather than rewinding authored play. Only splits on the viewed
-path are annotated, so unrelated histories do not clutter the pitch. Markers
-transpose with portrait/landscape orientation, and remain usable on phones.
-The existing universe strip and these pitch markers both call the same branch
-selection action, keeping selection and scoring consistent.
+The live pitch shows only the selected universe. Sibling ghost pieces, status
+flags and pitch split markers are not rendered during play. Universe selection
+uses the game-tree cards and compact universe controls; switching changes the
+actual board and switching back restores its authored state. Movement-preview
+ghosts within the selected universe remain available. Compact game-tree labels
+scroll with the outcomes so they cannot cover selectable cards in landscape.
 
 During a series, the touchdown analysis has a **Review Board** action. It hides
 the analysis without submitting or advancing, leaving the scored board exactly
@@ -635,10 +630,11 @@ pickup stacking on one square; keep the two together and keep
   the five stat badges run in a single horizontal row across the sheet's full
   width. Left in the portrait's narrow column they auto-stacked three rows deep
   and forced the short sheet to scroll while the wide column sat empty (#198).
-- `PieceMenu` is a floating box anchored to the clicked player's square on
-  every pointer type. `placeMenuBesideAnchor()` prefers right, left, below,
-  then above while keeping the whole box in the viewport; coarse pointers use
-  the same placement with narrower, 44px-target controls, never a bottom sheet.
+- During live play, `PieceMenu` is mounted in the action dock outside pitch
+  zoom. The dock uses 44px controls and sits below the board in portrait or
+  beside it in short landscape. While the chooser is open, duplicate status
+  text is omitted so the action menu fits the short landscape viewport.
+  The component retains anchored placement for callers without a dock.
 - `BranchStrip` is a sibling below the HUD, never a child of it. Compact
   universe cards scroll horizontally inside the strip; neither the selector
   nor its scroll width may enlarge the page viewport.

@@ -44,7 +44,12 @@ export function PieceMenu({ piece, anchor, actions, onAction, onDismiss, dock }:
   const [position, setPosition] = useState({ left: anchor.right + 8, top: anchor.top });
 
   useLayoutEffect(() => {
-    if (dock) return;
+    if (dock) {
+      // A full-width Classic board can extend a short phone's page. Bring
+      // its separate chooser into view without scaling or moving the pitch.
+      ref.current?.scrollIntoView?.({ block: 'nearest' });
+      return;
+    }
     const placeMenu = () => {
       if (!ref.current) return;
       const rect = ref.current.getBoundingClientRect();

@@ -156,6 +156,11 @@
   font-size: 0.7rem;
 }
 
+/* Keep outcome cards reachable on compact screens, including landscape. */
+@media (max-width: 1024px) {
+  .branch-strip-row__label { position: static; z-index: auto; }
+}
+
 .branch-strip-row__label > strong {
   color: var(--color-text-strong);
   font-size: 0.72rem;

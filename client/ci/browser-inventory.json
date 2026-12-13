@@ -1,0 +1,1603 @@
+{
+  "schemaVersion": 1,
+  "cases": {
+    "android-modern | actionLog.spec.ts | action log | closes on a tap outside": {
+      "status": "passed"
+    },
+    "android-modern | actionLog.spec.ts | action log | lists every roll it counted, and totals them once": {
+      "status": "passed"
+    },
+    "android-modern | actionLog.spec.ts | action log | opens from the toolbar, not from a sheet under the board": {
+      "status": "passed"
+    },
+    "android-modern | actionLog.spec.ts | action log | the badge counts the rolls, not the steps": {
+      "status": "passed"
+    },
+    "android-modern | blockDialog.spec.ts | explains the dice and fits every supported viewport": {
+      "status": "passed"
+    },
+    "android-modern | coaching.spec.ts | mobile coach keeps actions outside pitch zoom and warns before an invalid hand-off": {
+      "status": "passed"
+    },
+    "android-modern | coaching.spec.ts | movement drill teaches preview and confirmation, explains the result and permits another route": {
+      "status": "passed"
+    },
+    "android-modern | home.spec.ts | @smoke the guest alias form gives the name field useful writing room": {
+      "status": "passed"
+    },
+    "android-modern | home.spec.ts | @smoke the signed-out footer stays at the bottom of the page": {
+      "status": "passed"
+    },
+    "android-modern | home.spec.ts | home account controls | free play filters stay usable without widening the page": {
+      "status": "passed"
+    },
+    "android-modern | home.spec.ts | home account controls | the account trigger is prominent and anchored in the masthead corner": {
+      "status": "passed"
+    },
+    "android-modern | home.spec.ts | home account controls | the archive footer stays at the bottom of the page": {
+      "status": "passed"
+    },
+    "android-modern | home.spec.ts | home account controls | the footer gives the wordmark its own brand zone": {
+      "status": "passed"
+    },
+    "android-modern | home.spec.ts | home account controls | the footer stays at the bottom of the page": {
+      "status": "passed"
+    },
+    "android-modern | home.spec.ts | home account controls | the hero overlay does not draw an artificial centre seam": {
+      "status": "passed"
+    },
+    "android-modern | home.spec.ts | home account controls | the wide hero preserves the artwork proportions": {
+      "status": "skipped",
+      "reason": "wide-screen composition only"
+    },
+    "android-modern | home.spec.ts | the signed-out screen uses one launcher and equal-width login choices": {
+      "status": "passed"
+    },
+    "android-modern | inputAndSize.spec.ts | hit targets follow pointer precision | a coarse pointer gets 44px controls even on a large screen": {
+      "status": "passed"
+    },
+    "android-modern | inputAndSize.spec.ts | interaction follows hover capability | a non-hovering pointer plots the route with its first tap": {
+      "status": "passed"
+    },
+    "android-modern | inputAndSize.spec.ts | interaction follows hover capability | a real mouse inspects players even when the hybrid device query says no hover": {
+      "status": "skipped",
+      "reason": "Surface-style hybrid regression"
+    },
+    "android-modern | inputAndSize.spec.ts | interaction follows hover capability | hovering previews a route without committing it": {
+      "status": "skipped",
+      "reason": "requires a hovering pointer"
+    },
+    "android-modern | inputAndSize.spec.ts | interaction follows hover capability | waypoints stay open until the plotted endpoint is clicked again": {
+      "status": "skipped",
+      "reason": "requires a hovering pointer"
+    },
+    "android-modern | inputAndSize.spec.ts | layout follows size, not input | a compact viewport moves those surfaces out of the rails": {
+      "status": "passed"
+    },
+    "android-modern | inputAndSize.spec.ts | layout follows size, not input | a wide viewport does not leave the board stranded": {
+      "status": "skipped",
+      "reason": "this is the wide-viewport contract"
+    },
+    "android-modern | inputAndSize.spec.ts | layout follows size, not input | a wide viewport keeps the player rail whatever is pointing at it": {
+      "status": "skipped",
+      "reason": "this is the wide-viewport contract"
+    },
+    "android-modern | inputAndSize.spec.ts | layout follows size, not input | the player card fills the right rail": {
+      "status": "skipped",
+      "reason": "wide viewports only"
+    },
+    "android-modern | inputAndSize.spec.ts | layout follows size, not input | the toolbar exposes the empty action log on wide screens": {
+      "status": "skipped",
+      "reason": "wide viewports only"
+    },
+    "android-modern | layout.spec.ts | game screen layout | @smoke no pitch square is clipped out of view": {
+      "status": "passed"
+    },
+    "android-modern | layout.spec.ts | game screen layout | @smoke the page does not scroll sideways": {
+      "status": "passed"
+    },
+    "android-modern | layout.spec.ts | game screen layout | chrome stays within its budget": {
+      "status": "passed"
+    },
+    "android-modern | layout.spec.ts | game screen layout | grid coordinates remain visible around the pitch": {
+      "status": "passed"
+    },
+    "android-modern | layout.spec.ts | game screen layout | interactive controls meet the tap-target minimum": {
+      "status": "passed"
+    },
+    "android-modern | layout.spec.ts | game screen layout | square labels keep their identity across orientations": {
+      "status": "passed"
+    },
+    "android-modern | layout.spec.ts | game screen layout | squares are large enough to tap": {
+      "status": "passed"
+    },
+    "android-modern | layout.spec.ts | game screen layout | the board is rendered portrait on portrait screens": {
+      "status": "passed"
+    },
+    "android-modern | layout.spec.ts | game screen layout | the fitted board uses its limiting viewport dimension": {
+      "status": "passed"
+    },
+    "android-modern | layout.spec.ts | game screen layout | the player menu opens a usable report form": {
+      "status": "passed"
+    },
+    "android-modern | layout.spec.ts | modals fit the viewport | @smoke no dialog overflows the screen edge": {
+      "status": "passed"
+    },
+    "android-modern | layout.spec.ts | Stadium keeps every square visible and square at normal zoom": {
+      "status": "passed"
+    },
+    "android-modern | mobileControls.spec.ts | anchors every toolbar panel to the phone viewport": {
+      "status": "passed"
+    },
+    "android-modern | mobileControls.spec.ts | docks actions outside the pitch and reveals complete stats on request": {
+      "status": "passed"
+    },
+    "android-modern | mobileControls.spec.ts | keeps Parallel Universe selectors below the HUD and within the screen": {
+      "status": "passed"
+    },
+    "android-modern | mobileControls.spec.ts | resets home-page scroll and keeps every HUD control on screen": {
+      "status": "passed"
+    },
+    "android-modern | pitchSplitNavigation.spec.ts | game tree switches universes without overlaying sibling boards": {
+      "status": "passed"
+    },
+    "android-modern | stadium.spec.ts | a plotted move survives floodlight and interface changes": {
+      "status": "passed"
+    },
+    "android-modern | stadium.spec.ts | an old Arena link opens Stadium with flat tokens, zoom and replay": {
+      "status": "passed"
+    },
+    "android-modern | stadium.spec.ts | compact player stats keep the inspected square under the pointer": {
+      "status": "passed"
+    },
+    "android-modern | stadium.spec.ts | formation preview matches the card, closes and starts the chosen puzzle": {
+      "status": "passed"
+    },
+    "android-modern | stadium.spec.ts | returning from rankings keeps Free Play and leaving an empty series needs no warning": {
+      "status": "passed"
+    },
+    "android-modern | stadium.spec.ts | Stadium block preview keeps outcome odds and actions reachable": {
+      "status": "passed"
+    },
+    "android-modern | stadium.spec.ts | Stadium default, saved preference, temporary links and Free Play": {
+      "status": "passed"
+    },
+    "android-modern | stadium.spec.ts | Stadium fills a phone screen without pushing login below the fold": {
+      "status": "passed"
+    },
+    "android-modern | stadium.spec.ts | the scored universe card keeps its next action aligned, visible and focused": {
+      "status": "passed"
+    },
+    "android-modern | touch.spec.ts | touch: plot before commit | a route carrying a roll states its odds before it is accepted": {
+      "status": "passed"
+    },
+    "android-modern | touch.spec.ts | touch: plot before commit | a second tap adds a waypoint without finishing the whole route": {
+      "status": "passed"
+    },
+    "android-modern | touch.spec.ts | touch: plot before commit | Edit route rewinds every provisional waypoint": {
+      "status": "passed"
+    },
+    "android-modern | touch.spec.ts | touch: plot before commit | showing the endpoint decision does not resize the pitch": {
+      "status": "passed"
+    },
+    "android-modern | touch.spec.ts | touch: plot before commit | tapping the completed endpoint shows the final decision": {
+      "status": "passed"
+    },
+    "android-modern | touch.spec.ts | touch: plot before commit | the first tap previews without committing anything": {
+      "status": "passed"
+    },
+    "desktop | adminGrowth.spec.ts | Statistics leads with growth and explains incomplete comparisons": {
+      "status": "passed"
+    },
+    "desktop | blockDialog.spec.ts | explains the dice and fits every supported viewport": {
+      "status": "passed"
+    },
+    "desktop | branchReviewLayout.spec.ts | a long branch review keeps its action log reachable inside the viewport": {
+      "status": "passed"
+    },
+    "desktop | coaching.spec.ts | mobile coach keeps actions outside pitch zoom and warns before an invalid hand-off": {
+      "status": "passed"
+    },
+    "desktop | coaching.spec.ts | movement drill teaches preview and confirmation, explains the result and permits another route": {
+      "status": "passed"
+    },
+    "desktop | crowdPush.spec.ts | classic: chain push must use the pitch before the crowd": {
+      "status": "passed"
+    },
+    "desktop | crowdPush.spec.ts | classic: direct push must use the pitch before the crowd": {
+      "status": "passed"
+    },
+    "desktop | crowdPush.spec.ts | stadium: chain push must use the pitch before the crowd": {
+      "status": "passed"
+    },
+    "desktop | crowdPush.spec.ts | stadium: direct push must use the pitch before the crowd": {
+      "status": "passed"
+    },
+    "desktop | editorWorkflow.spec.ts | editor preserves a rejected draft and separates save from confirmed publish": {
+      "status": "passed"
+    },
+    "desktop | helpScreen.spec.ts | Help & rules illustrates Parallel Universes without overflowing the phone": {
+      "status": "passed"
+    },
+    "desktop | helpScreen.spec.ts | Help & rules returns to the active puzzle without losing its board": {
+      "status": "passed"
+    },
+    "desktop | home.spec.ts | @smoke the guest alias form gives the name field useful writing room": {
+      "status": "passed"
+    },
+    "desktop | home.spec.ts | @smoke the signed-out footer stays at the bottom of the page": {
+      "status": "passed"
+    },
+    "desktop | home.spec.ts | home account controls | free play filters stay usable without widening the page": {
+      "status": "passed"
+    },
+    "desktop | home.spec.ts | home account controls | the account trigger is prominent and anchored in the masthead corner": {
+      "status": "passed"
+    },
+    "desktop | home.spec.ts | home account controls | the archive footer stays at the bottom of the page": {
+      "status": "passed"
+    },
+    "desktop | home.spec.ts | home account controls | the footer gives the wordmark its own brand zone": {
+      "status": "passed"
+    },
+    "desktop | home.spec.ts | home account controls | the footer stays at the bottom of the page": {
+      "status": "passed"
+    },
+    "desktop | home.spec.ts | home account controls | the hero overlay does not draw an artificial centre seam": {
+      "status": "passed"
+    },
+    "desktop | home.spec.ts | home account controls | the wide hero preserves the artwork proportions": {
+      "status": "passed"
+    },
+    "desktop | home.spec.ts | the signed-out screen uses one launcher and equal-width login choices": {
+      "status": "passed"
+    },
+    "desktop | inputAndSize.spec.ts | hit targets follow pointer precision | a coarse pointer gets 44px controls even on a large screen": {
+      "status": "skipped",
+      "reason": "coarse pointers only"
+    },
+    "desktop | inputAndSize.spec.ts | interaction follows hover capability | a non-hovering pointer plots the route with its first tap": {
+      "status": "skipped",
+      "reason": "requires a non-hovering pointer"
+    },
+    "desktop | inputAndSize.spec.ts | interaction follows hover capability | a real mouse inspects players even when the hybrid device query says no hover": {
+      "status": "skipped",
+      "reason": "Surface-style hybrid regression"
+    },
+    "desktop | inputAndSize.spec.ts | interaction follows hover capability | hovering previews a route without committing it": {
+      "status": "passed"
+    },
+    "desktop | inputAndSize.spec.ts | interaction follows hover capability | waypoints stay open until the plotted endpoint is clicked again": {
+      "status": "passed"
+    },
+    "desktop | inputAndSize.spec.ts | layout follows size, not input | a compact viewport moves those surfaces out of the rails": {
+      "status": "skipped",
+      "reason": "this is the compact contract"
+    },
+    "desktop | inputAndSize.spec.ts | layout follows size, not input | a wide viewport does not leave the board stranded": {
+      "status": "passed"
+    },
+    "desktop | inputAndSize.spec.ts | layout follows size, not input | a wide viewport keeps the player rail whatever is pointing at it": {
+      "status": "passed"
+    },
+    "desktop | inputAndSize.spec.ts | layout follows size, not input | the player card fills the right rail": {
+      "status": "passed"
+    },
+    "desktop | inputAndSize.spec.ts | layout follows size, not input | the toolbar exposes the empty action log on wide screens": {
+      "status": "passed"
+    },
+    "desktop | layout.spec.ts | game screen layout | @smoke no pitch square is clipped out of view": {
+      "status": "passed"
+    },
+    "desktop | layout.spec.ts | game screen layout | @smoke the page does not scroll sideways": {
+      "status": "passed"
+    },
+    "desktop | layout.spec.ts | game screen layout | chrome stays within its budget": {
+      "status": "skipped",
+      "reason": "the chrome budget is a cramped-viewport concern"
+    },
+    "desktop | layout.spec.ts | game screen layout | grid coordinates remain visible around the pitch": {
+      "status": "passed"
+    },
+    "desktop | layout.spec.ts | game screen layout | interactive controls meet the tap-target minimum": {
+      "status": "skipped",
+      "reason": "tap-target floor applies to touch devices"
+    },
+    "desktop | layout.spec.ts | game screen layout | square labels keep their identity across orientations": {
+      "status": "passed"
+    },
+    "desktop | layout.spec.ts | game screen layout | squares are large enough to tap": {
+      "status": "skipped",
+      "reason": "the size floor is about a cramped viewport"
+    },
+    "desktop | layout.spec.ts | game screen layout | the board is rendered portrait on portrait screens": {
+      "status": "skipped",
+      "reason": "compact portrait viewports only"
+    },
+    "desktop | layout.spec.ts | game screen layout | the fitted board uses its limiting viewport dimension": {
+      "status": "skipped",
+      "reason": "compact portrait viewports only"
+    },
+    "desktop | layout.spec.ts | game screen layout | the player menu opens a usable report form": {
+      "status": "passed"
+    },
+    "desktop | layout.spec.ts | modals fit the viewport | @smoke no dialog overflows the screen edge": {
+      "status": "passed"
+    },
+    "desktop | layout.spec.ts | Stadium keeps every square visible and square at normal zoom": {
+      "status": "passed"
+    },
+    "desktop | legend.spec.ts | pitch key | closes again without disturbing the board": {
+      "status": "passed"
+    },
+    "desktop | legend.spec.ts | pitch key | is a toolbar button, not a permanent row": {
+      "status": "passed"
+    },
+    "desktop | legend.spec.ts | pitch key | opens the pitch and skill keys together": {
+      "status": "passed"
+    },
+    "desktop | legend.spec.ts | pitch key | the panel fits the viewport": {
+      "status": "passed"
+    },
+    "desktop | pitchSplitNavigation.spec.ts | game tree switches universes without overlaying sibling boards": {
+      "status": "passed"
+    },
+    "desktop | playerComparison.spec.ts | two-player comparison | adds the target below the attacker, each one labelled": {
+      "status": "passed"
+    },
+    "desktop | playerComparison.spec.ts | two-player comparison | both cards keep their stats readable": {
+      "status": "passed"
+    },
+    "desktop | playerComparison.spec.ts | two-player comparison | drops back to one card when the cursor leaves": {
+      "status": "passed"
+    },
+    "desktop | playerComparison.spec.ts | two-player comparison | shows one card until a second player is involved": {
+      "status": "passed"
+    },
+    "desktop | playerComparison.spec.ts | two-player comparison | the pair fits the rail without moving the board": {
+      "status": "passed"
+    },
+    "desktop | playerComparison.spec.ts | two-player comparison | uses one compact matchup dossier instead of two full portrait cards": {
+      "status": "passed"
+    },
+    "desktop | puzzleCreatorLayout.spec.ts | Puzzle Creator workbench | keeps the library, board, and tools in a deliberate responsive order": {
+      "status": "passed"
+    },
+    "desktop | settings.spec.ts | game HUD keeps the account menu and Settings reachable": {
+      "status": "passed"
+    },
+    "desktop | settings.spec.ts | token-style pitch previews stay clear and contained": {
+      "status": "passed"
+    },
+    "desktop | stadium.spec.ts | a plotted move survives floodlight and interface changes": {
+      "status": "passed"
+    },
+    "desktop | stadium.spec.ts | an old Arena link opens Stadium with flat tokens, zoom and replay": {
+      "status": "passed"
+    },
+    "desktop | stadium.spec.ts | compact player stats keep the inspected square under the pointer": {
+      "status": "passed"
+    },
+    "desktop | stadium.spec.ts | formation preview matches the card, closes and starts the chosen puzzle": {
+      "status": "passed"
+    },
+    "desktop | stadium.spec.ts | returning from rankings keeps Free Play and leaving an empty series needs no warning": {
+      "status": "passed"
+    },
+    "desktop | stadium.spec.ts | Stadium block preview keeps outcome odds and actions reachable": {
+      "status": "passed"
+    },
+    "desktop | stadium.spec.ts | Stadium default, saved preference, temporary links and Free Play": {
+      "status": "passed"
+    },
+    "desktop | stadium.spec.ts | Stadium fills a phone screen without pushing login below the fold": {
+      "status": "passed"
+    },
+    "desktop | stadium.spec.ts | the scored universe card keeps its next action aligned, visible and focused": {
+      "status": "passed"
+    },
+    "desktop | tutorialGuide.spec.ts | guide actions remain reachable in a narrow, magnified viewport": {
+      "status": "skipped",
+      "reason": "Narrow phone coverage"
+    },
+    "desktop | tutorialGuide.spec.ts | movement help follows selection and the guide reveals a diagram and suggestion": {
+      "status": "passed"
+    },
+    "desktop | tutorialGuide.spec.ts | series chooser can start Puzzle 6 with its own objective": {
+      "status": "passed"
+    },
+    "desktop | tutorialGuide.spec.ts | series chooser keeps per-drill rankings and returns to the run": {
+      "status": "passed"
+    },
+    "desktop | tutorialGuide.spec.ts | skipping coaching is local to this attempt and the guidance setting survives restart": {
+      "status": "skipped",
+      "reason": "Compact Game Tools coverage"
+    },
+    "desktop-firefox | coaching.spec.ts | mobile coach keeps actions outside pitch zoom and warns before an invalid hand-off": {
+      "status": "passed"
+    },
+    "desktop-firefox | coaching.spec.ts | movement drill teaches preview and confirmation, explains the result and permits another route": {
+      "status": "passed"
+    },
+    "desktop-firefox | helpScreen.spec.ts | Help & rules illustrates Parallel Universes without overflowing the phone": {
+      "status": "passed"
+    },
+    "desktop-firefox | helpScreen.spec.ts | Help & rules returns to the active puzzle without losing its board": {
+      "status": "passed"
+    },
+    "desktop-firefox | home.spec.ts | @smoke the guest alias form gives the name field useful writing room": {
+      "status": "passed"
+    },
+    "desktop-firefox | home.spec.ts | @smoke the signed-out footer stays at the bottom of the page": {
+      "status": "passed"
+    },
+    "desktop-firefox | home.spec.ts | home account controls | free play filters stay usable without widening the page": {
+      "status": "passed"
+    },
+    "desktop-firefox | home.spec.ts | home account controls | the account trigger is prominent and anchored in the masthead corner": {
+      "status": "passed"
+    },
+    "desktop-firefox | home.spec.ts | home account controls | the archive footer stays at the bottom of the page": {
+      "status": "passed"
+    },
+    "desktop-firefox | home.spec.ts | home account controls | the footer gives the wordmark its own brand zone": {
+      "status": "passed"
+    },
+    "desktop-firefox | home.spec.ts | home account controls | the footer stays at the bottom of the page": {
+      "status": "passed"
+    },
+    "desktop-firefox | home.spec.ts | home account controls | the hero overlay does not draw an artificial centre seam": {
+      "status": "passed"
+    },
+    "desktop-firefox | home.spec.ts | home account controls | the wide hero preserves the artwork proportions": {
+      "status": "passed"
+    },
+    "desktop-firefox | home.spec.ts | the signed-out screen uses one launcher and equal-width login choices": {
+      "status": "passed"
+    },
+    "desktop-firefox | layout.spec.ts | game screen layout | @smoke no pitch square is clipped out of view": {
+      "status": "passed"
+    },
+    "desktop-firefox | layout.spec.ts | game screen layout | @smoke the page does not scroll sideways": {
+      "status": "passed"
+    },
+    "desktop-firefox | layout.spec.ts | game screen layout | chrome stays within its budget": {
+      "status": "skipped",
+      "reason": "the chrome budget is a cramped-viewport concern"
+    },
+    "desktop-firefox | layout.spec.ts | game screen layout | grid coordinates remain visible around the pitch": {
+      "status": "passed"
+    },
+    "desktop-firefox | layout.spec.ts | game screen layout | interactive controls meet the tap-target minimum": {
+      "status": "skipped",
+      "reason": "tap-target floor applies to touch devices"
+    },
+    "desktop-firefox | layout.spec.ts | game screen layout | square labels keep their identity across orientations": {
+      "status": "passed"
+    },
+    "desktop-firefox | layout.spec.ts | game screen layout | squares are large enough to tap": {
+      "status": "skipped",
+      "reason": "the size floor is about a cramped viewport"
+    },
+    "desktop-firefox | layout.spec.ts | game screen layout | the board is rendered portrait on portrait screens": {
+      "status": "skipped",
+      "reason": "compact portrait viewports only"
+    },
+    "desktop-firefox | layout.spec.ts | game screen layout | the fitted board uses its limiting viewport dimension": {
+      "status": "skipped",
+      "reason": "compact portrait viewports only"
+    },
+    "desktop-firefox | layout.spec.ts | game screen layout | the player menu opens a usable report form": {
+      "status": "passed"
+    },
+    "desktop-firefox | layout.spec.ts | modals fit the viewport | @smoke no dialog overflows the screen edge": {
+      "status": "passed"
+    },
+    "desktop-firefox | layout.spec.ts | Stadium keeps every square visible and square at normal zoom": {
+      "status": "passed"
+    },
+    "desktop-firefox | pitchSplitNavigation.spec.ts | game tree switches universes without overlaying sibling boards": {
+      "status": "passed"
+    },
+    "desktop-firefox | settings.spec.ts | game HUD keeps the account menu and Settings reachable": {
+      "status": "passed"
+    },
+    "desktop-firefox | settings.spec.ts | token-style pitch previews stay clear and contained": {
+      "status": "passed"
+    },
+    "desktop-firefox | stadium.spec.ts | a plotted move survives floodlight and interface changes": {
+      "status": "passed"
+    },
+    "desktop-firefox | stadium.spec.ts | an old Arena link opens Stadium with flat tokens, zoom and replay": {
+      "status": "passed"
+    },
+    "desktop-firefox | stadium.spec.ts | compact player stats keep the inspected square under the pointer": {
+      "status": "passed"
+    },
+    "desktop-firefox | stadium.spec.ts | formation preview matches the card, closes and starts the chosen puzzle": {
+      "status": "passed"
+    },
+    "desktop-firefox | stadium.spec.ts | returning from rankings keeps Free Play and leaving an empty series needs no warning": {
+      "status": "passed"
+    },
+    "desktop-firefox | stadium.spec.ts | Stadium block preview keeps outcome odds and actions reachable": {
+      "status": "passed"
+    },
+    "desktop-firefox | stadium.spec.ts | Stadium default, saved preference, temporary links and Free Play": {
+      "status": "passed"
+    },
+    "desktop-firefox | stadium.spec.ts | Stadium fills a phone screen without pushing login below the fold": {
+      "status": "passed"
+    },
+    "desktop-firefox | stadium.spec.ts | the scored universe card keeps its next action aligned, visible and focused": {
+      "status": "passed"
+    },
+    "desktop-touch | blockDialog.spec.ts | explains the dice and fits every supported viewport": {
+      "status": "passed"
+    },
+    "desktop-touch | home.spec.ts | @smoke the guest alias form gives the name field useful writing room": {
+      "status": "passed"
+    },
+    "desktop-touch | home.spec.ts | @smoke the signed-out footer stays at the bottom of the page": {
+      "status": "passed"
+    },
+    "desktop-touch | home.spec.ts | home account controls | free play filters stay usable without widening the page": {
+      "status": "passed"
+    },
+    "desktop-touch | home.spec.ts | home account controls | the account trigger is prominent and anchored in the masthead corner": {
+      "status": "passed"
+    },
+    "desktop-touch | home.spec.ts | home account controls | the archive footer stays at the bottom of the page": {
+      "status": "passed"
+    },
+    "desktop-touch | home.spec.ts | home account controls | the footer gives the wordmark its own brand zone": {
+      "status": "passed"
+    },
+    "desktop-touch | home.spec.ts | home account controls | the footer stays at the bottom of the page": {
+      "status": "passed"
+    },
+    "desktop-touch | home.spec.ts | home account controls | the hero overlay does not draw an artificial centre seam": {
+      "status": "passed"
+    },
+    "desktop-touch | home.spec.ts | home account controls | the wide hero preserves the artwork proportions": {
+      "status": "passed"
+    },
+    "desktop-touch | home.spec.ts | the signed-out screen uses one launcher and equal-width login choices": {
+      "status": "passed"
+    },
+    "desktop-touch | inputAndSize.spec.ts | hit targets follow pointer precision | a coarse pointer gets 44px controls even on a large screen": {
+      "status": "passed"
+    },
+    "desktop-touch | inputAndSize.spec.ts | interaction follows hover capability | a non-hovering pointer plots the route with its first tap": {
+      "status": "passed"
+    },
+    "desktop-touch | inputAndSize.spec.ts | interaction follows hover capability | a real mouse inspects players even when the hybrid device query says no hover": {
+      "status": "passed"
+    },
+    "desktop-touch | inputAndSize.spec.ts | interaction follows hover capability | hovering previews a route without committing it": {
+      "status": "skipped",
+      "reason": "requires a hovering pointer"
+    },
+    "desktop-touch | inputAndSize.spec.ts | interaction follows hover capability | waypoints stay open until the plotted endpoint is clicked again": {
+      "status": "skipped",
+      "reason": "requires a hovering pointer"
+    },
+    "desktop-touch | inputAndSize.spec.ts | layout follows size, not input | a compact viewport moves those surfaces out of the rails": {
+      "status": "skipped",
+      "reason": "this is the compact contract"
+    },
+    "desktop-touch | inputAndSize.spec.ts | layout follows size, not input | a wide viewport does not leave the board stranded": {
+      "status": "passed"
+    },
+    "desktop-touch | inputAndSize.spec.ts | layout follows size, not input | a wide viewport keeps the player rail whatever is pointing at it": {
+      "status": "passed"
+    },
+    "desktop-touch | inputAndSize.spec.ts | layout follows size, not input | the player card fills the right rail": {
+      "status": "passed"
+    },
+    "desktop-touch | inputAndSize.spec.ts | layout follows size, not input | the toolbar exposes the empty action log on wide screens": {
+      "status": "passed"
+    },
+    "desktop-touch | layout.spec.ts | game screen layout | @smoke no pitch square is clipped out of view": {
+      "status": "passed"
+    },
+    "desktop-touch | layout.spec.ts | game screen layout | @smoke the page does not scroll sideways": {
+      "status": "passed"
+    },
+    "desktop-touch | layout.spec.ts | game screen layout | chrome stays within its budget": {
+      "status": "skipped",
+      "reason": "the chrome budget is a cramped-viewport concern"
+    },
+    "desktop-touch | layout.spec.ts | game screen layout | grid coordinates remain visible around the pitch": {
+      "status": "passed"
+    },
+    "desktop-touch | layout.spec.ts | game screen layout | interactive controls meet the tap-target minimum": {
+      "status": "passed"
+    },
+    "desktop-touch | layout.spec.ts | game screen layout | square labels keep their identity across orientations": {
+      "status": "passed"
+    },
+    "desktop-touch | layout.spec.ts | game screen layout | squares are large enough to tap": {
+      "status": "skipped",
+      "reason": "the size floor is about a cramped viewport"
+    },
+    "desktop-touch | layout.spec.ts | game screen layout | the board is rendered portrait on portrait screens": {
+      "status": "skipped",
+      "reason": "compact portrait viewports only"
+    },
+    "desktop-touch | layout.spec.ts | game screen layout | the fitted board uses its limiting viewport dimension": {
+      "status": "skipped",
+      "reason": "compact portrait viewports only"
+    },
+    "desktop-touch | layout.spec.ts | game screen layout | the player menu opens a usable report form": {
+      "status": "passed"
+    },
+    "desktop-touch | layout.spec.ts | modals fit the viewport | @smoke no dialog overflows the screen edge": {
+      "status": "passed"
+    },
+    "desktop-touch | layout.spec.ts | Stadium keeps every square visible and square at normal zoom": {
+      "status": "passed"
+    },
+    "desktop-webkit | coaching.spec.ts | mobile coach keeps actions outside pitch zoom and warns before an invalid hand-off": {
+      "status": "passed"
+    },
+    "desktop-webkit | coaching.spec.ts | movement drill teaches preview and confirmation, explains the result and permits another route": {
+      "status": "passed"
+    },
+    "desktop-webkit | helpScreen.spec.ts | Help & rules illustrates Parallel Universes without overflowing the phone": {
+      "status": "passed"
+    },
+    "desktop-webkit | helpScreen.spec.ts | Help & rules returns to the active puzzle without losing its board": {
+      "status": "passed"
+    },
+    "desktop-webkit | home.spec.ts | @smoke the guest alias form gives the name field useful writing room": {
+      "status": "passed"
+    },
+    "desktop-webkit | home.spec.ts | @smoke the signed-out footer stays at the bottom of the page": {
+      "status": "passed"
+    },
+    "desktop-webkit | home.spec.ts | home account controls | free play filters stay usable without widening the page": {
+      "status": "passed"
+    },
+    "desktop-webkit | home.spec.ts | home account controls | the account trigger is prominent and anchored in the masthead corner": {
+      "status": "passed"
+    },
+    "desktop-webkit | home.spec.ts | home account controls | the archive footer stays at the bottom of the page": {
+      "status": "passed"
+    },
+    "desktop-webkit | home.spec.ts | home account controls | the footer gives the wordmark its own brand zone": {
+      "status": "passed"
+    },
+    "desktop-webkit | home.spec.ts | home account controls | the footer stays at the bottom of the page": {
+      "status": "passed"
+    },
+    "desktop-webkit | home.spec.ts | home account controls | the hero overlay does not draw an artificial centre seam": {
+      "status": "passed"
+    },
+    "desktop-webkit | home.spec.ts | home account controls | the wide hero preserves the artwork proportions": {
+      "status": "passed"
+    },
+    "desktop-webkit | home.spec.ts | the signed-out screen uses one launcher and equal-width login choices": {
+      "status": "passed"
+    },
+    "desktop-webkit | layout.spec.ts | game screen layout | @smoke no pitch square is clipped out of view": {
+      "status": "passed"
+    },
+    "desktop-webkit | layout.spec.ts | game screen layout | @smoke the page does not scroll sideways": {
+      "status": "passed"
+    },
+    "desktop-webkit | layout.spec.ts | game screen layout | chrome stays within its budget": {
+      "status": "skipped",
+      "reason": "the chrome budget is a cramped-viewport concern"
+    },
+    "desktop-webkit | layout.spec.ts | game screen layout | grid coordinates remain visible around the pitch": {
+      "status": "passed"
+    },
+    "desktop-webkit | layout.spec.ts | game screen layout | interactive controls meet the tap-target minimum": {
+      "status": "skipped",
+      "reason": "tap-target floor applies to touch devices"
+    },
+    "desktop-webkit | layout.spec.ts | game screen layout | square labels keep their identity across orientations": {
+      "status": "passed"
+    },
+    "desktop-webkit | layout.spec.ts | game screen layout | squares are large enough to tap": {
+      "status": "skipped",
+      "reason": "the size floor is about a cramped viewport"
+    },
+    "desktop-webkit | layout.spec.ts | game screen layout | the board is rendered portrait on portrait screens": {
+      "status": "skipped",
+      "reason": "compact portrait viewports only"
+    },
+    "desktop-webkit | layout.spec.ts | game screen layout | the fitted board uses its limiting viewport dimension": {
+      "status": "skipped",
+      "reason": "compact portrait viewports only"
+    },
+    "desktop-webkit | layout.spec.ts | game screen layout | the player menu opens a usable report form": {
+      "status": "passed"
+    },
+    "desktop-webkit | layout.spec.ts | modals fit the viewport | @smoke no dialog overflows the screen edge": {
+      "status": "passed"
+    },
+    "desktop-webkit | layout.spec.ts | Stadium keeps every square visible and square at normal zoom": {
+      "status": "passed"
+    },
+    "desktop-webkit | pitchSplitNavigation.spec.ts | game tree switches universes without overlaying sibling boards": {
+      "status": "passed"
+    },
+    "desktop-webkit | settings.spec.ts | game HUD keeps the account menu and Settings reachable": {
+      "status": "passed"
+    },
+    "desktop-webkit | settings.spec.ts | token-style pitch previews stay clear and contained": {
+      "status": "passed"
+    },
+    "desktop-webkit | stadium.spec.ts | a plotted move survives floodlight and interface changes": {
+      "status": "passed"
+    },
+    "desktop-webkit | stadium.spec.ts | an old Arena link opens Stadium with flat tokens, zoom and replay": {
+      "status": "passed"
+    },
+    "desktop-webkit | stadium.spec.ts | compact player stats keep the inspected square under the pointer": {
+      "status": "passed"
+    },
+    "desktop-webkit | stadium.spec.ts | formation preview matches the card, closes and starts the chosen puzzle": {
+      "status": "passed"
+    },
+    "desktop-webkit | stadium.spec.ts | returning from rankings keeps Free Play and leaving an empty series needs no warning": {
+      "status": "passed"
+    },
+    "desktop-webkit | stadium.spec.ts | Stadium block preview keeps outcome odds and actions reachable": {
+      "status": "passed"
+    },
+    "desktop-webkit | stadium.spec.ts | Stadium default, saved preference, temporary links and Free Play": {
+      "status": "passed"
+    },
+    "desktop-webkit | stadium.spec.ts | Stadium fills a phone screen without pushing login below the fold": {
+      "status": "passed"
+    },
+    "desktop-webkit | stadium.spec.ts | the scored universe card keeps its next action aligned, visible and focused": {
+      "status": "passed"
+    },
+    "galaxy-s8 | blockDialog.spec.ts | explains the dice and fits every supported viewport": {
+      "status": "passed"
+    },
+    "galaxy-s8 | layout.spec.ts | game screen layout | @smoke no pitch square is clipped out of view": {
+      "status": "passed"
+    },
+    "galaxy-s8 | layout.spec.ts | game screen layout | @smoke the page does not scroll sideways": {
+      "status": "passed"
+    },
+    "galaxy-s8 | layout.spec.ts | game screen layout | chrome stays within its budget": {
+      "status": "passed"
+    },
+    "galaxy-s8 | layout.spec.ts | game screen layout | grid coordinates remain visible around the pitch": {
+      "status": "passed"
+    },
+    "galaxy-s8 | layout.spec.ts | game screen layout | interactive controls meet the tap-target minimum": {
+      "status": "passed"
+    },
+    "galaxy-s8 | layout.spec.ts | game screen layout | square labels keep their identity across orientations": {
+      "status": "passed"
+    },
+    "galaxy-s8 | layout.spec.ts | game screen layout | squares are large enough to tap": {
+      "status": "passed"
+    },
+    "galaxy-s8 | layout.spec.ts | game screen layout | the board is rendered portrait on portrait screens": {
+      "status": "passed"
+    },
+    "galaxy-s8 | layout.spec.ts | game screen layout | the fitted board uses its limiting viewport dimension": {
+      "status": "passed"
+    },
+    "galaxy-s8 | layout.spec.ts | game screen layout | the player menu opens a usable report form": {
+      "status": "passed"
+    },
+    "galaxy-s8 | layout.spec.ts | modals fit the viewport | @smoke no dialog overflows the screen edge": {
+      "status": "passed"
+    },
+    "galaxy-s8 | layout.spec.ts | Stadium keeps every square visible and square at normal zoom": {
+      "status": "passed"
+    },
+    "galaxy-s8 | mobileControls.spec.ts | anchors every toolbar panel to the phone viewport": {
+      "status": "passed"
+    },
+    "galaxy-s8 | mobileControls.spec.ts | docks actions outside the pitch and reveals complete stats on request": {
+      "status": "passed"
+    },
+    "galaxy-s8 | mobileControls.spec.ts | keeps Parallel Universe selectors below the HUD and within the screen": {
+      "status": "passed"
+    },
+    "galaxy-s8 | mobileControls.spec.ts | resets home-page scroll and keeps every HUD control on screen": {
+      "status": "passed"
+    },
+    "ipad-mini | inputAndSize.spec.ts | hit targets follow pointer precision | a coarse pointer gets 44px controls even on a large screen": {
+      "status": "passed"
+    },
+    "ipad-mini | inputAndSize.spec.ts | interaction follows hover capability | a non-hovering pointer plots the route with its first tap": {
+      "status": "passed"
+    },
+    "ipad-mini | inputAndSize.spec.ts | interaction follows hover capability | a real mouse inspects players even when the hybrid device query says no hover": {
+      "status": "skipped",
+      "reason": "Surface-style hybrid regression"
+    },
+    "ipad-mini | inputAndSize.spec.ts | interaction follows hover capability | hovering previews a route without committing it": {
+      "status": "skipped",
+      "reason": "requires a hovering pointer"
+    },
+    "ipad-mini | inputAndSize.spec.ts | interaction follows hover capability | waypoints stay open until the plotted endpoint is clicked again": {
+      "status": "skipped",
+      "reason": "requires a hovering pointer"
+    },
+    "ipad-mini | inputAndSize.spec.ts | layout follows size, not input | a compact viewport moves those surfaces out of the rails": {
+      "status": "passed"
+    },
+    "ipad-mini | inputAndSize.spec.ts | layout follows size, not input | a wide viewport does not leave the board stranded": {
+      "status": "skipped",
+      "reason": "this is the wide-viewport contract"
+    },
+    "ipad-mini | inputAndSize.spec.ts | layout follows size, not input | a wide viewport keeps the player rail whatever is pointing at it": {
+      "status": "skipped",
+      "reason": "this is the wide-viewport contract"
+    },
+    "ipad-mini | inputAndSize.spec.ts | layout follows size, not input | the player card fills the right rail": {
+      "status": "skipped",
+      "reason": "wide viewports only"
+    },
+    "ipad-mini | inputAndSize.spec.ts | layout follows size, not input | the toolbar exposes the empty action log on wide screens": {
+      "status": "skipped",
+      "reason": "wide viewports only"
+    },
+    "ipad-mini | layout.spec.ts | game screen layout | @smoke no pitch square is clipped out of view": {
+      "status": "passed"
+    },
+    "ipad-mini | layout.spec.ts | game screen layout | @smoke the page does not scroll sideways": {
+      "status": "passed"
+    },
+    "ipad-mini | layout.spec.ts | game screen layout | chrome stays within its budget": {
+      "status": "passed"
+    },
+    "ipad-mini | layout.spec.ts | game screen layout | grid coordinates remain visible around the pitch": {
+      "status": "passed"
+    },
+    "ipad-mini | layout.spec.ts | game screen layout | interactive controls meet the tap-target minimum": {
+      "status": "passed"
+    },
+    "ipad-mini | layout.spec.ts | game screen layout | square labels keep their identity across orientations": {
+      "status": "passed"
+    },
+    "ipad-mini | layout.spec.ts | game screen layout | squares are large enough to tap": {
+      "status": "passed"
+    },
+    "ipad-mini | layout.spec.ts | game screen layout | the board is rendered portrait on portrait screens": {
+      "status": "passed"
+    },
+    "ipad-mini | layout.spec.ts | game screen layout | the fitted board uses its limiting viewport dimension": {
+      "status": "passed"
+    },
+    "ipad-mini | layout.spec.ts | game screen layout | the player menu opens a usable report form": {
+      "status": "passed"
+    },
+    "ipad-mini | layout.spec.ts | modals fit the viewport | @smoke no dialog overflows the screen edge": {
+      "status": "passed"
+    },
+    "ipad-mini | layout.spec.ts | Stadium keeps every square visible and square at normal zoom": {
+      "status": "passed"
+    },
+    "ipad-mini | puzzleCreatorLayout.spec.ts | Puzzle Creator workbench | keeps the library, board, and tools in a deliberate responsive order": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | actionLog.spec.ts | action log | closes on a tap outside": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | actionLog.spec.ts | action log | lists every roll it counted, and totals them once": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | actionLog.spec.ts | action log | opens from the toolbar, not from a sheet under the board": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | actionLog.spec.ts | action log | the badge counts the rolls, not the steps": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | blockDialog.spec.ts | explains the dice and fits every supported viewport": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | coaching.spec.ts | mobile coach keeps actions outside pitch zoom and warns before an invalid hand-off": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | coaching.spec.ts | movement drill teaches preview and confirmation, explains the result and permits another route": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | inputAndSize.spec.ts | hit targets follow pointer precision | a coarse pointer gets 44px controls even on a large screen": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | inputAndSize.spec.ts | interaction follows hover capability | a non-hovering pointer plots the route with its first tap": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | inputAndSize.spec.ts | interaction follows hover capability | a real mouse inspects players even when the hybrid device query says no hover": {
+      "status": "skipped",
+      "reason": "Surface-style hybrid regression"
+    },
+    "iphone-14-landscape | inputAndSize.spec.ts | interaction follows hover capability | hovering previews a route without committing it": {
+      "status": "skipped",
+      "reason": "requires a hovering pointer"
+    },
+    "iphone-14-landscape | inputAndSize.spec.ts | interaction follows hover capability | waypoints stay open until the plotted endpoint is clicked again": {
+      "status": "skipped",
+      "reason": "requires a hovering pointer"
+    },
+    "iphone-14-landscape | inputAndSize.spec.ts | layout follows size, not input | a compact viewport moves those surfaces out of the rails": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | inputAndSize.spec.ts | layout follows size, not input | a wide viewport does not leave the board stranded": {
+      "status": "skipped",
+      "reason": "this is the wide-viewport contract"
+    },
+    "iphone-14-landscape | inputAndSize.spec.ts | layout follows size, not input | a wide viewport keeps the player rail whatever is pointing at it": {
+      "status": "skipped",
+      "reason": "this is the wide-viewport contract"
+    },
+    "iphone-14-landscape | inputAndSize.spec.ts | layout follows size, not input | the player card fills the right rail": {
+      "status": "skipped",
+      "reason": "wide viewports only"
+    },
+    "iphone-14-landscape | inputAndSize.spec.ts | layout follows size, not input | the toolbar exposes the empty action log on wide screens": {
+      "status": "skipped",
+      "reason": "wide viewports only"
+    },
+    "iphone-14-landscape | layout.spec.ts | game screen layout | @smoke no pitch square is clipped out of view": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | layout.spec.ts | game screen layout | @smoke the page does not scroll sideways": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | layout.spec.ts | game screen layout | chrome stays within its budget": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | layout.spec.ts | game screen layout | grid coordinates remain visible around the pitch": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | layout.spec.ts | game screen layout | interactive controls meet the tap-target minimum": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | layout.spec.ts | game screen layout | square labels keep their identity across orientations": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | layout.spec.ts | game screen layout | squares are large enough to tap": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | layout.spec.ts | game screen layout | the board is rendered portrait on portrait screens": {
+      "status": "skipped",
+      "reason": "compact portrait viewports only"
+    },
+    "iphone-14-landscape | layout.spec.ts | game screen layout | the fitted board uses its limiting viewport dimension": {
+      "status": "skipped",
+      "reason": "compact portrait viewports only"
+    },
+    "iphone-14-landscape | layout.spec.ts | game screen layout | the player menu opens a usable report form": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | layout.spec.ts | modals fit the viewport | @smoke no dialog overflows the screen edge": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | layout.spec.ts | Stadium keeps every square visible and square at normal zoom": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | mobileControls.spec.ts | anchors every toolbar panel to the phone viewport": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | mobileControls.spec.ts | docks actions outside the pitch and reveals complete stats on request": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | mobileControls.spec.ts | keeps Parallel Universe selectors below the HUD and within the screen": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | mobileControls.spec.ts | resets home-page scroll and keeps every HUD control on screen": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | pitchSplitNavigation.spec.ts | game tree switches universes without overlaying sibling boards": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | stadium.spec.ts | a plotted move survives floodlight and interface changes": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | stadium.spec.ts | an old Arena link opens Stadium with flat tokens, zoom and replay": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | stadium.spec.ts | compact player stats keep the inspected square under the pointer": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | stadium.spec.ts | formation preview matches the card, closes and starts the chosen puzzle": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | stadium.spec.ts | returning from rankings keeps Free Play and leaving an empty series needs no warning": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | stadium.spec.ts | Stadium block preview keeps outcome odds and actions reachable": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | stadium.spec.ts | Stadium default, saved preference, temporary links and Free Play": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | stadium.spec.ts | Stadium fills a phone screen without pushing login below the fold": {
+      "status": "passed"
+    },
+    "iphone-14-landscape | stadium.spec.ts | the scored universe card keeps its next action aligned, visible and focused": {
+      "status": "passed"
+    },
+    "iphone-large | actionLog.spec.ts | action log | closes on a tap outside": {
+      "status": "passed"
+    },
+    "iphone-large | actionLog.spec.ts | action log | lists every roll it counted, and totals them once": {
+      "status": "passed"
+    },
+    "iphone-large | actionLog.spec.ts | action log | opens from the toolbar, not from a sheet under the board": {
+      "status": "passed"
+    },
+    "iphone-large | actionLog.spec.ts | action log | the badge counts the rolls, not the steps": {
+      "status": "passed"
+    },
+    "iphone-large | adminGrowth.spec.ts | Statistics leads with growth and explains incomplete comparisons": {
+      "status": "passed"
+    },
+    "iphone-large | blockDialog.spec.ts | explains the dice and fits every supported viewport": {
+      "status": "passed"
+    },
+    "iphone-large | branchReviewLayout.spec.ts | a long branch review keeps its action log reachable inside the viewport": {
+      "status": "passed"
+    },
+    "iphone-large | coaching.spec.ts | mobile coach keeps actions outside pitch zoom and warns before an invalid hand-off": {
+      "status": "passed"
+    },
+    "iphone-large | coaching.spec.ts | movement drill teaches preview and confirmation, explains the result and permits another route": {
+      "status": "passed"
+    },
+    "iphone-large | crowdPush.spec.ts | classic: chain push must use the pitch before the crowd": {
+      "status": "passed"
+    },
+    "iphone-large | crowdPush.spec.ts | classic: direct push must use the pitch before the crowd": {
+      "status": "passed"
+    },
+    "iphone-large | crowdPush.spec.ts | stadium: chain push must use the pitch before the crowd": {
+      "status": "passed"
+    },
+    "iphone-large | crowdPush.spec.ts | stadium: direct push must use the pitch before the crowd": {
+      "status": "passed"
+    },
+    "iphone-large | editorWorkflow.spec.ts | editor preserves a rejected draft and separates save from confirmed publish": {
+      "status": "passed"
+    },
+    "iphone-large | helpScreen.spec.ts | Help & rules illustrates Parallel Universes without overflowing the phone": {
+      "status": "passed"
+    },
+    "iphone-large | helpScreen.spec.ts | Help & rules returns to the active puzzle without losing its board": {
+      "status": "passed"
+    },
+    "iphone-large | home.spec.ts | @smoke the guest alias form gives the name field useful writing room": {
+      "status": "passed"
+    },
+    "iphone-large | home.spec.ts | @smoke the signed-out footer stays at the bottom of the page": {
+      "status": "passed"
+    },
+    "iphone-large | home.spec.ts | home account controls | free play filters stay usable without widening the page": {
+      "status": "passed"
+    },
+    "iphone-large | home.spec.ts | home account controls | the account trigger is prominent and anchored in the masthead corner": {
+      "status": "passed"
+    },
+    "iphone-large | home.spec.ts | home account controls | the archive footer stays at the bottom of the page": {
+      "status": "passed"
+    },
+    "iphone-large | home.spec.ts | home account controls | the footer gives the wordmark its own brand zone": {
+      "status": "passed"
+    },
+    "iphone-large | home.spec.ts | home account controls | the footer stays at the bottom of the page": {
+      "status": "passed"
+    },
+    "iphone-large | home.spec.ts | home account controls | the hero overlay does not draw an artificial centre seam": {
+      "status": "passed"
+    },
+    "iphone-large | home.spec.ts | home account controls | the wide hero preserves the artwork proportions": {
+      "status": "skipped",
+      "reason": "wide-screen composition only"
+    },
+    "iphone-large | home.spec.ts | the signed-out screen uses one launcher and equal-width login choices": {
+      "status": "passed"
+    },
+    "iphone-large | inputAndSize.spec.ts | hit targets follow pointer precision | a coarse pointer gets 44px controls even on a large screen": {
+      "status": "passed"
+    },
+    "iphone-large | inputAndSize.spec.ts | interaction follows hover capability | a non-hovering pointer plots the route with its first tap": {
+      "status": "passed"
+    },
+    "iphone-large | inputAndSize.spec.ts | interaction follows hover capability | a real mouse inspects players even when the hybrid device query says no hover": {
+      "status": "skipped",
+      "reason": "Surface-style hybrid regression"
+    },
+    "iphone-large | inputAndSize.spec.ts | interaction follows hover capability | hovering previews a route without committing it": {
+      "status": "skipped",
+      "reason": "requires a hovering pointer"
+    },
+    "iphone-large | inputAndSize.spec.ts | interaction follows hover capability | waypoints stay open until the plotted endpoint is clicked again": {
+      "status": "skipped",
+      "reason": "requires a hovering pointer"
+    },
+    "iphone-large | inputAndSize.spec.ts | layout follows size, not input | a compact viewport moves those surfaces out of the rails": {
+      "status": "passed"
+    },
+    "iphone-large | inputAndSize.spec.ts | layout follows size, not input | a wide viewport does not leave the board stranded": {
+      "status": "skipped",
+      "reason": "this is the wide-viewport contract"
+    },
+    "iphone-large | inputAndSize.spec.ts | layout follows size, not input | a wide viewport keeps the player rail whatever is pointing at it": {
+      "status": "skipped",
+      "reason": "this is the wide-viewport contract"
+    },
+    "iphone-large | inputAndSize.spec.ts | layout follows size, not input | the player card fills the right rail": {
+      "status": "skipped",
+      "reason": "wide viewports only"
+    },
+    "iphone-large | inputAndSize.spec.ts | layout follows size, not input | the toolbar exposes the empty action log on wide screens": {
+      "status": "skipped",
+      "reason": "wide viewports only"
+    },
+    "iphone-large | layout.spec.ts | game screen layout | @smoke no pitch square is clipped out of view": {
+      "status": "passed"
+    },
+    "iphone-large | layout.spec.ts | game screen layout | @smoke the page does not scroll sideways": {
+      "status": "passed"
+    },
+    "iphone-large | layout.spec.ts | game screen layout | chrome stays within its budget": {
+      "status": "passed"
+    },
+    "iphone-large | layout.spec.ts | game screen layout | grid coordinates remain visible around the pitch": {
+      "status": "passed"
+    },
+    "iphone-large | layout.spec.ts | game screen layout | interactive controls meet the tap-target minimum": {
+      "status": "passed"
+    },
+    "iphone-large | layout.spec.ts | game screen layout | square labels keep their identity across orientations": {
+      "status": "passed"
+    },
+    "iphone-large | layout.spec.ts | game screen layout | squares are large enough to tap": {
+      "status": "passed"
+    },
+    "iphone-large | layout.spec.ts | game screen layout | the board is rendered portrait on portrait screens": {
+      "status": "passed"
+    },
+    "iphone-large | layout.spec.ts | game screen layout | the fitted board uses its limiting viewport dimension": {
+      "status": "passed"
+    },
+    "iphone-large | layout.spec.ts | game screen layout | the player menu opens a usable report form": {
+      "status": "passed"
+    },
+    "iphone-large | layout.spec.ts | modals fit the viewport | @smoke no dialog overflows the screen edge": {
+      "status": "passed"
+    },
+    "iphone-large | layout.spec.ts | Stadium keeps every square visible and square at normal zoom": {
+      "status": "passed"
+    },
+    "iphone-large | legend.spec.ts | pitch key | closes again without disturbing the board": {
+      "status": "passed"
+    },
+    "iphone-large | legend.spec.ts | pitch key | is a toolbar button, not a permanent row": {
+      "status": "passed"
+    },
+    "iphone-large | legend.spec.ts | pitch key | opens the pitch and skill keys together": {
+      "status": "passed"
+    },
+    "iphone-large | legend.spec.ts | pitch key | the panel fits the viewport": {
+      "status": "passed"
+    },
+    "iphone-large | mobileControls.spec.ts | anchors every toolbar panel to the phone viewport": {
+      "status": "passed"
+    },
+    "iphone-large | mobileControls.spec.ts | docks actions outside the pitch and reveals complete stats on request": {
+      "status": "passed"
+    },
+    "iphone-large | mobileControls.spec.ts | keeps Parallel Universe selectors below the HUD and within the screen": {
+      "status": "passed"
+    },
+    "iphone-large | mobileControls.spec.ts | resets home-page scroll and keeps every HUD control on screen": {
+      "status": "passed"
+    },
+    "iphone-large | pitchSplitNavigation.spec.ts | game tree switches universes without overlaying sibling boards": {
+      "status": "passed"
+    },
+    "iphone-large | puzzleCreatorLayout.spec.ts | Puzzle Creator workbench | keeps the library, board, and tools in a deliberate responsive order": {
+      "status": "skipped",
+      "reason": "The creator workbench is covered at phone, tablet, and desktop widths."
+    },
+    "iphone-large | settings.spec.ts | game HUD keeps the account menu and Settings reachable": {
+      "status": "passed"
+    },
+    "iphone-large | settings.spec.ts | token-style pitch previews stay clear and contained": {
+      "status": "passed"
+    },
+    "iphone-large | stadium.spec.ts | a plotted move survives floodlight and interface changes": {
+      "status": "passed"
+    },
+    "iphone-large | stadium.spec.ts | an old Arena link opens Stadium with flat tokens, zoom and replay": {
+      "status": "passed"
+    },
+    "iphone-large | stadium.spec.ts | compact player stats keep the inspected square under the pointer": {
+      "status": "passed"
+    },
+    "iphone-large | stadium.spec.ts | formation preview matches the card, closes and starts the chosen puzzle": {
+      "status": "passed"
+    },
+    "iphone-large | stadium.spec.ts | returning from rankings keeps Free Play and leaving an empty series needs no warning": {
+      "status": "passed"
+    },
+    "iphone-large | stadium.spec.ts | Stadium block preview keeps outcome odds and actions reachable": {
+      "status": "passed"
+    },
+    "iphone-large | stadium.spec.ts | Stadium default, saved preference, temporary links and Free Play": {
+      "status": "passed"
+    },
+    "iphone-large | stadium.spec.ts | Stadium fills a phone screen without pushing login below the fold": {
+      "status": "passed"
+    },
+    "iphone-large | stadium.spec.ts | the scored universe card keeps its next action aligned, visible and focused": {
+      "status": "passed"
+    },
+    "iphone-large | touch.spec.ts | touch: plot before commit | a route carrying a roll states its odds before it is accepted": {
+      "status": "passed"
+    },
+    "iphone-large | touch.spec.ts | touch: plot before commit | a second tap adds a waypoint without finishing the whole route": {
+      "status": "passed"
+    },
+    "iphone-large | touch.spec.ts | touch: plot before commit | Edit route rewinds every provisional waypoint": {
+      "status": "passed"
+    },
+    "iphone-large | touch.spec.ts | touch: plot before commit | showing the endpoint decision does not resize the pitch": {
+      "status": "passed"
+    },
+    "iphone-large | touch.spec.ts | touch: plot before commit | tapping the completed endpoint shows the final decision": {
+      "status": "passed"
+    },
+    "iphone-large | touch.spec.ts | touch: plot before commit | the first tap previews without committing anything": {
+      "status": "passed"
+    },
+    "iphone-large | tutorialGuide.spec.ts | guide actions remain reachable in a narrow, magnified viewport": {
+      "status": "skipped",
+      "reason": "Narrow phone coverage"
+    },
+    "iphone-large | tutorialGuide.spec.ts | movement help follows selection and the guide reveals a diagram and suggestion": {
+      "status": "skipped",
+      "reason": "Representative phone and desktop coverage"
+    },
+    "iphone-large | tutorialGuide.spec.ts | series chooser can start Puzzle 6 with its own objective": {
+      "status": "skipped",
+      "reason": "Representative phone and desktop coverage"
+    },
+    "iphone-large | tutorialGuide.spec.ts | series chooser keeps per-drill rankings and returns to the run": {
+      "status": "skipped",
+      "reason": "Representative phone and desktop coverage"
+    },
+    "iphone-large | tutorialGuide.spec.ts | skipping coaching is local to this attempt and the guidance setting survives restart": {
+      "status": "skipped",
+      "reason": "Compact Game Tools coverage"
+    },
+    "iphone-se | actionLog.spec.ts | action log | closes on a tap outside": {
+      "status": "passed"
+    },
+    "iphone-se | actionLog.spec.ts | action log | lists every roll it counted, and totals them once": {
+      "status": "passed"
+    },
+    "iphone-se | actionLog.spec.ts | action log | opens from the toolbar, not from a sheet under the board": {
+      "status": "passed"
+    },
+    "iphone-se | actionLog.spec.ts | action log | the badge counts the rolls, not the steps": {
+      "status": "passed"
+    },
+    "iphone-se | adminGrowth.spec.ts | Statistics leads with growth and explains incomplete comparisons": {
+      "status": "passed"
+    },
+    "iphone-se | blockDialog.spec.ts | explains the dice and fits every supported viewport": {
+      "status": "passed"
+    },
+    "iphone-se | branchReviewLayout.spec.ts | a long branch review keeps its action log reachable inside the viewport": {
+      "status": "passed"
+    },
+    "iphone-se | coaching.spec.ts | mobile coach keeps actions outside pitch zoom and warns before an invalid hand-off": {
+      "status": "passed"
+    },
+    "iphone-se | coaching.spec.ts | movement drill teaches preview and confirmation, explains the result and permits another route": {
+      "status": "passed"
+    },
+    "iphone-se | crowdPush.spec.ts | classic: chain push must use the pitch before the crowd": {
+      "status": "passed"
+    },
+    "iphone-se | crowdPush.spec.ts | classic: direct push must use the pitch before the crowd": {
+      "status": "passed"
+    },
+    "iphone-se | crowdPush.spec.ts | stadium: chain push must use the pitch before the crowd": {
+      "status": "passed"
+    },
+    "iphone-se | crowdPush.spec.ts | stadium: direct push must use the pitch before the crowd": {
+      "status": "passed"
+    },
+    "iphone-se | editorWorkflow.spec.ts | editor preserves a rejected draft and separates save from confirmed publish": {
+      "status": "passed"
+    },
+    "iphone-se | helpScreen.spec.ts | Help & rules illustrates Parallel Universes without overflowing the phone": {
+      "status": "passed"
+    },
+    "iphone-se | helpScreen.spec.ts | Help & rules returns to the active puzzle without losing its board": {
+      "status": "passed"
+    },
+    "iphone-se | home.spec.ts | @smoke the guest alias form gives the name field useful writing room": {
+      "status": "passed"
+    },
+    "iphone-se | home.spec.ts | @smoke the signed-out footer stays at the bottom of the page": {
+      "status": "passed"
+    },
+    "iphone-se | home.spec.ts | home account controls | free play filters stay usable without widening the page": {
+      "status": "passed"
+    },
+    "iphone-se | home.spec.ts | home account controls | the account trigger is prominent and anchored in the masthead corner": {
+      "status": "passed"
+    },
+    "iphone-se | home.spec.ts | home account controls | the archive footer stays at the bottom of the page": {
+      "status": "passed"
+    },
+    "iphone-se | home.spec.ts | home account controls | the footer gives the wordmark its own brand zone": {
+      "status": "passed"
+    },
+    "iphone-se | home.spec.ts | home account controls | the footer stays at the bottom of the page": {
+      "status": "passed"
+    },
+    "iphone-se | home.spec.ts | home account controls | the hero overlay does not draw an artificial centre seam": {
+      "status": "passed"
+    },
+    "iphone-se | home.spec.ts | home account controls | the wide hero preserves the artwork proportions": {
+      "status": "skipped",
+      "reason": "wide-screen composition only"
+    },
+    "iphone-se | home.spec.ts | the signed-out screen uses one launcher and equal-width login choices": {
+      "status": "passed"
+    },
+    "iphone-se | inputAndSize.spec.ts | hit targets follow pointer precision | a coarse pointer gets 44px controls even on a large screen": {
+      "status": "passed"
+    },
+    "iphone-se | inputAndSize.spec.ts | interaction follows hover capability | a non-hovering pointer plots the route with its first tap": {
+      "status": "passed"
+    },
+    "iphone-se | inputAndSize.spec.ts | interaction follows hover capability | a real mouse inspects players even when the hybrid device query says no hover": {
+      "status": "skipped",
+      "reason": "Surface-style hybrid regression"
+    },
+    "iphone-se | inputAndSize.spec.ts | interaction follows hover capability | hovering previews a route without committing it": {
+      "status": "skipped",
+      "reason": "requires a hovering pointer"
+    },
+    "iphone-se | inputAndSize.spec.ts | interaction follows hover capability | waypoints stay open until the plotted endpoint is clicked again": {
+      "status": "skipped",
+      "reason": "requires a hovering pointer"
+    },
+    "iphone-se | inputAndSize.spec.ts | layout follows size, not input | a compact viewport moves those surfaces out of the rails": {
+      "status": "passed"
+    },
+    "iphone-se | inputAndSize.spec.ts | layout follows size, not input | a wide viewport does not leave the board stranded": {
+      "status": "skipped",
+      "reason": "this is the wide-viewport contract"
+    },
+    "iphone-se | inputAndSize.spec.ts | layout follows size, not input | a wide viewport keeps the player rail whatever is pointing at it": {
+      "status": "skipped",
+      "reason": "this is the wide-viewport contract"
+    },
+    "iphone-se | inputAndSize.spec.ts | layout follows size, not input | the player card fills the right rail": {
+      "status": "skipped",
+      "reason": "wide viewports only"
+    },
+    "iphone-se | inputAndSize.spec.ts | layout follows size, not input | the toolbar exposes the empty action log on wide screens": {
+      "status": "skipped",
+      "reason": "wide viewports only"
+    },
+    "iphone-se | layout.spec.ts | game screen layout | @smoke no pitch square is clipped out of view": {
+      "status": "passed"
+    },
+    "iphone-se | layout.spec.ts | game screen layout | @smoke the page does not scroll sideways": {
+      "status": "passed"
+    },
+    "iphone-se | layout.spec.ts | game screen layout | chrome stays within its budget": {
+      "status": "passed"
+    },
+    "iphone-se | layout.spec.ts | game screen layout | grid coordinates remain visible around the pitch": {
+      "status": "passed"
+    },
+    "iphone-se | layout.spec.ts | game screen layout | interactive controls meet the tap-target minimum": {
+      "status": "passed"
+    },
+    "iphone-se | layout.spec.ts | game screen layout | square labels keep their identity across orientations": {
+      "status": "passed"
+    },
+    "iphone-se | layout.spec.ts | game screen layout | squares are large enough to tap": {
+      "status": "passed"
+    },
+    "iphone-se | layout.spec.ts | game screen layout | the board is rendered portrait on portrait screens": {
+      "status": "passed"
+    },
+    "iphone-se | layout.spec.ts | game screen layout | the fitted board uses its limiting viewport dimension": {
+      "status": "passed"
+    },
+    "iphone-se | layout.spec.ts | game screen layout | the player menu opens a usable report form": {
+      "status": "passed"
+    },
+    "iphone-se | layout.spec.ts | modals fit the viewport | @smoke no dialog overflows the screen edge": {
+      "status": "passed"
+    },
+    "iphone-se | layout.spec.ts | Stadium keeps every square visible and square at normal zoom": {
+      "status": "passed"
+    },
+    "iphone-se | legend.spec.ts | pitch key | closes again without disturbing the board": {
+      "status": "passed"
+    },
+    "iphone-se | legend.spec.ts | pitch key | is a toolbar button, not a permanent row": {
+      "status": "passed"
+    },
+    "iphone-se | legend.spec.ts | pitch key | opens the pitch and skill keys together": {
+      "status": "passed"
+    },
+    "iphone-se | legend.spec.ts | pitch key | the panel fits the viewport": {
+      "status": "passed"
+    },
+    "iphone-se | mobileControls.spec.ts | anchors every toolbar panel to the phone viewport": {
+      "status": "passed"
+    },
+    "iphone-se | mobileControls.spec.ts | docks actions outside the pitch and reveals complete stats on request": {
+      "status": "passed"
+    },
+    "iphone-se | mobileControls.spec.ts | keeps Parallel Universe selectors below the HUD and within the screen": {
+      "status": "passed"
+    },
+    "iphone-se | mobileControls.spec.ts | resets home-page scroll and keeps every HUD control on screen": {
+      "status": "passed"
+    },
+    "iphone-se | pitchSplitNavigation.spec.ts | game tree switches universes without overlaying sibling boards": {
+      "status": "passed"
+    },
+    "iphone-se | puzzleCreatorLayout.spec.ts | Puzzle Creator workbench | keeps the library, board, and tools in a deliberate responsive order": {
+      "status": "passed"
+    },
+    "iphone-se | settings.spec.ts | game HUD keeps the account menu and Settings reachable": {
+      "status": "passed"
+    },
+    "iphone-se | settings.spec.ts | token-style pitch previews stay clear and contained": {
+      "status": "passed"
+    },
+    "iphone-se | stadium.spec.ts | a plotted move survives floodlight and interface changes": {
+      "status": "passed"
+    },
+    "iphone-se | stadium.spec.ts | an old Arena link opens Stadium with flat tokens, zoom and replay": {
+      "status": "passed"
+    },
+    "iphone-se | stadium.spec.ts | compact player stats keep the inspected square under the pointer": {
+      "status": "passed"
+    },
+    "iphone-se | stadium.spec.ts | formation preview matches the card, closes and starts the chosen puzzle": {
+      "status": "passed"
+    },
+    "iphone-se | stadium.spec.ts | returning from rankings keeps Free Play and leaving an empty series needs no warning": {
+      "status": "passed"
+    },
+    "iphone-se | stadium.spec.ts | Stadium block preview keeps outcome odds and actions reachable": {
+      "status": "passed"
+    },
+    "iphone-se | stadium.spec.ts | Stadium default, saved preference, temporary links and Free Play": {
+      "status": "passed"
+    },
+    "iphone-se | stadium.spec.ts | Stadium fills a phone screen without pushing login below the fold": {
+      "status": "passed"
+    },
+    "iphone-se | stadium.spec.ts | the scored universe card keeps its next action aligned, visible and focused": {
+      "status": "passed"
+    },
+    "iphone-se | touch.spec.ts | touch: plot before commit | a route carrying a roll states its odds before it is accepted": {
+      "status": "passed"
+    },
+    "iphone-se | touch.spec.ts | touch: plot before commit | a second tap adds a waypoint without finishing the whole route": {
+      "status": "passed"
+    },
+    "iphone-se | touch.spec.ts | touch: plot before commit | Edit route rewinds every provisional waypoint": {
+      "status": "passed"
+    },
+    "iphone-se | touch.spec.ts | touch: plot before commit | showing the endpoint decision does not resize the pitch": {
+      "status": "passed"
+    },
+    "iphone-se | touch.spec.ts | touch: plot before commit | tapping the completed endpoint shows the final decision": {
+      "status": "passed"
+    },
+    "iphone-se | touch.spec.ts | touch: plot before commit | the first tap previews without committing anything": {
+      "status": "passed"
+    },
+    "iphone-se | tutorialGuide.spec.ts | guide actions remain reachable in a narrow, magnified viewport": {
+      "status": "passed"
+    },
+    "iphone-se | tutorialGuide.spec.ts | movement help follows selection and the guide reveals a diagram and suggestion": {
+      "status": "passed"
+    },
+    "iphone-se | tutorialGuide.spec.ts | series chooser can start Puzzle 6 with its own objective": {
+      "status": "passed"
+    },
+    "iphone-se | tutorialGuide.spec.ts | series chooser keeps per-drill rankings and returns to the run": {
+      "status": "passed"
+    },
+    "iphone-se | tutorialGuide.spec.ts | skipping coaching is local to this attempt and the guidance setting survives restart": {
+      "status": "passed"
+    },
+    "iphone-xr-desktop-viewport | inputAndSize.spec.ts | hit targets follow pointer precision | a coarse pointer gets 44px controls even on a large screen": {
+      "status": "passed"
+    },
+    "iphone-xr-desktop-viewport | inputAndSize.spec.ts | interaction follows hover capability | a non-hovering pointer plots the route with its first tap": {
+      "status": "passed"
+    },
+    "iphone-xr-desktop-viewport | inputAndSize.spec.ts | interaction follows hover capability | a real mouse inspects players even when the hybrid device query says no hover": {
+      "status": "skipped",
+      "reason": "Surface-style hybrid regression"
+    },
+    "iphone-xr-desktop-viewport | inputAndSize.spec.ts | interaction follows hover capability | hovering previews a route without committing it": {
+      "status": "skipped",
+      "reason": "requires a hovering pointer"
+    },
+    "iphone-xr-desktop-viewport | inputAndSize.spec.ts | interaction follows hover capability | waypoints stay open until the plotted endpoint is clicked again": {
+      "status": "skipped",
+      "reason": "requires a hovering pointer"
+    },
+    "iphone-xr-desktop-viewport | inputAndSize.spec.ts | layout follows size, not input | a compact viewport moves those surfaces out of the rails": {
+      "status": "passed"
+    },
+    "iphone-xr-desktop-viewport | inputAndSize.spec.ts | layout follows size, not input | a wide viewport does not leave the board stranded": {
+      "status": "skipped",
+      "reason": "this is the wide-viewport contract"
+    },
+    "iphone-xr-desktop-viewport | inputAndSize.spec.ts | layout follows size, not input | a wide viewport keeps the player rail whatever is pointing at it": {
+      "status": "skipped",
+      "reason": "this is the wide-viewport contract"
+    },
+    "iphone-xr-desktop-viewport | inputAndSize.spec.ts | layout follows size, not input | the player card fills the right rail": {
+      "status": "skipped",
+      "reason": "wide viewports only"
+    },
+    "iphone-xr-desktop-viewport | inputAndSize.spec.ts | layout follows size, not input | the toolbar exposes the empty action log on wide screens": {
+      "status": "skipped",
+      "reason": "wide viewports only"
+    },
+    "iphone-xr-desktop-viewport | layout.spec.ts | game screen layout | @smoke no pitch square is clipped out of view": {
+      "status": "passed"
+    },
+    "iphone-xr-desktop-viewport | layout.spec.ts | game screen layout | @smoke the page does not scroll sideways": {
+      "status": "passed"
+    },
+    "iphone-xr-desktop-viewport | layout.spec.ts | game screen layout | chrome stays within its budget": {
+      "status": "passed"
+    },
+    "iphone-xr-desktop-viewport | layout.spec.ts | game screen layout | grid coordinates remain visible around the pitch": {
+      "status": "passed"
+    },
+    "iphone-xr-desktop-viewport | layout.spec.ts | game screen layout | interactive controls meet the tap-target minimum": {
+      "status": "passed"
+    },
+    "iphone-xr-desktop-viewport | layout.spec.ts | game screen layout | square labels keep their identity across orientations": {
+      "status": "passed"
+    },
+    "iphone-xr-desktop-viewport | layout.spec.ts | game screen layout | squares are large enough to tap": {
+      "status": "passed"
+    },
+    "iphone-xr-desktop-viewport | layout.spec.ts | game screen layout | the board is rendered portrait on portrait screens": {
+      "status": "skipped",
+      "reason": "compact portrait viewports only"
+    },
+    "iphone-xr-desktop-viewport | layout.spec.ts | game screen layout | the fitted board uses its limiting viewport dimension": {
+      "status": "skipped",
+      "reason": "compact portrait viewports only"
+    },
+    "iphone-xr-desktop-viewport | layout.spec.ts | game screen layout | the player menu opens a usable report form": {
+      "status": "passed"
+    },
+    "iphone-xr-desktop-viewport | layout.spec.ts | modals fit the viewport | @smoke no dialog overflows the screen edge": {
+      "status": "passed"
+    },
+    "iphone-xr-desktop-viewport | layout.spec.ts | Stadium keeps every square visible and square at normal zoom": {
+      "status": "passed"
+    }
+  }
+}

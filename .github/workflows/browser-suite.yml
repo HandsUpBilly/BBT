@@ -1,0 +1,121 @@
+name: Browser suite
+on:
+  workflow_call:
+    inputs:
+      round:
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+      - run: npm ci --prefix client
+      - run: node --test client/ci/*.test.mjs
+      - working-directory: client
+        run: |
+          npx playwright test -c playwright.full.config.ts --list --reporter=json > inventory-discovered.json
+          node ci/browser-inventory.mjs discovery inventory-discovered.json
+  browser:
+    needs: inventory
+    name: ${{ matrix.project }} (${{ matrix.shard }})
+    runs-on: ${{ matrix.engine == 'webkit' && 'macos-15' || 'ubuntu-latest' }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        include:
+          - { project: desktop, engine: chromium, shard: '1/3' }
+          - { project: desktop, engine: chromium, shard: '2/3' }
+          - { project: desktop, engine: chromium, shard: '3/3' }
+          - { project: iphone-se, engine: webkit, shard: '1/3' }
+          - { project: iphone-se, engine: webkit, shard: '2/3' }
+          - { project: iphone-se, engine: webkit, shard: '3/3' }
+          - { project: iphone-large, engine: webkit, shard: '1/2' }
+          - { project: iphone-large, engine: webkit, shard: '2/2' }
+          - { project: galaxy-s8, engine: chromium, shard: '1/1' }
+          - { project: android-modern, engine: chromium, shard: '1/1' }
+          - { project: iphone-xr-desktop-viewport, engine: webkit, shard: '1/1' }
+          - { project: iphone-14-landscape, engine: webkit, shard: '1/1' }
+          - { project: ipad-mini, engine: webkit, shard: '1/1' }
+          - { project: desktop-touch, engine: chromium, shard: '1/1' }
+          - { project: desktop-webkit, engine: webkit, shard: '1/1' }
+          - { project: desktop-firefox, engine: firefox, shard: '1/1' }
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - name: Install browser
+        run: npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Run browser shard
+        timeout-minutes: 15
+        env:
+          CI: 'true'
+          PROJECT: ${{ matrix.project }}
+          SHARD: ${{ matrix.shard }}
+          WORKERS: ${{ matrix.engine == 'webkit' && 1 || 2 }}
+        run: npm run test:e2e:full -- --project="$PROJECT" --shard="$SHARD" --workers="$WORKERS"
+      - name: Upload browser results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: browser-${{ inputs.round }}-${{ strategy.job-index }}
+          path: |
+            client/blob-report/
+            client/test-results/
+          retention-days: 14
+          overwrite: true
+          if-no-files-found: error
+  report:
+    name: Browser report
+    needs: browser
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+      - run: npm ci --prefix client
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: browser-${{ inputs.round }}-*
+          path: browser-artifacts
+      - name: Collect blob reports
+        run: |
+          mkdir -p client/all-blob-reports
+          find browser-artifacts -path '*/blob-report/*.zip' -exec cp {} client/all-blob-reports/ \;
+          test "$(find client/all-blob-reports -name '*.zip' | wc -l)" -eq 16
+      - name: Merge reports
+        working-directory: client
+        run: PLAYWRIGHT_JSON_OUTPUT_NAME=merged-results.json npx playwright merge-reports --config playwright.full.config.ts --reporter html,json ./all-blob-reports
+      - name: Enforce complete inventory and reviewed skips
+        working-directory: client
+        run: node ci/browser-inventory.mjs results merged-results.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ !cancelled() }}
+        with:
+          name: browser-html-${{ inputs.round }}
+          path: |
+            client/playwright-report/
+            client/merged-results.json
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true

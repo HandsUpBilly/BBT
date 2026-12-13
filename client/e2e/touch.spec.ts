@@ -139,7 +139,7 @@ test.describe('touch: plot before commit', () => {
     await target.tap();
 
     const rolls = await page.locator('.square__dice').count();
-    test.skip(rolls === 0, 'the farthest reachable square needs no roll here');
+    expect(rolls, 'the risk fixture must exercise at least one roll').toBeGreaterThan(0);
 
     // Before this change the odds were only accumulated on commit, so the
     // player accepted risk the interface had never quantified.
