@@ -156,8 +156,8 @@
   font-size: 0.7rem;
 }
 
-/* Leave the full width available for selecting outcomes on phones. */
-@media (max-width: 600px) {
+/* Keep outcome cards reachable on compact screens, including landscape. */
+@media (max-width: 1024px) {
   .branch-strip-row__label { position: static; z-index: auto; }
 }
 
