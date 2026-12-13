@@ -11,9 +11,9 @@ test('game tree switches universes without overlaying sibling boards', async ({ 
   // Keyboard activation exercises the square's accessible route and avoids
   // WebKit tap-hit ambiguity over small pitch tokens.
   await page.locator('.square[data-square="7F"]').press('Enter');
-  const blockChoice = page.locator('.piece-menu__item', { hasText: 'Block' }).locator('input');
-  await blockChoice.check({ force: true });
-  await expect(blockChoice).toBeChecked();
+  const blockChoice = page.getByRole('button', { name: 'Block', exact: true });
+  await blockChoice.press('Enter');
+  await expect(blockChoice).toHaveAttribute('aria-pressed', 'true');
   // WebKit can dispatch a forced tap through the floating menu instead of to
   // its confirmation control. Keyboard activation targets the button directly.
   await page.locator('.piece-menu__confirm').press('Enter');

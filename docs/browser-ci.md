@@ -18,7 +18,9 @@ promotes to production.
 ## Inventory and skips
 
 `client/ci/browser-inventory.json` is the reviewed list of project/file/test
-identities and expected results. It is not regenerated in CI. For an intentional
+identities and expected results. The integrated release covers 505 cases:
+422 required passes and 83 reviewed capability skips, including 14 coaching
+cases across seven projects. It is not regenerated in CI. For an intentional
 coverage change, run:
 
 ```sh

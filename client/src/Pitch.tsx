@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { memo, useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import type { GameState, Team, BlockOutcomeFace, Position } from './types';
@@ -376,6 +377,9 @@ const Square = memo(function Square({
           {dice.pickupTarget !== null && <PickupFace target={dice.pickupTarget} />}
           {dice.passTarget !== null && <PassFace target={dice.passTarget} />}
           {dice.catchTarget !== null && <CatchFace target={dice.catchTarget} />}
+          {stepIsPreview && <span className="square__roll-target" aria-hidden="true">{[
+            dice.isGfi ? 2 : null, dice.dodgeTarget, dice.pickupTarget, dice.passTarget, dice.catchTarget,
+          ].filter(target => target !== null).map(target => `${target}+`).join('/')}</span>}
         </div>
       )}
 
@@ -443,6 +447,7 @@ interface Props {
   branchTree?: BranchTreeBlockView | null;
   onSelectBranch?: (id: string) => void;
   /** Final action decision, anchored beside its target without resizing the pitch. */
+  decisionDock?: HTMLElement | null;
   moveDecision?: {
     position: Position;
     probability: number | null;
@@ -477,7 +482,7 @@ const NO_BRANCH_GHOSTS: readonly BranchGhostView[] = [];
 export function Pitch({
   state, onSquareClick, onPieceClick, onSquareHover, onSquareLeave,
   orientation = 'landscape', tokenStyle = 'portrait', pitchSurface = 'grass', showCoordinates = true,
-  teams, branchGhosts, branchTree, onSelectBranch, moveDecision, display, viewedBranchId,
+  teams, branchGhosts, branchTree, onSelectBranch, moveDecision, decisionDock, display, viewedBranchId,
 }: Props) {
   const portrait = orientation === 'portrait';
   const reverse = Boolean(display?.stadium && display.reverse);
@@ -1002,6 +1007,51 @@ export function Pitch({
       }
     : null;
 
+  const decision = moveDecision && decisionStyle ? (
+    <div
+      className={`move-decision move-decision--${decisionSide} move-decision--${decisionVertical}`}
+      style={decisionDock ? undefined : decisionStyle}
+      role="group"
+      aria-label={moveDecision.ariaLabel ?? 'Confirm move'}
+    >
+      {moveDecision.probability !== null && (
+        <span className={`move-decision__prob${moveDecision.probability < 50 ? ' move-decision__prob--risky' : ''}`}>
+          {moveDecision.probability}%
+        </span>
+      )}
+      <div className="move-decision__actions">
+        {moveDecision.onCancel && (
+          <button
+            type="button"
+            className="move-decision__button move-decision__button--cancel"
+            aria-label={moveDecision.cancelLabel ?? (decisionDock ? 'Edit route' : 'Plot Again')}
+            title={moveDecision.cancelLabel ?? (decisionDock ? 'Edit route' : 'Plot Again')}
+            onPointerDown={event => event.stopPropagation()}
+            onClick={event => {
+              event.stopPropagation();
+              moveDecision.onCancel?.();
+            }}
+          >
+            {decisionDock ? (moveDecision.cancelLabel ?? 'Edit route') : <span aria-hidden="true">×</span>}
+          </button>
+        )}
+        <button
+          type="button"
+          className={moveDecision.confirmText ? 'hud__crowd-surf' : 'move-decision__button move-decision__button--confirm'}
+          aria-label={moveDecision.confirmLabel ?? moveDecision.confirmText ?? 'Confirm Move'}
+          title={moveDecision.confirmLabel ?? moveDecision.confirmText ?? 'Confirm Move'}
+          onPointerDown={event => event.stopPropagation()}
+          onClick={event => {
+            event.stopPropagation();
+            moveDecision.onConfirm();
+          }}
+        >
+          {moveDecision.confirmText ?? (decisionDock ? (moveDecision.confirmLabel ?? 'Confirm move') : <span aria-hidden="true">✓</span>)}
+        </button>
+      </div>
+    </div>
+  ) : null;
+
   const classes = [
     'pitch',
     reverse ? 'pitch--reversed' : '',
@@ -1112,50 +1162,7 @@ export function Pitch({
               ))}
             </svg>
           )}
-          {moveDecision && decisionStyle && (
-            <div
-              className={`move-decision move-decision--${decisionSide} move-decision--${decisionVertical}`}
-              style={decisionStyle}
-              role="group"
-              aria-label={moveDecision.ariaLabel ?? 'Confirm move'}
-            >
-              {moveDecision.probability !== null && (
-                <span className={`move-decision__prob${moveDecision.probability < 50 ? ' move-decision__prob--risky' : ''}`}>
-                  {moveDecision.probability}%
-                </span>
-              )}
-              <div className="move-decision__actions">
-                {moveDecision.onCancel && (
-                  <button
-                    type="button"
-                    className="move-decision__button move-decision__button--cancel"
-                    aria-label={moveDecision.cancelLabel ?? 'Plot Again'}
-                    title={moveDecision.cancelLabel ?? 'Plot Again'}
-                    onPointerDown={event => event.stopPropagation()}
-                    onClick={event => {
-                      event.stopPropagation();
-                      moveDecision.onCancel?.();
-                    }}
-                  >
-                    <span aria-hidden="true">×</span>
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className={moveDecision.confirmText ? 'hud__crowd-surf' : 'move-decision__button move-decision__button--confirm'}
-                  aria-label={moveDecision.confirmLabel ?? moveDecision.confirmText ?? 'Confirm Move'}
-                  title={moveDecision.confirmLabel ?? moveDecision.confirmText ?? 'Confirm Move'}
-                  onPointerDown={event => event.stopPropagation()}
-                  onClick={event => {
-                    event.stopPropagation();
-                    moveDecision.onConfirm();
-                  }}
-                >
-                  {moveDecision.confirmText ?? <span aria-hidden="true">✓</span>}
-                </button>
-              </div>
-            </div>
-          )}
+          {decision && (decisionDock ? createPortal(decision, decisionDock) : decision)}
         </div>
 
         {/* Row labels — right */}

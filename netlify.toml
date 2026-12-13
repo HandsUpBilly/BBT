@@ -1,5 +1,8 @@
 [build]
   base    = "client"
+  # Functions, shared rules and generated content live outside the client base.
+  # Build all release and preview commits so their checks reflect the full tree.
+  ignore = "exit 1"
   # generate:seed rebuilds netlify/functions/scenarioSeed.js from
   # client/src/scenarios/*.json so adding a puzzle needs no manual import
   # registration (see scripts/generate-scenario-seed.mjs).

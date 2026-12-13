@@ -32,7 +32,9 @@ test('game HUD keeps the account menu and Settings reachable', async ({ page }) 
   await page.getByRole('button', { name: '← Back' }).click();
   await page.getByRole('button', { name: 'Start tutorial' }).click();
   await page.locator('.tutorial-chooser__card').first().getByRole('button', { name: 'Play', exact: true }).click();
-  await page.getByRole('button', { name: 'Dismiss drill objective' }).click();
+  await page.getByRole('button', { name: 'Skip coaching', exact: true }).click();
+  const fitPitch = page.getByRole('button', { name: 'Fit pitch', exact: true });
+  if (await fitPitch.isVisible()) await fitPitch.click();
 
   const account = page.getByRole('button', { name: /player menu for/i });
   await expect(account).toBeVisible();

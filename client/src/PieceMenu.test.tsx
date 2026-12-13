@@ -24,7 +24,7 @@ describe('PieceMenu', () => {
     expect(within(stats).getByText('AG').parentElement?.textContent).toContain('4+');
     expect(within(stats).getByText('PA').parentElement?.textContent).toContain('4+');
     expect(within(stats).getByText('AV').parentElement?.textContent).toContain('10+');
-    expect(screen.getAllByRole('checkbox')).toHaveLength(6);
+    expect(screen.getAllByRole('button', { pressed: false })).toHaveLength(6);
   });
 
   it('can emphasize a Tutorial action without disabling the other legal choices', () => {
@@ -40,9 +40,9 @@ describe('PieceMenu', () => {
     );
 
     for (const action of ['Move', 'Hand-off', 'Pass', 'Block', 'Blitz']) {
-      expect((screen.getByRole('checkbox', { name: action }) as HTMLInputElement).disabled).toBe(false);
+      expect((screen.getByRole('button', { name: action }) as HTMLButtonElement).disabled).toBe(false);
     }
-    expect(screen.getByRole('checkbox', { name: 'Pass' }).closest('label')?.classList)
+    expect(screen.getByRole('button', { name: 'Pass' }).closest('button')?.classList)
       .toContain('piece-menu__item--emphasized');
   });
 
@@ -57,8 +57,8 @@ describe('PieceMenu', () => {
       />,
     );
 
-    expect((screen.getByRole('checkbox', { name: 'Pass' }) as HTMLInputElement).disabled).toBe(true);
-    expect(screen.getByTitle('Not enabled for this puzzle').closest('label')?.textContent).toContain('Pass');
+    expect((screen.getByRole('button', { name: 'Pass' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByTitle('Not enabled for this puzzle').closest('button')?.textContent).toContain('Pass');
     expect(screen.queryAllByTitle('Not enabled for this puzzle')).toHaveLength(1);
   });
 
@@ -81,4 +81,18 @@ describe('PieceMenu', () => {
 
     expect(onDismiss).not.toHaveBeenCalled();
   });
+});
+
+it('includes movement for a hand-off and lets the player switch actions directly', () => {
+  const onAction = vi.fn();
+  render(<PieceMenu piece={humanBlocker()} anchor={{ top: 10, left: 10, right: 110, bottom: 60 }} actions={DEFAULT_ACTIONS} onAction={onAction} onDismiss={vi.fn()} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Hand-off' }));
+  expect(screen.getByRole('button', { name: 'Move' }).getAttribute('aria-pressed')).toBe('false');
+  expect(screen.getByRole('button', { name: 'Hand-off' }).getAttribute('aria-pressed')).toBe('true');
+  fireEvent.click(screen.getByRole('button', { name: 'Start Hand-off' }));
+  expect(onAction).toHaveBeenCalledWith('handoff', true);
+  fireEvent.click(screen.getByRole('button', { name: 'Pass' }));
+  expect(screen.getByRole('button', { name: 'Hand-off' }).getAttribute('aria-pressed')).toBe('false');
+  fireEvent.click(screen.getByRole('button', { name: 'Start Pass' }));
+  expect(onAction).toHaveBeenLastCalledWith('pass', true);
 });
