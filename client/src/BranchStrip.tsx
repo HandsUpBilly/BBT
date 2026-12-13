@@ -415,7 +415,7 @@ export function BranchStrip({
           )}
           {unresolved.length > 0 && ' Resolve every universe. Score or give it up.'}
         </p>
-      )
+      )}
       </>}
       </section>
       {pendingConcede && (
