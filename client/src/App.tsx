@@ -2130,12 +2130,6 @@ export default function App() {
           handoffLesson={activeScenario?.id === 'scenario-002'} state={state} choosingAction={!!pieceMenu} previewReady={!!finishedPreview} routeArmed={!!activeArmedMove}
           transferReady={!!activeTransfer} onRestart={handleRestartTurn}
           onSkip={() => setCoachingSkipped(true)} /> : compact && !pieceMenu && <div className="status-strip">{statusLine}</div>}
-        {compact && display.stadium && (offerCancel || allowReplan) && (
-          <button className="btn btn--secondary stadium-landscape-action" type="button"
-            onClick={offerCancel ? cancelAction : replan}>
-            {offerCancel ? (activeTransfer ? 'Back' : 'Cancel action') : 'Clear route'}
-          </button>
-        )}
         {handoffWarning && <p className="action-dock__warning" role="alert">{handoffWarning}<button onClick={() => setHandoffWarning(null)}>Dismiss</button></p>}
         <div ref={setActionDock} className="action-dock__selection" />
         <div ref={setDecisionDock} className="action-dock__decision" />

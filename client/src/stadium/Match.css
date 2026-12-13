@@ -396,15 +396,6 @@
   font: 600 .9rem var(--font-display);
 }
 .stadium-thumbs { display: none; }
-.stadium-landscape-action { display: none; }
-@media (orientation: landscape) {
-  .stadium-landscape-action {
-    display: block;
-    min-height: 44px;
-    width: 100%;
-    margin-top: 6px;
-  }
-}
 .stadium-thumbs button {
   flex: 1;
   min-height: 44px;
