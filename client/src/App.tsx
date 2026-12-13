@@ -2113,7 +2113,7 @@ export default function App() {
       </div>
 
       <section className="action-dock" aria-label="Game controls" data-piece-menu-companion="true">
-        {compact && (
+        {compact && !pieceMenu && (
           <MobileInfoSheet
             piece={inspectedPiece}
             comparisonPiece={comparisonPiece}
