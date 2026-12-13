@@ -100,7 +100,7 @@
 /* Escape pitch containment so a short phone can scroll every outcome. */
 .pitch-split-point__popover--viewport {
   position: fixed;
-  z-index: 120;
+  z-index: 200;
   top: 8px;
   left: 50%;
   transform: translateX(-50%);

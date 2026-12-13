@@ -5882,7 +5882,7 @@ documented in `docs/agent-context/content-sync.md`.
 
 ## Mobile controls and interactive coaching
 
-**Status:** Implemented on `codex/mobile-coaching`, local checks passed; pending PR review and Safari validation.
+**Status:** Implemented on `codex/mobile-coaching`, production release authorised; completing hosted browser release checks.
 
 Covers all recorded mobile feedback: pitch-only zoom, fixed action and confirmation
 controls, contextual coaching and replayable demonstrations, safe hand-off guidance,
