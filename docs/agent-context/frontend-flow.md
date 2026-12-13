@@ -201,26 +201,25 @@ public avatars).
   that overflows its container cannot be scrolled to on its start side in
   every browser — anchoring Large to the top-left keeps the whole enlarged
   board reachable by scrolling down/right.
-- **Tutorial guidance is local, identity-keyed, and concept-based.** A guided
-  Tutorial puzzle starts with a compact non-modal objective card that collapses
-  when the player begins interacting. New automatic concepts use a caption
-  attached to the relevant pitch control or readout; they explain the rule and
-  a broad next objective without prescribing a player, square, or route. A
-  caption leaves when its action is performed or the player dismisses it.
-  Legal alternative play never triggers a warning or hint escalation.
-  Tackle Zones/Dodging, Hand-offs, and Pickups are request-only concepts;
-  Movement/confirmation, Passing, activation order, Blocks/Blitzes, and
-  cumulative probability may introduce themselves non-blockingly. Parallel
-  Universes is the sole first-use blocking explanation. Stadium shows the
-  live boards with their universe numbers and dice faces. Classic shows an
-  illustrated split. Both hand off to an opaque explanation attached to
-  the real universe strip. That explanation remains
-  until the player selects a universe or dismisses it. Editor previews never
-  show guidance. `showTutorialGuidance` defaults on and suppresses every
-  automatic part when disabled, including the Parallel Universes modal.
+- **Tutorial coaching follows the live interaction state.** One instruction in
+  `CoachingPanel` below the pitch replaces stacked automatic objective/concept
+  captions. It progresses through selection, action, preview, waypoint and
+  confirmation. Replayable tap examples, restart and skip are available; reduced
+  motion suppresses animation. The manual concept library and progress remain.
+  Automatic guidance respects the identity-keyed preference and is absent from
+  editor previews. Parallel Universes retains its first-use explanation.
+- **Action controls live outside the pitch.** `PieceMenu` and the shared Pitch
+  confirmation controls render into App's action dock. Mobile inspection is in
+  that same dock; desktop inspection remains in the rail. Transfers include
+  movement, action buttons can switch directly, and invalid hand-off completion
+  warns without mutating the rules state. Invalid receiver taps explain rather
+  than silently cancel. Portrait Stadium zoom uses width-based cells so opening
+  the dock cannot shrink the zoomed players. The Fit pitch shortcut is always
+  present and browser zoom is unrestricted. Tutorial drills start focused on
+  the carrier. See `docs/mobile-coaching.md` for the feedback checklist.
 - **Concept progress persists per identity.** `prefs.ts` stores each stable
   concept id as Introduced or Used; absence means Not encountered. A Used
-  concept does not introduce itself again in another drill. The manual
+  concept remains labelled Used in the manual guide. The manual
   **Tutorial guide** remains available regardless of the automatic preference,
   opens a progress-labelled concept list for the current drill, and offers a
   concept explanation followed by an optional broad tactical suggestion—never
@@ -252,10 +251,9 @@ public avatars).
   or similar touchscreen reports `(any-hover: none)`. Touch pointer-enter is
   ignored and still uses tap-to-inspect. In compact layouts a genuine hover
   opens the stats sheet and preserves the last hovered player when the pointer
-  leaves the small token. Compact Stadium reserves the stats area even when
-  collapsed, so inspection, focus and comparison cannot resize the pitch or
-  displace a pointer target. Long skill lists scroll inside the sheet. Short
-  landscape viewports retain their existing grid column beside the board.
+  leaves the small token. Mobile inspection lives in the action dock and
+  collapses to its toggle when closed. Long skill lists scroll inside the sheet.
+  Short landscape viewports put the dock beside the board.
 - **`UserMenu`'s avatar falls back to initials on load failure**, not just on
   absence — a corrupted or future-format data URL degrades the same way a
   missing one does, rather than rendering a broken image icon.

@@ -22,7 +22,7 @@ test.describe('action log', () => {
     await carrier.tap();
     await page.locator('.piece-menu').waitFor({ state: 'visible' });
     await page.getByText('Move', { exact: true }).tap();
-    await page.getByRole('button', { name: /confirm/i }).tap();
+    await page.getByRole('button', { name: 'Start Move', exact: true }).tap();
 
     for (let i = 0; i < 5; i += 1) {
       const reachable = page.locator('.square--reachable');

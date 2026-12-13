@@ -1,0 +1,87 @@
+/* Controls are siblings of the scrolling pitch, never descendants of its zoom. */
+.action-dock { flex: 0 0 auto; min-width: 0; background: #102722; border: 1px solid #48645a; padding: 8px; z-index: 20; }
+.action-dock button { min-height: 44px; padding: 6px 12px; white-space: normal; }
+.action-dock .piece-menu { position: static; width: 100%; max-height: none; box-shadow: none; }
+.action-dock .piece-menu__actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.action-dock .piece-menu__item { min-height: 44px; }
+.piece-menu__item--selected { background: #315c50; outline: 2px solid #ffd48b; outline-offset: -2px; color: white; }
+.piece-menu__hint { margin: 6px 12px; font-size: .9rem; }
+.action-dock .move-decision { position: static; transform: none; width: 100%; max-width: none; display: flex; justify-content: center; }
+.action-dock .move-decision__button { width: auto; min-width: 100px; font-size: 1rem; }
+.coaching-panel p { margin: 0 0 4px; font-size: 1rem; color: #fff4d8; }
+.coaching-panel__tools { display: flex; flex-wrap: wrap; gap: 4px; }
+.coaching-panel__tools button { font-size: .8rem; }
+.action-dock__warning { color: #ffda9c; }
+.route-key { display: block; color: #baccc2; padding-top: 5px; }
+.coach-demo { margin: 4px 0; max-width: 420px; }
+.coach-demo svg { display: block; width: 100%; }
+.coach-demo figcaption { font-size: .85rem; color: #d7e4dd; }
+.coach-demo__tap { animation: coach-taps 6s step-end infinite; }
+@keyframes coach-taps { 0%, 24% { transform: translateX(0); } 25%, 49% { transform: translateX(74px); } 50%, 74% { transform: translateX(135px); } 75%, 100% { transform: translateX(235px); } }
+@media (prefers-reduced-motion: reduce) { .coach-demo__tap { animation: none; } }
+.app--compact.app--game .action-dock { max-height: 48dvh; overflow-y: auto; }
+.app--compact.app--game .game-area { min-height: 200px !important; flex: 1 1 0; }
+.app--compact.app--game .stadium-thumbs { display: flex; flex-wrap: wrap; }
+.app--compact.app--game .info-sheet:not(.info-sheet--open) { flex-basis: 44px; }
+.app--compact.app--game .info-sheet:not(:has(.panel__stats)) { display: none; }
+.app--compact.app--game .stadium-seats { display: none; }
+.app--compact.app--game .pitch-wrapper { min-height: 180px; overscroll-behavior: contain; }
+.app--compact.app--game .hud__status { font-size: 1rem; }
+.app--game .piece__role-code { display: block; font-weight: 800; text-shadow: 0 1px 3px #000; }
+.app--game .square--reachable:not(.square--path) { background-color: #b7dbbf18; }
+@media (orientation: landscape) and (max-height: 600px) {
+  .app--compact.app--game .action-dock { grid-column: 2; grid-row: 2 / span 3; max-height: calc(100dvh - 70px); }
+}
+/* Sparse movement fills avoid three competing hatch layers. Risk dice remain opaque. */
+.app--game .square--reachable:not(.square--path) .square__overlay { background: #dcebd014; }
+.app--game .square--reachable-gfi:not(.square--path) .square__overlay { background: #77c4f526; box-shadow: inset 0 0 0 1px #a9dfff80; }
+.app--game .square__tz-overlay { opacity: .55; }
+.app--game .square--preview-free .square__overlay { background: #ffdc8655; }
+.app--game .piece--human .piece__portrait-frame { outline: 2px solid #70bbff; }
+.app--game .piece--orc .piece__portrait-frame { outline: 2px dashed #f2ad65; }
+.app--game .pitch--detailed .piece__role-code { position: absolute; right: -2px; bottom: -2px; padding: 0 2px; border-radius: 2px; background: #071511e6; color: #fff; font-size: max(8px, .35em); line-height: 1.1; z-index: 6; }
+.app--game .piece--black-orc .piece__portrait-frame { outline: 2px dashed #c2d77a; }
+.app--game .piece--imperial-nobility .piece__portrait-frame { outline: 2px solid #ffd477; }
+.action-dock .coaching-panel__tools button { min-width: 0; padding: 4px 8px; font: 600 .8rem/1.1 var(--font-body); border: 1px solid #4c6a5f; border-radius: 5px; color: #e5eee6; background: #1c3a30; }
+.action-dock .piece-menu__stats { display: none; }
+.app--compact.app--game .stadium-thumbs { flex-shrink: 0; }
+.action-dock > button, .action-dock__warning button { border: 1px solid #bba16a; border-radius: 5px; background: #294d3e; color: #fff0cd; }
+/* Once zoomed, portrait cell size depends on width, not on the height left
+   by an opening action panel. Only the viewport shrinks; the players do not. */
+@media (orientation: portrait) {
+  .app.app--compact[data-stadium]:not([data-zoom="1"]) .pitch-wrapper .pitch {
+    --field-width: calc((100cqw - var(--pitch-gutter-w) - 4px) * var(--stadium-zoom, 1));
+  }
+}
+.action-dock .info-sheet { margin-bottom: 4px; }
+.app--compact.app--game .action-dock .info-sheet { flex: none; height: 44px; }
+.app--compact.app--game .action-dock .info-sheet--open { height: 104px; }
+@media (orientation: landscape) and (max-height: 600px) {
+  .app--compact.app--game .action-dock { grid-column: 2; grid-row: 3 / span 2; }
+  .action-dock .piece-menu__actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.square__roll-target { position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%); white-space: nowrap; color: #fff3cb; background: #10201cf2; padding: 0 2px; font: 700 9px/1.1 var(--font-body); border-radius: 2px; }
+.action-dock .status-strip { padding: 0; }
+.app--compact.app--game .action-dock .status-strip .hud__status { font-size: .85rem; }
+/* Classic shares the same two-axis fit contract as Stadium. */
+.app--game:not([data-stadium]) .pitch-wrapper { container-type: size; }
+.app--game:not([data-stadium]) .pitch-wrapper .pitch {
+  --field-width: min(calc(100cqw - var(--pitch-gutter-w) - 4px), calc((100cqh - var(--pitch-gutter-h) - 5px) * var(--pitch-aspect)));
+  width: calc(var(--field-width) + var(--pitch-gutter-w) + 4px);
+  height: calc(var(--field-width) / var(--pitch-aspect) + var(--pitch-gutter-h) + 4px);
+  aspect-ratio: auto;
+}
+.app--game:not([data-stadium]) .pitch__middle { flex: none; height: calc(100% - var(--pitch-gutter-h)); min-height: 0; }
+.app--game:not([data-stadium]) .pitch__grid { height: 100%; min-height: 0; }
+.piece-menu button.piece-menu__item { text-align: left; font: inherit; color: inherit; border-radius: 0; background: transparent; border: 1px solid transparent; cursor: pointer; }
+.piece-menu button.piece-menu__item--selected { background: #315c50; border-color: #ffd48b; color: #fff5dc; }
+.piece-menu button.piece-menu__item:disabled { opacity: .45; cursor: default; }
+.app--game .pitch--detailed .piece__role-code { bottom: 2px; left: 50%; right: auto; transform: translateX(-50%); font-size: 10px; }
+/* Reserve confirmation space during an activation, preventing a route-end
+   decision from moving the pitch away from the finger that requested it. */
+.action-dock:has(.route-key) .action-dock__decision { min-height: 72px; }
+.action-dock .move-decision__actions { width: 100%; }
+.action-dock .move-decision__button { min-width: 0; flex: 1; padding-inline: 6px; }
+.coach-demo__tap--handoff { animation-name: coach-handoff-taps; }
+@keyframes coach-handoff-taps { 0%, 19% { transform: translateX(0); } 20%, 39% { transform: translateX(74px); } 40%, 59% { transform: translateX(135px); } 60%, 79% { transform: translateX(210px); } 80%, 100% { transform: translateX(315px); } }
+@media (prefers-reduced-motion: reduce) { .coach-demo__tap--handoff { animation: none; } }

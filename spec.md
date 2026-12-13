@@ -5878,3 +5878,13 @@ surfaced to administrators rather than silently resolved. Revision history is
 retained so a published item can be rolled back. Full reconciliation rules,
 the GitHub export (PR) flow, and the request-revision header contract are
 documented in `docs/agent-context/content-sync.md`.
+
+
+## Mobile controls and interactive coaching
+
+**Status:** Implemented on `codex/mobile-coaching`, local checks passed; pending PR review and Safari validation.
+
+Covers all recorded mobile feedback: pitch-only zoom, fixed action and confirmation
+controls, contextual coaching and replayable demonstrations, safe hand-off guidance,
+clearer player identity and overlays, and explanatory results with retry.
+See `docs/mobile-coaching.md` for the implementation and validation boundaries.

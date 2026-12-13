@@ -10,9 +10,7 @@ async function openTutorialChooser(page: import('@playwright/test').Page) {
 async function startFirstGuidedAttempt(page: import('@playwright/test').Page) {
   await openTutorialChooser(page);
   await page.getByRole('button', { name: 'Play', exact: true }).first().click();
-  const objective = page.getByRole('complementary', { name: 'Tutorial drill objective' });
-  await expect(objective.getByText('Movement', { exact: true })).toBeVisible();
-  await objective.getByRole('button', { name: 'Dismiss drill objective' }).click();
+  await expect(page.getByRole('region', { name: 'Interactive coach' })).toContainText('Tap an available player');
 }
 
 async function openGuide(page: import('@playwright/test').Page) {
@@ -36,8 +34,7 @@ test('series chooser can start Puzzle 6 with its own objective', async ({ page }
   await expect(page.getByText('0 complete · 6 remaining')).toBeVisible();
   await page.getByRole('button', { name: 'Play', exact: true }).last().click();
 
-  const objective = page.getByRole('complementary', { name: 'Tutorial drill objective' });
-  await expect(objective.getByText('Blocking, Pickups and Parallel Universes')).toBeVisible();
+  await expect(page.locator('.action-dock')).toContainText('Blocking, Pickups and Parallel Universes');
   await expect(page.getByText(/Series progress 0 \/ 6 complete/)).toBeVisible();
 });
 
@@ -56,13 +53,11 @@ test('series chooser keeps per-drill rankings and returns to the run', async ({ 
 test('movement help follows selection and the guide reveals a diagram and suggestion', async ({ page }, testInfo) => {
   test.skip(!['iphone-se', 'desktop'].includes(testInfo.project.name), 'Representative phone and desktop coverage');
   await startFirstGuidedAttempt(page);
-  const caption = page.getByRole('complementary', { name: 'Movement guidance' });
-  await expect(caption).toBeHidden();
+  const coach = page.getByRole('region', { name: 'Interactive coach' });
+  await expect(coach).toContainText('Tap an available player');
   await page.locator('.square:has(.piece--carrier)').first().click();
-  await expect(caption).toBeVisible();
-  await expect(caption.getByText(/Move previews every reachable destination/)).toBeVisible();
-  await caption.getByRole('button', { name: 'Dismiss', exact: true }).click();
-  await expect(caption).toBeHidden();
+  await expect(coach).toContainText('Choose an action below');
+  await expect(page.locator('.tutorial-context-caption')).toHaveCount(0);
   await page.locator('.piece-menu__item', { hasText: 'Move' }).first().click();
   await page.locator('.piece-menu__confirm').click();
   await expect(page.locator('.square--reachable').first()).toBeVisible();
@@ -92,20 +87,21 @@ test('guide actions remain reachable in a narrow, magnified viewport', async ({ 
   await expect(guide).toBeHidden();
 });
 
-test('dismissing the objective is local to this attempt and the guidance setting survives restart', async ({ page }, testInfo) => {
+test('skipping coaching is local to this attempt and the guidance setting survives restart', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'iphone-se', 'Compact Game Tools coverage');
   await startFirstGuidedAttempt(page);
-  const objective = page.getByRole('complementary', { name: 'Tutorial drill objective' });
+  const objective = page.getByRole('region', { name: 'Interactive coach' });
   const restart = async () => {
     await page.getByRole('button', { name: 'Game tools' }).click();
     await page.getByRole('menuitem', { name: 'Restart turn' }).click();
   };
+  await objective.getByRole('button', { name: 'Skip coaching' }).click();
   await expect(objective).toBeHidden();
   const guide = await openGuide(page);
   await guide.getByRole('button', { name: 'Close' }).click();
   await restart();
   await expect(objective).toBeVisible();
-  await objective.getByRole('button', { name: 'Dismiss drill objective' }).click();
+  await objective.getByRole('button', { name: 'Skip coaching' }).click();
   await page.getByRole('button', { name: /player menu for/i }).click();
   await page.getByRole('menuitem', { name: 'Settings' }).click();
   const guidance = page.getByRole('checkbox', { name: /Tutorial guidance/ });

@@ -94,7 +94,9 @@ test('a plotted move survives floodlight and interface changes', async ({ page }
   await page.getByRole('button', { name: 'Start tutorial' }).click();
   await page.locator('.tutorial-chooser__card').first().getByRole('button', { name: 'Play', exact: true }).click();
   await page.locator('.pitch__grid').waitFor();
-  await page.getByRole('button', { name: 'Dismiss drill objective' }).click();
+  await page.getByRole('button', { name: 'Skip coaching', exact: true }).click();
+  const fitPitch = page.getByRole('button', { name: 'Fit pitch', exact: true });
+  if (await fitPitch.isVisible()) await fitPitch.click();
   await expect(page.locator('.square')).toHaveCount(390);
   const carrier = page.locator('.square:has(.piece--carrier)').first();
   const portrait = carrier.locator('img.piece__portrait');
@@ -158,7 +160,9 @@ test('an old Arena link opens Stadium with flat tokens, zoom and replay', async 
   expect(await hasHorizontalOverflow(page)).toBe(false);
   await page.getByRole('button', { name: 'Start tutorial' }).click();
   await page.locator('.tutorial-chooser__card').first().getByRole('button', { name: 'Play', exact: true }).click();
-  await page.getByRole('button', { name: 'Dismiss drill objective' }).click();
+  await page.getByRole('button', { name: 'Skip coaching', exact: true }).click();
+  const fitPitch = page.getByRole('button', { name: 'Fit pitch', exact: true });
+  if (await fitPitch.isVisible()) await fitPitch.click();
   const carrier = page.locator('.square:has(.piece--carrier)').first();
   const portrait = carrier.locator('img.piece__portrait');
   await expect(portrait).toBeVisible();
