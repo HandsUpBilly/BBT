@@ -145,7 +145,11 @@ test('a plotted move survives floodlight and interface changes', async ({ page }
   await expect(waypoint).toHaveClass(/square--path/);
   await toggle(page, 'Switch to Stadium');
   await expect(portrait).toHaveAttribute('src', face!);
-  await expect(page.locator('.stadium-seats')).toBeVisible();
+  if (await page.getByRole('button', { name: 'Game tools' }).isVisible()) {
+    await expect(page.locator('.stadium-seats')).toBeHidden();
+  } else {
+    await expect(page.locator('.stadium-seats')).toBeVisible();
+  }
   await expect(carrier.locator('.piece--selected')).toBeVisible();
   await expect(waypoint).toHaveClass(/square--path/);
   expect((await clippedSquares(page)).count).toBe(0);

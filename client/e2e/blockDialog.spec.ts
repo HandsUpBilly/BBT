@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
   await startScenario(page, 'Things are getting serious', 'Block Dialog Tester', 'classic');
 
   await page.locator('.square[data-square="7F"]').press('Enter');
-  await page.locator('.piece-menu__item', { hasText: 'Block' }).locator('input').press('Space');
+  await page.getByRole('button', { name: 'Block', exact: true }).press('Enter');
   await page.locator('.piece-menu__confirm').press('Enter');
   const target = page.locator('.square[data-square="6F"]');
   await expect(target).toHaveClass(/square--block-target/);

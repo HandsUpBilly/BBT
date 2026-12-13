@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { useCompactLayout } from './useMediaQuery';
 import type { BlockOutcomeFace } from './types';
 import type { BranchTreeBlockView } from './branchRun';
 import { BlockFaceGraphic } from './BlockDiceGraphic';
@@ -32,6 +34,9 @@ export function PitchSplitMarkers({ tree, orientation, acrossValues, downValues,
   const [openId, setOpenId] = useState<string | null>(null);
   const layerRef = useRef<HTMLDivElement>(null);
   const markers = pitchSplitPoints(tree);
+  const compact = useCompactLayout();
+  const renderPopover = (content: ReactNode) => compact
+    ? createPortal(content, document.querySelector('.app') ?? document.body) : content;
   // A removed split must not leave its popover on screen. Derive visibility
   // from the current tree instead of setting state during an effect.
   const activeOpenId = markers.some(marker => marker.id === openId) ? openId : null;
@@ -104,9 +109,9 @@ export function PitchSplitMarkers({ tree, orientation, acrossValues, downValues,
               </svg>
               <span>{marker.choices.length}</span>
             </button>
-            {isOpen && (
+            {isOpen && renderPopover(
               <div
-                className="pitch-split-point__popover"
+                className={`pitch-split-point__popover${compact ? ' pitch-split-point__popover--viewport' : ''}`}
                 role="group"
                 id={`pitch-split-options-${marker.id}`}
                 aria-label={`${title} dice outcomes`}
