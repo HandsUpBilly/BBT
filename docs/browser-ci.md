@@ -39,15 +39,17 @@ in at least one project.
 
 ## WebKit execution
 
-WebKit matrix shards use one worker and a headed browser under Xvfb. In run
-49096483041, two complete rounds passed before a third-round iPhone SE trace
-stopped producing frames during the Free Play tab's stability check. The
-10-second action deadline expired without a click, and the failure snapshot
-also stalled. This is evidence of a browser execution stall, not proof of an
-application defect. Headed execution is being qualified to keep frame scheduling
-attached to a display. Chromium and Firefox retain their existing execution mode.
-Assertions, animations, deadlines, retries, case inventory and skip rules are
-unchanged. Qualification restarts from round one after this runner change.
+WebKit matrix shards run on macOS 15 with one worker; Chromium and Firefox run
+on Linux. This follows Playwright's recommendation to use WebKit on macOS for
+the closest Safari coverage (https://playwright.dev/docs/browsers).
+
+Qualification exposed intermittent headless Linux frame stalls during click
+stability checks. A headed Linux/Xvfb experiment also produced inconsistent
+viewport-resize hit testing and was removed. The macOS runner keeps the same
+browser projects, animations, assertions, deadlines, zero retries, inventory
+and skip rules. Three complete rounds are required on this configuration; the
+previous attempts do not qualify it. macOS WebKit emulation still does not
+replace separate physical-iPhone Safari validation.
 
 ## Diagnostics and time limits
 
