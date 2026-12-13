@@ -1,26 +1,103 @@
-# Browser CI rollout
+# Browser CI and release qualification
 
-Browser Matrix runs on PRs to staging/main, pushes, manual dispatch and nightly.
-It preserves the seven existing device projects and adds four. Sixteen jobs,
-eight concurrent runners maximum, two workers each. No retries. The existing
-Verify and Pitch UI Smoke workflows remain unchanged during rollout.
+The full suite is sharded into sixteen jobs across eleven Playwright projects.
+Each job runs two workers; at most eight shard jobs run concurrently. Chromium,
+WebKit and Firefox are installed only where required. This is browser emulation,
+not evidence of a physical iOS Safari run.
 
-The Browser release gate checks all matrix jobs and the merged report. It
-does not yet enforce a test inventory or skip allowlist. Do not enable required
-branch checks until the baseline has passed three complete runs and the
-inventory gate is implemented. Inspect failures rather than weakening assertions.
-Artifacts contain synthetic test data only; do not run authenticated production
-sessions in this suite.
+`Browser Matrix` invokes `browser-suite.yml` three times **sequentially**, at the
+same checked-out revision. A failed or cancelled round prevents the next round.
+Each round runs discovery validation, every shard, report merging and result
+inventory validation. Retries are zero. The final `Browser release gate` also
+requires deployment smoke for PRs and staging pushes. No workflow merges or
+promotes to production.
 
-Next steps before production promotion:
-- Audit discovery counts and skips by project; add a reviewed inventory manifest.
-- Repair stale selectors and use bounded geometry tolerances.
-- Extend the existing Stadium zoom regression with touch and orientation changes.
-- Add crowd/chain-push, Classic/Stadium, puzzle and editor regression coverage.
-- Add unconditional critical smoke and isolated Netlify preview/staging smoke.
-- Validate actual iOS Safari on a physical device or device service.
-- Require Verify and Browser release gate on staging/main once validated;
-  verify preview/staging revision and deployment controls before main promotion.
-- Pin action SHAs and assess runner quota and artifact retention.
+## Inventory and skips
 
-No production deploy or branch protection change is part of the initial PR.
+`client/ci/browser-inventory.json` is the reviewed list of project/file/test
+identities and expected results. It is not regenerated in CI. For an intentional
+coverage change, run:
+
+```sh
+cd client
+npx playwright test -c playwright.full.config.ts --list --reporter=json > inventory-discovered.json
+node ci/browser-inventory.mjs discovery inventory-discovered.json
+node --test ci/browser-inventory.test.mjs
+```
+
+Edit the manifest to match the reviewed coverage change. Runtime skip entries
+must name the exact capability reason; they are limited to tests whose viewport
+or input contract does not apply. Data-dependent roll tests must produce their
+required rolls, never skip. The merged JSON report must contain every identity
+exactly once with its expected status. Missing tests, new unreviewed tests,
+duplicate results, retries, unexpected skips, expected failures, interrupted
+tests and runner errors all fail qualification. Every spec must be discovered
+in at least one project.
+
+## Diagnostics and time limits
+
+Each shard has a 13-minute Playwright deadline inside a 15-minute test step and
+25-minute job, leaving time to upload diagnostics. Default test timeout is 45s;
+existing explicitly longer multi-stage flows retain their bounded overrides.
+Screenshots, videos and traces are retained on failure. All blob reports and
+failure files are uploaded, and each round merges a separate HTML/JSON report.
+Artifacts expire after fourteen days. Missing shard reports fail the gate.
+Report upload runs even when result inventory validation fails.
+
+## Deployment smoke
+
+`playwright.deployment.config.ts` has no local web server. It accepts only
+`deploy-preview-N--turn-16.netlify.app` or `staging--turn-16.netlify.app` HTTPS
+origins and requires a full expected commit SHA. The build emits `build-info.json`
+from Netlify's `COMMIT_REF`. A bounded wait rejects stale previews, failed builds
+and accidentally substituted deployments.
+
+Smoke covers Classic and Stadium login surfaces, asset loading, uncaught browser
+errors, published catalogue responses and anonymous denial of draft/history
+reads on Chromium and WebKit. Browser writes are intercepted to avoid analytics,
+login or content changes in shared storage. Editor write-flow tests instead use
+isolated mocked API responses. These mocks do not establish server correctness;
+shared and Netlify handler tests remain part of Verify.
+
+The unconditional `Pitch UI Smoke` PR check includes home, layout, Stadium and
+split navigation. It no longer depends on a narrow path list.
+
+## Regression coverage
+
+- Real block splits, repeated 2×/Fit, touch controls and rotation with restored
+  square geometry, containment and universe state.
+- Classic/Stadium preferences, interface switching during a plotted move,
+  tutorial selection, formations, puzzle completion and replay.
+- Direct and chain pushes must offer on-pitch destinations before crowd options
+  in both views. Existing rules tests cover forced crowd termination and objective
+  completion.
+- Editor 409 responses retain unsaved edits; Save Draft does not publish;
+  publication requires confirmation and sends both revision guards.
+- Android split popovers stay inside the viewport. Short landscape inspection
+  must not resize the board between pointer events. Portrait comparisons align
+  their statistics; narrow landscape rails stack complete, scrollable cards.
+
+## Rollout and approval
+
+Keep this PR draft until all checks are green and three consecutive full rounds
+have passed. Any code or coverage change restarts qualification. Do not use a
+failed-jobs-only rerun as evidence of a new full run. The gate rejects rerun
+attempts; start a fresh workflow dispatch or new revision instead.
+
+Required branch checks should be `verify`, `pitch-navigation`, and
+`Browser release gate` on staging and main, with up-to-date checks required.
+The currently inspected Main Protect ruleset has no required status checks and
+allows administrator/maintainer bypass. Repository administration must be
+verified separately; a green workflow alone does not enforce a merge policy.
+Physical-device Safari validation is still a separate check. Production merge
+and deployment require Oliver's approval even after automated qualification.
+
+## Initial evidence
+
+The original PR baseline (run 49088328417) completed 476 cases: 386 passed,
+83 capability skips, seven failures, zero flakes. All 83 skip identities and
+reasons were checked against the manifest. Failures were concentrated in short
+landscape iPhone interactions/layout and Android split-popover containment.
+The initial TypeScript failure was the large-phone `screen` option at the wrong
+level; it belongs in `contextOptions`. This baseline does not count towards the
+three successful qualification rounds.

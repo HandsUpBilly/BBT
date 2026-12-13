@@ -65,11 +65,15 @@ jobs:
     steps:
       - name: Require three consecutive complete matrices on this revision
         env:
+          RUN_ATTEMPT: ${{ github.run_attempt }}
           FIRST: ${{ needs.first.result }}
           SECOND: ${{ needs.second.result }}
           THIRD: ${{ needs.third.result }}
           DEPLOYMENT: ${{ needs.deployment.result }}
           DEPLOYMENT_REQUIRED: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/staging' }}
         run: |
-          test "$FIRST" = success && test "$SECOND" = success && test "$THIRD" = success
+          test "$RUN_ATTEMPT" = 1
+          test "$FIRST" = success
+          test "$SECOND" = success
+          test "$THIRD" = success
           if [ "$DEPLOYMENT_REQUIRED" = true ]; then test "$DEPLOYMENT" = success; fi

@@ -16,7 +16,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --prefix client
-      - run: node --test client/ci/browser-inventory.test.mjs
+      - run: node --test client/ci/*.test.mjs
       - working-directory: client
         run: |
           npx playwright test -c playwright.full.config.ts --list --reporter=json > inventory-discovered.json
@@ -109,6 +109,7 @@ jobs:
         working-directory: client
         run: node ci/browser-inventory.mjs results merged-results.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ !cancelled() }}
         with:
           name: browser-html-${{ inputs.round }}
           path: |

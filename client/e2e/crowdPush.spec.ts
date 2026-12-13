@@ -4,6 +4,7 @@ import { startScenario } from './helpers';
 for (const view of ['classic', 'stadium'] as const) {
   for (const chain of [false, true]) {
     test(`${view}: ${chain ? 'chain push' : 'direct push'} must use the pitch before the crowd`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
       const piece = (id: string, team: string, col: number, row: number) => ({
         id, team, role: 'lineman', name: id, position: { col, row },
         ma: 6, st: team === 'human' ? 6 : 3, ag: 3, pa: 4, av: 9,
@@ -21,7 +22,7 @@ for (const view of ['classic', 'stadium'] as const) {
       await page.locator('.piece-menu__item', { hasText: 'Block' }).locator('input').press('Space');
       await page.locator('.piece-menu__confirm').press('Enter');
       await page.locator('[data-square="0F"]').press('Enter');
-      await page.locator('.block-split').getByRole('button', { name: 'Play outcomes' }).click();
+      await page.locator('.block-split').getByRole('button', { name: view === 'classic' ? 'Progress' : 'Play outcomes' }).click();
       const intro = page.locator('.universe-intro');
       if (await intro.isVisible()) await page.keyboard.press('Escape');
       await expect(page.locator('.square--push-target')).toHaveCount(1);

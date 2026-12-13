@@ -201,6 +201,9 @@
     "desktop | crowdPush.spec.ts | stadium: direct push must use the pitch before the crowd": {
       "status": "passed"
     },
+    "desktop | editorWorkflow.spec.ts | editor preserves a rejected draft and separates save from confirmed publish": {
+      "status": "passed"
+    },
     "desktop | helpScreen.spec.ts | Help & rules illustrates Parallel Universes without overflowing the phone": {
       "status": "passed"
     },
@@ -1022,6 +1025,9 @@
     "iphone-large | crowdPush.spec.ts | stadium: direct push must use the pitch before the crowd": {
       "status": "passed"
     },
+    "iphone-large | editorWorkflow.spec.ts | editor preserves a rejected draft and separates save from confirmed publish": {
+      "status": "passed"
+    },
     "iphone-large | helpScreen.spec.ts | Help & rules illustrates Parallel Universes without overflowing the phone": {
       "status": "passed"
     },
@@ -1265,6 +1271,9 @@
       "status": "passed"
     },
     "iphone-se | crowdPush.spec.ts | stadium: direct push must use the pitch before the crowd": {
+      "status": "passed"
+    },
+    "iphone-se | editorWorkflow.spec.ts | editor preserves a rejected draft and separates save from confirmed publish": {
       "status": "passed"
     },
     "iphone-se | helpScreen.spec.ts | Help & rules illustrates Parallel Universes without overflowing the phone": {

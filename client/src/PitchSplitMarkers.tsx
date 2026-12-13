@@ -79,11 +79,13 @@ export function PitchSplitMarkers({ tree, orientation, acrossValues, downValues,
     window.addEventListener('resize', fit);
     window.addEventListener('scroll', fit, true);
     window.visualViewport?.addEventListener('resize', fit);
+    window.visualViewport?.addEventListener('scroll', fit);
     return () => {
       observer.disconnect();
       window.removeEventListener('resize', fit);
       window.removeEventListener('scroll', fit, true);
       window.visualViewport?.removeEventListener('resize', fit);
+      window.visualViewport?.removeEventListener('scroll', fit);
     };
   }, [activeOpenId]);
 
