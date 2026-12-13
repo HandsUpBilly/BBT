@@ -35,16 +35,16 @@ test('game tree switches universes without overlaying sibling boards', async ({ 
   await expect(cards.first().locator('.branch-chip__dice')).toBeVisible();
   await expect(current).toHaveCount(1);
   await expect(overlays).toHaveCount(0);
-  const original = await current.getAttribute('aria-label');
+  const original = await current.locator('.branch-chip__number').innerText();
   const other = page.locator('button.branch-chip:not([aria-current])').first();
-  const alternate = await other.getAttribute('aria-label');
+  const alternate = await other.locator('.branch-chip__number').innerText();
 
-  for (const label of [alternate, original]) {
-    const card = page.getByRole('button', { name: label!, exact: true });
+  for (const number of [alternate, original]) {
+    const card = page.locator('button.branch-chip[aria-label^="Universe ' + number + ':"]');
     await card.click();
     await expect(card).toHaveAttribute('aria-current', 'true');
     await expect(current).toHaveCount(1);
-    await expect(indicator).toContainText('universe ' + label!.split(':')[0].slice('Universe '.length) + ' (');
+    await expect(indicator).toContainText('universe ' + number + ' (');
     await expect(overlays).toHaveCount(0);
     expect(await hasHorizontalOverflow(page)).toBe(false);
   }
