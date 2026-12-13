@@ -334,6 +334,8 @@ test('Stadium block preview keeps outcome odds and actions reachable', async ({ 
   await expect(cards).toHaveCount(2);
   expect(await boxOf(page.locator('.pitch__grid'))).toEqual(boardBeforeComparison);
   if (await page.locator('.info-sheet').isVisible()) {
+    await sheet.locator('.info-sheet__tab').click();
+    await expect(cards.first().locator('.panel__stats')).toBeVisible();
     const stats = await Promise.all([0, 1].map(async index => {
       const card = cards.nth(index);
       const name = await boxOf(card.locator('.panel__name'));
