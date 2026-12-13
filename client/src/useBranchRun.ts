@@ -32,7 +32,6 @@ import {
   declarePass,
   declareFoul,
   chooseFoulTarget,
-  ghostPieces,
   isBlockPending,
   isRunComplete,
   runSummary,
@@ -59,7 +58,6 @@ export function useBranchRun(initialState: GameState) {
   const summary = useMemo(() => runSummary(run), [run]);
   const strip = useMemo(() => branchStrip(run), [run]);
   const tree = useMemo(() => branchTreeView(run), [run]);
-  const ghosts = useMemo(() => ghostPieces(run), [run]);
 
   /**
    * `useGameState`-shaped setter.
@@ -124,7 +122,6 @@ export function useBranchRun(initialState: GameState) {
     summary,
     strip,
     tree,
-    ghosts,
     complete: isRunComplete(run),
     hasSplit: Object.values(run.lines).some(line => line.split !== null),
     /** A block has been targeted and is waiting for splitOnBlock — see blockPending. */
