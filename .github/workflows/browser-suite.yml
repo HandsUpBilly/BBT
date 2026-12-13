@@ -105,7 +105,7 @@ jobs:
           test "$(find client/all-blob-reports -name '*.zip' | wc -l)" -eq 16
       - name: Merge reports
         working-directory: client
-        run: PLAYWRIGHT_JSON_OUTPUT_NAME=merged-results.json npx playwright merge-reports --reporter html,json ./all-blob-reports
+        run: PLAYWRIGHT_JSON_OUTPUT_NAME=merged-results.json npx playwright merge-reports --config playwright.full.config.ts --reporter html,json ./all-blob-reports
       - name: Enforce complete inventory and reviewed skips
         working-directory: client
         run: node ci/browser-inventory.mjs results merged-results.json
