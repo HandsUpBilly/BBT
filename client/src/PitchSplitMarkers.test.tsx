@@ -1,10 +1,14 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BranchTreeBlockView, BranchTreeStateView } from './branchRun';
 import { pitchSplitPoints, selectSplitDestination } from './pitchSplitPoints';
 import { PitchSplitMarkers } from './PitchSplitMarkers';
 
-afterEach(cleanup);
+beforeEach(() => vi.stubGlobal('ResizeObserver', class {
+  observe() {}
+  disconnect() {}
+}));
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 const makeState = (
   id: string, number: string, label: string, isViewed = false,

@@ -96,7 +96,7 @@ export const fullProjects: Projects = [
   {
     name: 'iphone-large',
     testIgnore: /playerComparison\.spec\.ts/,
-    use: { ...devices['iPhone 14'], viewport: { width: 430, height: 932 }, screen: { width: 430, height: 932 }, deviceScaleFactor: 3 },
+    use: { ...devices['iPhone 14'], viewport: { width: 430, height: 932 }, contextOptions: { screen: { width: 430, height: 932 } }, deviceScaleFactor: 3 },
   },
   {
     name: 'android-modern',

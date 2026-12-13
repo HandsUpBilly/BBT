@@ -1099,6 +1099,9 @@ body,
       "board   status"
       "board   sheet";
     column-gap: 6px;
+    row-gap: 3px;
+    height: 100dvh;
+    overflow: auto;
   }
 
   .app--game .hud { grid-area: hud; }
@@ -1108,6 +1111,8 @@ body,
 
   .app--game .info-sheet {
     grid-area: sheet;
+    /* Inspection must not resize the grid between pointer-down and click. */
+    contain: size;
     /* The column already bounds it; a viewport-relative cap here would fight
        the grid and leave the board short. */
     max-height: none;
