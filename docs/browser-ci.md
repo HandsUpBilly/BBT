@@ -65,7 +65,9 @@ Report upload runs even when result inventory validation fails.
 `deploy-preview-N--turn-16.netlify.app` or `staging--turn-16.netlify.app` HTTPS
 origins and requires a full expected commit SHA. The build emits `build-info.json`
 from Netlify's `COMMIT_REF`. A bounded wait rejects stale previews, failed builds
-and accidentally substituted deployments.
+and accidentally substituted deployments. Preview and staging contexts explicitly
+continue builds for workflow/documentation-only changes too, so their build-info
+commit can satisfy the exact-revision gate.
 
 Smoke covers Classic and Stadium login surfaces, asset loading, uncaught browser
 errors, published catalogue responses and anonymous denial of draft/history
