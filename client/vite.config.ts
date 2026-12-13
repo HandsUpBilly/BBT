@@ -33,7 +33,14 @@ const reloadOnRulesUpdate = (): Plugin => ({
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), reloadOnRulesUpdate()],
+  plugins: [react(), reloadOnRulesUpdate(), {
+    name: 'deployment-revision',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'build-info.json', source: JSON.stringify({
+        commit: process.env.COMMIT_REF ?? process.env.GITHUB_SHA ?? 'local',
+      }) });
+    },
+  }],
   define: {
     __BBT_IMAGE_CDN__: JSON.stringify(process.env.NETLIFY === 'true'),
     __BBT_VERSION__: JSON.stringify(

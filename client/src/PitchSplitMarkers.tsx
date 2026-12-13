@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { BlockOutcomeFace } from './types';
 import type { BranchTreeBlockView } from './branchRun';
 import { BlockFaceGraphic } from './BlockDiceGraphic';
@@ -54,6 +54,38 @@ export function PitchSplitMarkers({ tree, orientation, acrossValues, downValues,
     return () => {
       document.removeEventListener('pointerdown', dismiss);
       document.removeEventListener('keydown', escape);
+    };
+  }, [activeOpenId]);
+
+  useLayoutEffect(() => {
+    if (!activeOpenId) return;
+    const popover = layerRef.current?.querySelector<HTMLElement>('.pitch-split-point__popover');
+    if (!popover) return;
+    const fit = () => {
+      popover.style.translate = 'none';
+      const rect = popover.getBoundingClientRect();
+      const viewport = window.visualViewport;
+      const left = (viewport?.offsetLeft ?? 0) + 8;
+      const top = (viewport?.offsetTop ?? 0) + 8;
+      const right = left + (viewport?.width ?? window.innerWidth) - 16;
+      const bottom = top + (viewport?.height ?? window.innerHeight) - 16;
+      const x = Math.max(left - rect.left, Math.min(0, right - rect.right));
+      const y = Math.max(top - rect.top, Math.min(0, bottom - rect.bottom));
+      popover.style.translate = `${x}px ${y}px`;
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(popover);
+    window.addEventListener('resize', fit);
+    window.addEventListener('scroll', fit, true);
+    window.visualViewport?.addEventListener('resize', fit);
+    window.visualViewport?.addEventListener('scroll', fit);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', fit);
+      window.removeEventListener('scroll', fit, true);
+      window.visualViewport?.removeEventListener('resize', fit);
+      window.visualViewport?.removeEventListener('scroll', fit);
     };
   }, [activeOpenId]);
 
