@@ -87,7 +87,7 @@ test('keeps Parallel Universe selectors below the HUD and within the screen', as
   await expect.poll(() => blockDice.first().evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
 
   await page.getByRole('button', { name: /Progress|Play outcomes/i }).click();
-  await page.getByRole('button', { name: /show the universe strip/i }).click();
+  await page.getByRole('button', { name: /show game tree/i }).click();
   await page.locator('.branch-strip').getByRole('button', { name: 'Dismiss' }).click();
 
   const strip = page.locator('.branch-strip');

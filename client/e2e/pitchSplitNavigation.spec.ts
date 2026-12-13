@@ -24,7 +24,7 @@ test('game tree switches universes without overlaying sibling boards', async ({ 
   await page.locator('.block-split').waitFor({ state: 'visible', timeout: 30_000 });
   await page.locator('.block-split').getByRole('button', { name: 'Progress' }).click({ force: true });
 
-  const introContinue = page.getByRole('button', { name: 'Show the universe strip' });
+  const introContinue = page.getByRole('button', { name: 'Show game tree' });
   if (await introContinue.isVisible()) await introContinue.click();
   const dismiss = page.locator('.branch-strip').getByRole('button', { name: 'Dismiss' });
   if (await dismiss.isVisible()) await dismiss.click();

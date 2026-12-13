@@ -123,7 +123,7 @@ describe('BranchStrip game tree', () => {
       />,
     );
 
-    expect(screen.getByText('This is the universe strip')).toBeTruthy();
+    expect(screen.getByText('Your game tree')).toBeTruthy();
     expect(screen.getByText('Each card is a live board created by the Block.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
     expect(onDismissSpotlight).toHaveBeenCalledOnce();

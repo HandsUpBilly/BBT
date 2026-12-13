@@ -301,7 +301,7 @@ export function BranchStrip({
       {spotlight && (
         <aside className="branch-strip__introduction" aria-labelledby="universe-strip-introduction-title">
           <div>
-            <span className="branch-strip__introduction-kicker">{compact ? 'Game tree' : 'This is the universe strip'}</span>
+            <span className="branch-strip__introduction-kicker">{compact ? 'Game tree' : 'Your game tree'}</span>
             <strong id="universe-strip-introduction-title">{compact ? 'Each outcome has its own board.' : 'Each card is a live board created by the Block.'}</strong>
             <p>{compact ? 'Scoring opens the next universe. Use Return to revisit a scored board.'
               : 'Moves carry across linked boards. Scoring opens the next universe. Use Return to revisit a scored board.'}</p>
