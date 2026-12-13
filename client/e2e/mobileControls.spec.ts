@@ -169,8 +169,21 @@ test('keeps Parallel Universe selectors below the HUD and within the screen', as
   expect(await ghost.evaluate(element => getComputedStyle(element).position),
     'branch ghosts must overlay other square contents instead of joining the flex row').toBe('absolute');
 
-  const squareBox = await boxOf(ghost.locator('..'));
-  const ghostBox = await boxOf(ghost);
+  // Read both boxes in one layout frame. Focus/scroll can otherwise advance
+  // between two evaluate calls on short landscape viewports.
+  await expect.poll(() => ghost.evaluate(element => {
+    const square = element.parentElement!.getBoundingClientRect();
+    const token = element.getBoundingClientRect();
+    return Math.max(
+      Math.abs(token.width - square.width * .88),
+      Math.abs(token.left - square.left - square.width * .06),
+      Math.abs(token.top - square.top - square.height * .06),
+    );
+  }), { message: 'ghost geometry must settle on its own square after branch layout' }).toBeLessThan(.5);
+  const { squareBox, ghostBox } = await ghost.evaluate(element => ({
+    squareBox: element.parentElement!.getBoundingClientRect().toJSON(),
+    ghostBox: element.getBoundingClientRect().toJSON(),
+  }));
   expect(ghostBox.width, 'the ghost token should keep its full width').toBeCloseTo(squareBox.width * 0.88, 0);
   expect(ghostBox.left, 'the ghost should remain centred in its square')
     .toBeCloseTo(squareBox.left + squareBox.width * 0.06, 0);
