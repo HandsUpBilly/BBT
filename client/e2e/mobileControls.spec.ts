@@ -47,32 +47,25 @@ test('anchors every toolbar panel to the phone viewport', async ({ page }) => {
   await expectInsideViewport(page, '.action-log-menu__dropdown');
 });
 
-test('opens a compact action box beside the player and reveals complete stats', async ({ page }) => {
+test('docks actions outside the pitch and reveals complete stats on request', async ({ page }) => {
   const playerSquare = page.locator('.square[data-square="7F"]');
-  const playerBox = await boxOf(playerSquare);
-  await playerSquare.click();
+  await playerSquare.tap();
   const menu = page.locator('.piece-menu');
   await expect(menu).toBeVisible();
   const menuBox = await boxOf(menu);
   expect(menuBox.height, 'action selector should not consume most of the screen').toBeLessThanOrEqual(270);
-  const isBesidePlayer = menuBox.right <= playerBox.left
-    || menuBox.left >= playerBox.right
-    || menuBox.bottom <= playerBox.top
-    || menuBox.top >= playerBox.bottom;
-  expect(isBesidePlayer, 'action selector overlaps the clicked player').toBe(true);
-  const gap = Math.min(
-    Math.abs(menuBox.right - playerBox.left),
-    Math.abs(menuBox.left - playerBox.right),
-    Math.abs(menuBox.bottom - playerBox.top),
-    Math.abs(menuBox.top - playerBox.bottom),
-  );
-  expect(gap, 'action selector is not anchored beside the clicked player').toBeLessThanOrEqual(10);
+  const pitch = await boxOf(page.locator('.pitch-wrapper'));
+  const dock = await boxOf(page.locator('.action-dock'));
+  expect(menuBox.top >= pitch.bottom || menuBox.left >= pitch.right, 'action selector overlaps the pitch').toBe(true);
+  expect(menuBox.left).toBeGreaterThanOrEqual(dock.left);
+  expect(menuBox.right).toBeLessThanOrEqual(dock.right);
   await expectInsideViewport(page, '.piece-menu');
   await expect(menu.getByLabel(/stats/)).toContainText('PA');
   await expect(menu.getByLabel(/stats/)).toContainText('AV');
 
   await menu.locator('.piece-menu__item', { hasText: 'Move' }).click();
-  await menu.getByRole('button', { name: 'Confirm' }).click();
+  await menu.getByRole('button', { name: 'Start Move' }).click();
+  await page.locator('.info-sheet__tab').click();
   await expect(page.locator('.info-sheet')).toHaveClass(/info-sheet--open/);
   await expect(page.locator('.info-sheet__panel')).toBeVisible();
   await expect(page.locator('.info-sheet__panel .panel__stat-label')).toHaveText(['MA', 'ST', 'AG', 'PA', 'AV']);
@@ -83,10 +76,10 @@ test('keeps Parallel Universe selectors below the HUD and within the screen', as
   // Cedric has Block, so Both Down leaves a live "Down in place" universe.
   // Following up in the pushed universe then places Cedric on the square
   // where the alternate defender ghost remains — the overlap regression.
-  await page.locator('.square[data-square="7G"]').click();
+  await page.locator('.square[data-square="7G"]').tap();
   await page.locator('.piece-menu__item', { hasText: 'Block' }).click();
   await page.locator('.piece-menu__confirm').click();
-  await page.locator('.square[data-square="6G"]').click();
+  await page.locator('.square[data-square="6G"]').tap();
 
   const blockDice = page.getByRole('dialog').locator('.block-die-icon__face');
   await expect(page.locator('.block-split .block-die-icon')).toHaveCount(2);

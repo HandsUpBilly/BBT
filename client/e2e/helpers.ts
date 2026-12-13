@@ -76,7 +76,7 @@ export async function startGame(page: Page, playerName = 'E2E Tester'): Promise<
   // The pitch is the signal that the game screen has actually mounted.
   await page.locator('.pitch__grid .square').first().waitFor({ state: 'visible' });
 
-  await page.getByRole('button', { name: 'Dismiss drill objective' }).click();
+  await page.getByRole('button', { name: 'Skip coaching', exact: true }).click();
 }
 
 /**
@@ -103,8 +103,12 @@ export async function startScenario(
   await page.locator('.pitch__grid .square').first().waitFor({ state: 'visible' });
 
   // A standalone tutorial puzzle can also open with a drill objective.
-  const dismiss = page.getByRole('button', { name: 'Dismiss drill objective' });
+  const dismiss = page.getByRole('button', { name: 'Skip coaching', exact: true });
   if (await dismiss.isVisible()) await dismiss.click();
+  // Generic layout fixtures use the full-board view; coaching specs test the
+  // deliberate tutorial focus separately.
+  const fit = page.getByRole('button', { name: 'Fit pitch', exact: true });
+  if (await fit.isVisible()) await fit.click();
 }
 
 /**

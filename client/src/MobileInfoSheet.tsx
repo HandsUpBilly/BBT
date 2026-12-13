@@ -47,7 +47,7 @@ export function MobileInfoSheet({ piece, comparisonPiece, open, onToggle }: Prop
           <span>
             {comparisonPiece && piece
               ? `${piece.name} vs ${comparisonPiece.name}`
-              : piece ? `Stats: ${piece.name}` : 'Tap a player for stats'}
+              : piece ? `Stats: ${piece.name}` : 'Player details (inspection only)'}
           </span>
         </button>
       </div>

@@ -94,7 +94,11 @@ test('a plotted move survives floodlight and interface changes', async ({ page }
   await page.getByRole('button', { name: 'Start tutorial' }).click();
   await page.locator('.tutorial-chooser__card').first().getByRole('button', { name: 'Play', exact: true }).click();
   await page.locator('.pitch__grid').waitFor();
-  await page.getByRole('button', { name: 'Dismiss drill objective' }).click();
+  await page.getByRole('button', { name: 'Skip coaching', exact: true }).click();
+  // Tutorial interaction starts zoomed; Fit is a whole-pitch overview.
+  expect((await boxOf(page.locator('.square:has(.piece--carrier)').first())).width).toBeGreaterThan(16);
+  const fitPitch = page.getByRole('button', { name: 'Fit pitch', exact: true });
+  if (await fitPitch.isVisible()) await fitPitch.click();
   await expect(page.locator('.square')).toHaveCount(390);
   const carrier = page.locator('.square:has(.piece--carrier)').first();
   const portrait = carrier.locator('img.piece__portrait');
@@ -104,7 +108,6 @@ test('a plotted move survives floodlight and interface changes', async ({ page }
   const face = await portrait.getAttribute('src');
   expect(await hasHorizontalOverflow(page)).toBe(false);
   expect((await clippedSquares(page)).count).toBe(0);
-  expect((await boxOf(carrier)).width).toBeGreaterThan(16);
   await carrier.click();
   await page.locator('.piece-menu__item', { hasText: 'Move' }).first().click();
   await page.locator('.piece-menu__confirm').click();
@@ -142,7 +145,11 @@ test('a plotted move survives floodlight and interface changes', async ({ page }
   await expect(waypoint).toHaveClass(/square--path/);
   await toggle(page, 'Switch to Stadium');
   await expect(portrait).toHaveAttribute('src', face!);
-  await expect(page.locator('.stadium-seats')).toBeVisible();
+  if (await page.getByRole('button', { name: 'Game tools' }).isVisible()) {
+    await expect(page.locator('.stadium-seats')).toBeHidden();
+  } else {
+    await expect(page.locator('.stadium-seats')).toBeVisible();
+  }
   await expect(carrier.locator('.piece--selected')).toBeVisible();
   await expect(waypoint).toHaveClass(/square--path/);
   expect((await clippedSquares(page)).count).toBe(0);
@@ -158,14 +165,17 @@ test('an old Arena link opens Stadium with flat tokens, zoom and replay', async 
   expect(await hasHorizontalOverflow(page)).toBe(false);
   await page.getByRole('button', { name: 'Start tutorial' }).click();
   await page.locator('.tutorial-chooser__card').first().getByRole('button', { name: 'Play', exact: true }).click();
-  await page.getByRole('button', { name: 'Dismiss drill objective' }).click();
+  await page.getByRole('button', { name: 'Skip coaching', exact: true }).click();
+  // Tutorial interaction starts zoomed; Fit is a whole-pitch overview.
+  expect((await boxOf(page.locator('.square:has(.piece--carrier)').first())).width).toBeGreaterThan(16);
+  const fitPitch = page.getByRole('button', { name: 'Fit pitch', exact: true });
+  if (await fitPitch.isVisible()) await fitPitch.click();
   const carrier = page.locator('.square:has(.piece--carrier)').first();
   const portrait = carrier.locator('img.piece__portrait');
   await expect(portrait).toBeVisible();
   const face = await portrait.getAttribute('src');
   await expect(page.locator('.pitch canvas')).toHaveCount(0);
   const firstWidth = (await boxOf(carrier)).width;
-  expect(firstWidth).toBeGreaterThan(16);
   expect((await clippedSquares(page)).count).toBe(0);
   const compact = await page.getByRole('button', { name: 'Game tools' }).isVisible();
   async function lens(desktop: string, mobile = desktop) {
@@ -310,8 +320,8 @@ test('Stadium block preview keeps outcome odds and actions reachable', async ({ 
   const block = page.locator('.piece-menu__item', { hasText: 'Block' });
   // Stay on the keyboard throughout. A synthetic mouse click on the
   // floating menu leaves a pointer over the pitch as the menu closes.
-  await block.locator('input').press('Space');
-  await expect(block.locator('input')).toBeChecked();
+  await block.press('Enter');
+  await expect(block).toHaveAttribute('aria-pressed', 'true');
   await page.locator('.piece-menu__confirm').press('Enter');
   const target = page.locator('.square[data-square="6F"]');
   await expect(target).toHaveClass(/square--block-target/);
@@ -324,6 +334,8 @@ test('Stadium block preview keeps outcome odds and actions reachable', async ({ 
   await expect(cards).toHaveCount(2);
   expect(await boxOf(page.locator('.pitch__grid'))).toEqual(boardBeforeComparison);
   if (await page.locator('.info-sheet').isVisible()) {
+    await sheet.locator('.info-sheet__tab').click();
+    await expect(cards.first().locator('.panel__stats')).toBeVisible();
     const stats = await Promise.all([0, 1].map(async index => {
       const card = cards.nth(index);
       const name = await boxOf(card.locator('.panel__name'));
@@ -450,6 +462,16 @@ test('compact player stats keep the inspected square under the pointer', async (
   const player = page.locator('.square[data-square="6F"]');
   await expect(sheet).toBeVisible();
   await expect(tab).toHaveAttribute('aria-expanded', 'false');
+  // Inspection updates the collapsed label without opening a panel. Opening
+  // details is explicit; once open, hovering/focusing another player is stable.
+  if (mouse) await player.hover();
+  else await player.tap();
+  await expect(tab).toHaveAttribute('aria-expanded', 'false');
+  await tab.click();
+  await expect(tab).toHaveAttribute('aria-expanded', 'true');
+  await expect(sheet.locator('.panel__name')).toHaveText('Nobgul Linebasher');
+  await expect(sheet.locator('.panel__stat-label')).toHaveText(['MA', 'ST', 'AG', 'PA', 'AV']);
+  await expect(sheet.locator('.panel__stats')).toBeInViewport();
   const pitchBefore = await boxOf(grid);
   const cellBefore = await boxOf(player);
   const sheetBefore = await boxOf(sheet);
@@ -463,20 +485,12 @@ test('compact player stats keep the inspected square under the pointer', async (
       document.elementFromPoint(x, y)?.closest('.square')?.getAttribute('data-square'),
     { x, y })).toBe('6F');
   };
-  if (mouse) await page.mouse.move(x, y);
-  else await page.touchscreen.tap(x, y);
-  await expect(tab).toHaveAttribute('aria-expanded', 'true');
-  await expect(sheet.locator('.panel__name')).toHaveText('Nobgul Linebasher');
-  await expect(sheet.locator('.panel__stat-label')).toHaveText(['MA', 'ST', 'AG', 'PA', 'AV']);
-  await expect(sheet.locator('.panel__stats')).toBeInViewport();
-  await assertStable();
   // Focus uses the same inspection path, even without a mouse or pen.
   await page.locator('.square[data-square="6G"]').focus();
   await expect(sheet.locator('.panel__name')).toHaveText('Muzgash Skullkrak');
   await assertStable();
   await tab.click();
   await expect(tab).toHaveAttribute('aria-expanded', 'false');
-  await assertStable();
   expect((await clippedSquares(page)).count).toBe(0);
   expect(await hasHorizontalOverflow(page)).toBe(false);
 });

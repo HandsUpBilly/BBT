@@ -1,3 +1,5 @@
+import { createPortal } from 'react-dom';
+import { teamLabel } from './teamPresentation';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { PlayerPiece } from './types';
 import { placeMenuBesideAnchor } from './menuPosition';
@@ -18,11 +20,11 @@ interface Props {
   piece: PlayerPiece;
   anchor: MenuAnchor;
   actions: PieceMenuAction[];
-  // `moveFirst` reflects whether the "Move" checkbox was also checked.
-  // Pass/Hand Off use it to choose movement-first vs immediate targeting;
-  // Blitz always owns its target-first movement sequence.
+  // Transfer actions include movement without a second selection.
+  // Blitz keeps its target-first movement sequence.
   onAction: (key: string, moveFirst: boolean) => void;
   onDismiss: () => void;
+  dock?: HTMLElement | null;
 }
 
 const ACTIONS: PieceMenuAction[] = [
@@ -36,17 +38,13 @@ const ACTIONS: PieceMenuAction[] = [
 
 export { ACTIONS as DEFAULT_ACTIONS };
 
-// A piece may take exactly one of these actions per activation — checking
-// one unchecks the others. Move stays independent for Pass and Hand Off;
-// Blitz always permits movement after its target is chosen.
-const EXCLUSIVE_KEYS = ['pass', 'handoff', 'block', 'blitz', 'foul'];
-
-export function PieceMenu({ piece, anchor, actions, onAction, onDismiss }: Props) {
+export function PieceMenu({ piece, anchor, actions, onAction, onDismiss, dock }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [selected, setSelected] = useState<string | null>(null);
   const [position, setPosition] = useState({ left: anchor.right + 8, top: anchor.top });
 
   useLayoutEffect(() => {
+    if (dock) return;
     const placeMenu = () => {
       if (!ref.current) return;
       const rect = ref.current.getBoundingClientRect();
@@ -61,7 +59,7 @@ export function PieceMenu({ piece, anchor, actions, onAction, onDismiss }: Props
     placeMenu();
     window.addEventListener('resize', placeMenu);
     return () => window.removeEventListener('resize', placeMenu);
-  }, [anchor]);
+  }, [anchor, dock]);
 
   // Dismiss on outside press. pointerdown rather than mousedown so touch is
   // handled first-hand rather than via the synthesised mouse event, matching
@@ -89,46 +87,19 @@ export function PieceMenu({ piece, anchor, actions, onAction, onDismiss }: Props
     return () => document.removeEventListener('keydown', handler);
   }, [onDismiss]);
 
-  const toggle = (actionKey: string) => {
-    setSelected(prev => {
-      const next = new Set(prev);
-      if (next.has(actionKey)) {
-        next.delete(actionKey);
-      } else {
-        if (EXCLUSIVE_KEYS.includes(actionKey)) {
-          for (const exclusiveKey of EXCLUSIVE_KEYS) {
-            if (exclusiveKey !== actionKey) next.delete(exclusiveKey);
-          }
-        }
-        next.add(actionKey);
-      }
-      return next;
-    });
-  };
+  const chosenAction = selected;
+  const toggle = (actionKey: string) => setSelected(previous => previous === actionKey ? null : actionKey);
 
-  // Pass/Hand Off/Block/Blitz take priority over plain Move when selected.
-  const chosenAction = selected.has('foul') ? 'foul' : selected.has('pass')
-    ? 'pass'
-    : selected.has('handoff')
-      ? 'handoff'
-      : selected.has('blitz')
-        ? 'blitz'
-        : selected.has('block')
-          ? 'block'
-          : selected.has('move')
-            ? 'move'
-            : null;
-
-  return (
+  const menu = (
     <div
       ref={ref}
       className="piece-menu"
-      style={position}
+      style={dock ? undefined : position}
     >
       <div className="piece-menu__header">
         <span className="piece-menu__identity">
-          <strong>{piece.name}</strong>
-          <small>{piece.role ?? 'Lineman'}</small>
+          <strong>{teamLabel(piece.team)} · {piece.role ?? 'Lineman'}</strong>
+          <small>{piece.name}</small>
         </span>
         <span className="piece-menu__stats" aria-label={`${piece.name} stats`}>
           <span><b>MA</b> {piece.ma}</span>
@@ -139,42 +110,39 @@ export function PieceMenu({ piece, anchor, actions, onAction, onDismiss }: Props
         </span>
       </div>
       <div className="piece-menu__actions">
-        {actions.map(action => {
-          const isExclusiveLockedOut = EXCLUSIVE_KEYS.includes(action.key)
-            && !selected.has(action.key)
-            && EXCLUSIVE_KEYS.some(k => k !== action.key && selected.has(k));
-          const isDisabled = action.disabled || isExclusiveLockedOut;
+        {actions.filter(action => !dock || !action.locked).map(action => {
+          const isDisabled = action.disabled;
           return (
-            <label
+            <button
+              type="button"
+              disabled={isDisabled}
+              aria-pressed={selected === action.key}
+              onClick={() => toggle(action.key)}
               key={action.key}
               className={[
                 'piece-menu__item',
+                selected === action.key ? 'piece-menu__item--selected' : '',
                 action.emphasized ? 'piece-menu__item--emphasized' : '',
                 isDisabled ? 'piece-menu__item--disabled' : '',
               ].filter(Boolean).join(' ')}
             >
-              <input
-                type="checkbox"
-                className="piece-menu__checkbox"
-                checked={selected.has(action.key)}
-                disabled={isDisabled}
-                onChange={() => toggle(action.key)}
-              />
               <span>{action.label}</span>
               {action.locked && (
                 <span className="piece-menu__lock" aria-hidden="true" title="Not enabled for this puzzle">🔒</span>
               )}
-            </label>
+            </button>
           );
         })}
       </div>
+      {chosenAction === 'handoff' && <p className="piece-menu__hint">Move beside a standing teammate, finish your route, then select the highlighted receiver.</p>}
       <button
         className="piece-menu__confirm"
         disabled={!chosenAction}
-        onClick={() => { if (chosenAction) onAction(chosenAction, selected.has('move')); }}
+        onClick={() => { if (chosenAction) onAction(chosenAction, chosenAction === 'handoff' || chosenAction === 'pass' || chosenAction === 'move'); }}
       >
-        Confirm
+        {chosenAction ? `Start ${actions.find(action => action.key === chosenAction)?.label}` : 'Choose an action'}
       </button>
     </div>
   );
+  return dock ? createPortal(menu, dock) : menu;
 }
