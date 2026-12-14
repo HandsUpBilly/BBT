@@ -7,8 +7,8 @@ describe('SuccessChanceReadout', () => {
     const { container } = render(<SuccessChanceReadout probability={100} visible={false} />);
     const readout = container.firstElementChild;
 
-    expect(screen.getByText('Success chance')).toBeTruthy();
-    expect(screen.getByText('100%')).toBeTruthy();
+    expect(screen.getByText('Route chance')).toBeTruthy();
+    expect(screen.getByText('100.0%')).toBeTruthy();
     expect(readout?.classList.contains('hud__success--placeholder')).toBe(true);
     expect(readout?.getAttribute('aria-hidden')).toBe('true');
   });
@@ -17,7 +17,7 @@ describe('SuccessChanceReadout', () => {
     const { container } = render(<SuccessChanceReadout probability={42} visible />);
     const readout = container.firstElementChild;
 
-    expect(screen.getByText('42%').classList.contains('hud__prob-value--risky')).toBe(true);
+    expect(screen.getByText('42.0%').classList.contains('hud__prob-value--risky')).toBe(true);
     expect(readout?.classList.contains('hud__success--placeholder')).toBe(false);
     expect(readout?.getAttribute('aria-hidden')).toBe('false');
   });

@@ -87,7 +87,7 @@ test('keeps Parallel Universe selectors below the HUD and within the screen', as
   await expect.poll(() => blockDice.first().evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
 
   await page.getByRole('button', { name: /Progress|Play outcomes/i }).click();
-  await page.getByRole('button', { name: /show the universe strip/i }).click();
+  await page.getByRole('button', { name: /show game tree/i }).click();
   await page.locator('.branch-strip').getByRole('button', { name: 'Dismiss' }).click();
 
   const strip = page.locator('.branch-strip');
@@ -97,6 +97,7 @@ test('keeps Parallel Universe selectors below the HUD and within the screen', as
   await expect(page.locator('.hud .branch-strip')).toHaveCount(0);
   expect(await hasHorizontalOverflow(page)).toBe(false);
 
+  await strip.getByRole('button', { name: 'Game tree' }).click();
   const treeScroll = await strip.locator('.branch-tree-nav__scroll').evaluate(element => ({
     clientWidth: element.clientWidth,
     scrollWidth: element.scrollWidth,
@@ -154,6 +155,7 @@ test('keeps Parallel Universe selectors below the HUD and within the screen', as
     }
   }
 
+  await strip.getByRole('button', { name: 'Back to pitch' }).click();
   await page.locator('.square--push-target').first().click();
   await page.getByRole('button', { name: 'Follow Up' }).click();
 

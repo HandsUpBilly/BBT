@@ -1,6 +1,7 @@
 import type { KeyboardEvent } from 'react';
 import type { BranchTreeBlockView, BranchTreeStateView } from './branchRun';
 import { BLOCK_FACE_LABELS } from './blockDiceAssets';
+import { pct } from './scoreFormat';
 import './BranchTreeGraphic.css';
 
 const NODE_WIDTH = 174;
@@ -23,9 +24,6 @@ interface LayoutNode {
 }
 interface PendingState { state: BranchTreeStateView; parents: LayoutNode[]; }
 
-function pct(value: number): string {
-  return value > 0 && value < 0.005 ? '<1%' : `${Math.round(value * 100)}%`;
-}
 function shorten(value: string, length: number): string {
   return value.length > length ? `${value.slice(0, length - 1)}…` : value;
 }
@@ -92,7 +90,7 @@ export function BranchTreeGraphic({ tree, highlightedBranchId, onSelectBranches 
         key: `${column}:${key}`, x: MARGIN + NODE_WIDTH / 2 + column * (NODE_WIDTH + COLUMN_GAP), y: 0,
         // Preserve the fact that this is a merge even when its dice labels are long.
         title: merged ? `${shorten(rolls, 14)} — Merged` : rolls,
-        detail: merged ? `${states.length} merged · ${pct(weight)} weight · ${pct(value)} score` : `${stateLabel(status)} · ${pct(weight)} · V ${pct(states[0].value)}`,
+        detail: merged ? `${states.length} linked · ${pct(weight)} chance` : `${stateLabel(status)} · ${pct(weight)} chance`,
         description: merged ? `${rolls} merged in lockstep: ${states.length} outcomes, ${pct(weight)} combined chance, ${pct(value)} chance to score from here` : `${rolls}: ${states[0].path}; ${stateLabel(status)}; ${pct(weight)} chance`,
         kind: status, highlighted, selected, merged, selectableIds,
         selectLabel: `View ${merged ? 'merged outcomes' : 'outcome'}: ${rolls}`,

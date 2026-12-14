@@ -94,12 +94,17 @@ test.describe('two-player comparison', () => {
     await page.locator('.square[data-square="6F"]').hover();
     await expect(page.locator('.side-col--right .panel')).toHaveCount(2);
 
-    const rail = page.locator('.side-col--right');
+    // The fixed-width wrapper owns scrolling. The inner player column fills
+    // the width left after the scrollbar and grows with the cards.
+    const rail = page.locator('.desktop-sidebar');
     const fits = await rail.evaluate((el) => el.scrollHeight <= el.clientHeight + 1);
     const scrollable = await rail.evaluate((el) => getComputedStyle(el).overflowY);
     // Either it fits, or the rail scrolls — what it must never do is grow the
     // page or squeeze the board.
     expect(fits || scrollable === 'auto' || scrollable === 'scroll').toBe(true);
+    if (!fits) await rail.evaluate(el => { el.scrollTop = el.scrollHeight; });
+    await expect(rail.locator('.panel').last()).toBeInViewport({ ratio: 0.99 });
+    if (!fits) await rail.evaluate(el => { el.scrollTop = 0; });
 
     const boardAfter = await boxOf(page.locator('.pitch__grid'));
     expect(boardAfter.x, 'board x position unchanged').toBeCloseTo(boardBefore.x, 0);

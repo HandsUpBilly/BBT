@@ -14,10 +14,7 @@ export type RunOutcomeProps = {
   variant: 'failed-branch';
   remainingBranches: number;
   onConcede: () => void;
-} | {
-  variant: 'unfinished-branches';
-  remainingBranches: number;
-  onContinue: () => void;
+  objective?: 'touchdown' | 'crowd-surf' | 'injure-by-foul';
 };
 
 export function RunOutcomeDialog({ stadium, ...props }: RunOutcomeProps & { stadium?: ResultView }) {
@@ -69,43 +66,6 @@ function ClassicResult(props: RunOutcomeProps) {
     );
   }
 
-  if (props.variant === 'failed-branch') {
-    return (
-      <div className="modal-backdrop run-outcome-backdrop">
-        <section
-          ref={dialogRef}
-          className="modal run-outcome-dialog run-outcome-dialog--branches"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby={titleId}
-          aria-describedby={descriptionId}
-          tabIndex={-1}
-        >
-          <div className="run-outcome-dialog__branch-art" aria-hidden="true">
-            <img src={parallelUniversesArt} alt="" decoding="async" />
-          </div>
-          <div className="run-outcome-dialog__body">
-            <span className="run-outcome-dialog__kicker">One universe has stalled</span>
-            <h2 id={titleId}>This outcome cannot complete the objective</h2>
-            <p id={descriptionId}>
-              Give up this universe only. Its chance contributes zero to your score,
-              but successful outcomes in other universes still count.
-              {props.remainingBranches > 0
-                ? ` ${props.remainingBranches} other unresolved ${props.remainingBranches === 1 ? 'universe remains' : 'universes remain'}.`
-                : ' You can then review the completed run.'}
-            </p>
-            <div className="submit-modal__actions run-outcome-dialog__actions">
-              <button type="button" className="modal__roll-btn" onClick={props.onConcede}>
-                Give Up This Universe
-              </button>
-            </div>
-          </div>
-        </section>
-      </div>
-    );
-  }
-
-  const branchLabel = props.remainingBranches === 1 ? 'universe remains' : 'universes remain';
   return (
     <div className="modal-backdrop run-outcome-backdrop">
       <section
@@ -121,15 +81,18 @@ function ClassicResult(props: RunOutcomeProps) {
           <img src={parallelUniversesArt} alt="" decoding="async" />
         </div>
         <div className="run-outcome-dialog__body">
-          <span className="run-outcome-dialog__kicker">One universe secured</span>
-          <h2 id={titleId}>Objective reached, but the run is not finished</h2>
+          <span className="run-outcome-dialog__kicker">One universe has stalled</span>
+          <h2 id={titleId}>This outcome cannot complete the objective</h2>
           <p id={descriptionId}>
-            This branch scored. {props.remainingBranches} {branchLabel} unresolved,
-            and each still contributes to your final scoring chance.
+            Give up this universe only. Its chance contributes zero to your score,
+            but successful outcomes in other universes still count.
+            {props.remainingBranches > 0
+              ? ` ${props.remainingBranches} other unresolved ${props.remainingBranches === 1 ? 'universe remains' : 'universes remain'}.`
+              : ' You can then review the completed run.'}
           </p>
           <div className="submit-modal__actions run-outcome-dialog__actions">
-            <button type="button" className="modal__roll-btn" onClick={props.onContinue}>
-              Continue Remaining Branches
+            <button type="button" className="modal__roll-btn" onClick={props.onConcede}>
+              Give Up This Universe
             </button>
           </div>
         </div>

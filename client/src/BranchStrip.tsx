@@ -1,13 +1,18 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, useCallback, type ReactNode, type CSSProperties } from 'react';
 import type { BranchStripEntry, BranchTreeBlockView, BranchTreeStateView } from './branchRun';
 import { branchTreeStripGrid } from './branchTreeStrips';
 import { BlockFaceGraphic } from './BlockDiceGraphic';
 import { ConfirmDialog } from './ConfirmDialog';
+import { useModalFocus } from './useModalFocus';
+import type { ScoreNotice } from './runNavigation';
+import { pct, changeInPoints } from './scoreFormat';
 import './BranchStrip.css';
 
 interface Props {
   compact?: boolean;
-  collapsible?: boolean;
+  notice?: ScoreNotice;
+  onDismissNotice?: () => void;
+  review?: boolean;
   branches: BranchStripEntry[];
   tree: BranchTreeBlockView | null;
   /** Probability lost to blocks that put the attacker down. */
@@ -17,9 +22,9 @@ interface Props {
   spotlight?: boolean;
   onDismissSpotlight?: () => void;
   onSelect: (id: string) => void;
-  onReset: (id: string) => void;
-  onResetToBranchPoint: (id: string) => void;
-  onConcede: (id: string) => void;
+  onReset?: (id: string) => void;
+  onResetToBranchPoint?: (id: string) => void;
+  onConcede?: (id: string) => void;
 }
 
 const STATUS_LABEL: Record<BranchTreeStateView['status'], string> = {
@@ -34,9 +39,22 @@ const STATUS_LABEL: Record<BranchTreeStateView['status'], string> = {
 const BRANCH_TRACK_WIDTH = 328;
 const BRANCH_TRACK_GAP = 6;
 
-function pct(value: number): string {
-  if (value > 0 && value < 0.005) return '<1%';
-  return `${Math.round(value * 100)}%`;
+function TreeOverlay({ children, onClose }: { children: ReactNode; onClose: () => void }) {
+  const ref = useModalFocus<HTMLElement>(onClose);
+  useEffect(() => {
+    ref.current?.querySelector('[aria-current="true"]')?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
+  }, [ref]);
+  return (
+    <div className="modal-backdrop universe-overlay">
+      <section className="modal universe-map" role="dialog" aria-modal="true" aria-label="Game tree" tabIndex={-1} ref={ref}>
+        <div className="universe-map__heading">
+          <h2>Game tree</h2>
+          <button type="button" onClick={onClose}>Back to pitch</button>
+        </div>
+        {children}
+      </section>
+    </div>
+  );
 }
 
 /** A historical state is complete only when every ending universe below it scored. */
@@ -54,11 +72,13 @@ function descendantStateCount(state: BranchTreeStateView): number {
 }
 
 function StateCard({
-  state, onSelect, onReset, onRequestReset, onRequestConcede,
+  state, onSelect, onReset, onRequestReset, onRequestConcede, review, activeGroup,
 }: {
   state: BranchTreeStateView;
+  review: boolean;
+  activeGroup?: string;
   onSelect: (id: string) => void;
-  onReset: (id: string) => void;
+  onReset?: (id: string) => void;
   onRequestReset: (state: BranchTreeStateView) => void;
   onRequestConcede: (state: BranchTreeStateView) => void;
 }) {
@@ -66,12 +86,16 @@ function StateCard({
   const descendantsScored = state.status === 'continued'
     && state.nextBlock !== undefined
     && allDescendantsScored(state.nextBlock);
-  const statusLabel = descendantsScored ? 'All branches scored' : STATUS_LABEL[state.status];
+  const linked = state.status === 'authoring' && !state.isViewed && activeGroup && activeGroup === state.lockstepId;
+  const statusLabel = descendantsScored ? 'All branches scored'
+    : state.status !== 'authoring' ? STATUS_LABEL[state.status]
+    : state.isViewed ? 'Playing' : linked ? 'Linked' : 'Open';
   const classes = [
     'branch-chip',
     `branch-chip--${state.status}`,
     descendantsScored ? 'branch-chip--complete' : '',
     state.isViewed ? 'branch-chip--viewed' : '',
+    linked ? 'branch-chip--linked' : '',
     !state.isSelectable ? 'branch-chip--historical' : '',
   ].filter(Boolean).join(' ');
   const label = `Universe ${state.number}: ${state.path}; ${pct(state.weight)}; ${statusLabel}`;
@@ -92,7 +116,7 @@ function StateCard({
       )}
       <span className="branch-chip__number" aria-hidden="true">{state.number}</span>
       <span className="branch-chip__weight">{pct(state.weight)}</span>
-      <span className="branch-chip__status">{statusLabel}</span>
+      <span className="branch-chip__status">{state.status === 'scored' && '✓ '}{statusLabel}</span>
     </>
   );
 
@@ -111,18 +135,18 @@ function StateCard({
       ) : (
         <div className={classes} aria-label={label}>{content}</div>
       )}
-      {state.isSelectable && state.canResetActivation && (
+      {!review && state.isSelectable && state.canResetActivation && (
         <button
           type="button"
           className="branch-chip__reset"
           title={`Reset the partial move in Universe ${state.number}`}
           aria-label={`Reset partial move in Universe ${state.number}`}
-          onClick={() => onReset(state.id)}
+          onClick={() => onReset?.(state.id)}
         >
           Reset move
         </button>
       )}
-      {state.canResetBranchPoint && (
+      {!review && state.canResetBranchPoint && (
         <button
           type="button"
           className="branch-chip__rewind"
@@ -133,7 +157,7 @@ function StateCard({
           <span aria-hidden="true">↺</span>
         </button>
       )}
-      {state.isSelectable && state.status !== 'scored' && state.status !== 'conceded' && (
+      {!review && state.isSelectable && state.status !== 'scored' && state.status !== 'conceded' && (
         <button
           type="button"
           className="branch-chip__concede"
@@ -207,37 +231,39 @@ function BlockMatchup({ block }: { block: BranchTreeBlockView }) {
 
 /** One block depth per row, with each Block's immediate outcomes kept compact. */
 export function BranchStrip({
-  branches, tree, deadWeight, score, spotlight = false, compact = false, collapsible = false,
-  onDismissSpotlight,
+  branches, tree, deadWeight, score, spotlight = false, compact = false,
+  onDismissSpotlight, notice, onDismissNotice, review = false,
   onSelect, onReset, onResetToBranchPoint, onConcede,
 }: Props) {
-  const [expanded, setExpanded] = useState(collapsible);
+  const [expanded, setExpanded] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
-  const sectionRef = useRef<HTMLElement>(null);
+  const close = useCallback(() => {
+    setExpanded(false);
+    if (spotlight) onDismissSpotlight?.();
+    toggleRef.current?.focus({ preventScroll: true });
+  }, [spotlight, onDismissSpotlight]);
   const [hideNeedsAttention, setHideNeedsAttention] = useState(false);
   const [collapseCompleted, setCollapseCompleted] = useState(false);
   const [pendingConcede, setPendingConcede] = useState<BranchTreeStateView | null>(null);
   const [pendingReset, setPendingReset] = useState<BranchTreeStateView | null>(null);
 
-  useEffect(() => {
-    if (spotlight) sectionRef.current?.scrollIntoView?.({ block: 'nearest' });
-  }, [spotlight]);
-
-  if (branches.length <= 1) return null;
+  if (!branches.length || !tree) return null;
 
   const needsAttention = branches.filter(branch => branch.status === 'needs-attention');
   const completed = branches.filter(branch => branch.status === 'scored');
   const unresolved = branches.filter(branch => branch.status === 'authoring' || branch.status === 'needs-attention');
   const current = branches.find(branch => branch.isViewed);
-  const open = (!compact && !collapsible) || expanded || spotlight;
+  const open = review || expanded || spotlight;
+  const scored = notice && completed.find(branch => branch.id === notice.id);
+  const attention = needsAttention[0];
+  const linked = unresolved.filter(b => !b.isViewed && b.lockstepId && b.lockstepId === current?.lockstepId);
   const currentIndex = branches.findIndex(branch => branch.isViewed);
-  const next = (compact || collapsible) && [...branches.slice(currentIndex + 1), ...branches.slice(0, currentIndex)]
+  const next = [...branches.slice(currentIndex + 1), ...branches.slice(0, currentIndex)]
     .find(branch => !branch.isViewed && (branch.status === 'authoring' || branch.status === 'needs-attention'));
 
   function chooseBoard(id: string) {
-    if (compact) {
-      setExpanded(false);
-      toggleRef.current?.focus({ preventScroll: true });
+    if (!review) {
+      close();
     }
     onSelect(id);
   }
@@ -270,59 +296,41 @@ export function BranchStrip({
     setCollapseCompleted(willCollapse);
   }
 
-  return (
+  const content = (
     <>
-      <section ref={sectionRef} className={`branch-strip${spotlight ? ' branch-strip--spotlight' : ''}`} aria-label="Parallel Universes">
       {spotlight && (
         <aside className="branch-strip__introduction" aria-labelledby="universe-strip-introduction-title">
           <div>
-            <span className="branch-strip__introduction-kicker">{compact ? 'Game tree' : 'This is the universe strip'}</span>
+            <span className="branch-strip__introduction-kicker">{compact ? 'Game tree' : 'Your game tree'}</span>
             <strong id="universe-strip-introduction-title">{compact ? 'Each outcome has its own board.' : 'Each card is a live board created by the Block.'}</strong>
-            <p>{compact ? 'Tap Next to play another open universe. Each one contributes to your score.'
-              : 'Select every unfinished universe and complete the objective there. Each card keeps its share of the total scoring chance.'}</p>
+            <p>{compact ? 'Scoring opens the next universe. Use Return to revisit a scored board.'
+              : 'Moves carry across linked boards. Scoring opens the next universe. Use Return to revisit a scored board.'}</p>
           </div>
           {onDismissSpotlight && (
             <button type="button" onClick={onDismissSpotlight}>Dismiss</button>
           )}
         </aside>
       )}
-      {(compact || collapsible) && (
-        <div className="universe-switch">
-          <button type="button" ref={toggleRef} aria-expanded={open} onClick={() => {
-            if (spotlight) onDismissSpotlight?.();
-            setExpanded(!open);
-          }}>
-            {collapsible ? (open ? 'Collapse game tree' : 'Expand game tree') : (open ? 'Hide tree' : 'Game tree')} <span aria-hidden="true">{open ? '▴' : '▾'}</span>
-          </button>
-          <div aria-live="polite" aria-atomic="true">
-            <strong>Universe {current?.number}</strong>
-            <span>{pct(score)} score · {unresolved.length} open</span>
-          </div>
-          {next && <button type="button" aria-label={'Next open universe ' + next.number}
-            onClick={() => chooseBoard(next.id)}>Next {next.number} →</button>}
-        </div>
-      )}
-      {open && <>
       <header className="branch-strip__header">
         <span className="branch-strip__score">
-          Scoring chance <strong>{pct(score)}</strong>
+          Overall score <strong>{pct(score)}</strong>
         </span>
         {deadWeight > 0 && (
           <span className="branch-strip__dead" title="Blocks that put your own player down end the drive">
-            {pct(deadWeight)} already lost
+            {pct(deadWeight)} turnovers
           </span>
         )}
         {needsAttention.length > 0 && (
           <span className="branch-strip__alert" role="status">
-            {needsAttention.length} universe{needsAttention.length === 1 ? '' : 's'} unresolved
+            {needsAttention.length} {needsAttention.length === 1 ? 'needs' : 'need'} a plan
           </span>
         )}
       </header>
 
       <div className="branch-tree-nav__toolbar">
-        {!compact && <strong>Game tree</strong>}
+        <span>Cards show universe chance. Select a card to {review ? 'replay the route' : 'view its board'}.</span>
         <div className="branch-tree-nav__filters">
-          {completed.length > 0 && (
+          {!review && completed.length > 0 && (
             <button
               type="button"
               className="branch-tree-nav__filter"
@@ -385,6 +393,8 @@ export function BranchStrip({
                         >
                           <StateCard
                             state={statePlacement.state}
+                            activeGroup={current?.status === 'authoring' ? current.lockstepId : undefined}
+                            review={review}
                             onSelect={chooseBoard}
                             onReset={onReset}
                             onRequestReset={setPendingReset}
@@ -407,7 +417,7 @@ export function BranchStrip({
         )}
       </div>
 
-      {(!compact && current || unresolved.length > 0) && (
+      {!review && (!compact && current || unresolved.length > 0) && (
         <p className="branch-strip__hint">
           {!compact && current && (
             <strong aria-live="polite" aria-atomic="true">
@@ -417,7 +427,50 @@ export function BranchStrip({
           {unresolved.length > 0 && ' Resolve every universe. Score or give it up.'}
         </p>
       )}
-      </>}
+    </>
+  );
+
+  if (review) return <section className="universe-review">{content}</section>;
+
+  return (
+    <>
+      <section className="branch-strip" aria-label="Parallel Universes">
+        <div className="universe-switch">
+          <button type="button" ref={toggleRef} aria-expanded={open} aria-haspopup="dialog"
+            onClick={() => setExpanded(true)}>Game tree</button>
+          <div className="universe-current" aria-live="polite" aria-atomic="true" title="Universe chance includes the rolls to reach this board.">
+            <strong>Universe {current?.number}</strong>
+            <span>{current?.status === 'scored' ? 'Scored' : current?.status === 'conceded' ? 'Given up'
+              : current?.label} · {pct(current?.weight ?? 0)}</span>
+          </div>
+          <div className="universe-progress" title="Overall score from completed universes. Open universes can improve it.">
+            <b>{completed.length || !unresolved.length ? pct(score) + ' overall' : 'No score yet'}</b>
+            <span>{needsAttention.length ? needsAttention.length + (needsAttention.length === 1 ? ' needs a plan' : ' need a plan') : completed.length + ' scored'} · {unresolved.length} open</span>
+          </div>
+          <div className="universe-update" role="status" aria-atomic="true">
+            {scored && notice ? (
+              <>
+                <span title={`Overall score changed from ${pct(notice.before)} to ${pct(notice.after)}. Changes are in percentage points.`}>
+                  {notice.count > 1 ? notice.count + ' scored' : 'Universe ' + scored.number + ' scored'} · {changeInPoints(notice.after, notice.before)}
+                </span>
+                {!scored.isViewed && <button type="button" onClick={() => chooseBoard(scored.id)}>Return to {scored.number}</button>}
+                <button type="button" aria-label="Dismiss score update" onClick={onDismissNotice}>×</button>
+              </>
+            ) : attention ? (
+              <button type="button" onClick={() => chooseBoard(attention.id)}>
+                {attention.number} needs a plan · {attention.attentionReason ?? 'Choose a route.'}
+              </button>
+            ) : linked.length > 0 ? (
+              <span>{linked.length + 1} linked universes · Moves carry across while the rolls match.</span>
+            ) : <span>{current?.status === 'scored' || current?.status === 'conceded'
+              ? 'Reviewing board' : 'Playing this universe only'}</span>}
+          </div>
+          {next && <button type="button" className="universe-next" aria-label={'Next open universe ' + next.number}
+            onClick={() => chooseBoard(next.id)}>Next {next.number} →</button>}
+        </div>
+        {open && !pendingConcede && !pendingReset && (
+          <TreeOverlay onClose={close}>{content}</TreeOverlay>
+        )}
       </section>
       {pendingConcede && (
         <ConfirmDialog
@@ -427,8 +480,9 @@ export function BranchStrip({
           destructive
           onCancel={() => setPendingConcede(null)}
           onConfirm={() => {
-            onConcede(pendingConcede.id);
+            onConcede?.(pendingConcede.id);
             setPendingConcede(null);
+            close();
           }}
         />
       )}
@@ -442,8 +496,9 @@ export function BranchStrip({
           destructive
           onCancel={() => setPendingReset(null)}
           onConfirm={() => {
-            onResetToBranchPoint(pendingReset.id);
+            onResetToBranchPoint?.(pendingReset.id);
             setPendingReset(null);
+            close();
           }}
         />
       )}

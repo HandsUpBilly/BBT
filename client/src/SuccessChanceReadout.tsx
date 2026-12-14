@@ -9,9 +9,9 @@ export function SuccessChanceReadout({ probability, visible }: Props) {
       className={`hud__success${visible ? '' : ' hud__success--placeholder'}`}
       aria-hidden={!visible}
     >
-      <span className="hud__prob-label">Success chance</span>
+      <span className="hud__prob-label">Route chance</span>
       <span className={`hud__prob-value ${probability < 50 ? 'hud__prob-value--risky' : ''}`}>
-        {probability}%
+        {probability.toFixed(1)}%
       </span>
     </span>
   );

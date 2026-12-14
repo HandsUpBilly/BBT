@@ -31,9 +31,9 @@ export function ParallelUniversesIntroDialog({ concept, state, stadiumBranches, 
               </li>
             ))}
           </ul>
-          <p className="tutorial-guide__copy">Moves carry across boards until one needs extra rolls or a different route. Use the strip to switch boards.</p>
+          <p className="tutorial-guide__copy">Moves carry across boards until one needs extra rolls or a different route. After scoring, you move to the next open universe. Use Return to revisit the scored board.</p>
           <div className="tutorial-guide__actions">
-            <button type="button" className="modal__roll-btn" onClick={onContinue}>Show the universe strip</button>
+            <button type="button" className="modal__roll-btn" onClick={onContinue}>Show game tree</button>
           </div>
         </section>
       </div>
@@ -48,7 +48,7 @@ export function ParallelUniversesIntroDialog({ concept, state, stadiumBranches, 
         <p className="tutorial-guide__copy">{concept.explanation}</p>
         <p className="tutorial-guide__copy"><strong>What happens now:</strong> {concept.suggestion}</p>
         <div className="tutorial-guide__actions">
-          <button type="button" className="modal__roll-btn" onClick={onContinue}>Show the universe strip</button>
+          <button type="button" className="modal__roll-btn" onClick={onContinue}>Show game tree</button>
         </div>
       </section>
     </div>

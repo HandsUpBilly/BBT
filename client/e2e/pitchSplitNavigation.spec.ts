@@ -27,7 +27,7 @@ test('game tree switches universes without overlaying sibling boards', async ({ 
   await page.locator('.block-split').waitFor({ state: 'visible', timeout: 30_000 });
   await page.locator('.block-split').getByRole('button', { name: 'Progress' }).click({ force: true });
 
-  const introContinue = page.getByRole('button', { name: 'Show the universe strip' });
+  const introContinue = page.getByRole('button', { name: 'Show game tree' });
   if (await introContinue.isVisible()) await introContinue.click();
   const dismiss = page.locator('.branch-strip').getByRole('button', { name: 'Dismiss' });
   if (await dismiss.isVisible()) await dismiss.click();
@@ -39,7 +39,13 @@ test('game tree switches universes without overlaying sibling boards', async ({ 
   const cards = page.locator('button.branch-chip');
   const current = page.locator('button.branch-chip[aria-current="true"]');
   const overlays = page.locator('.pitch-splits, .pitch-split-point__trigger, .piece--branch-ghost, .square--branch-ghost, .square__branch-flag, .square[aria-label*="other universes"]');
-  const indicator = page.locator('.branch-strip__hint strong');
+  const indicator = page.locator('.universe-current strong');
+  const open = page.getByRole('button', { name: 'Game tree' });
+  const pitch = page.locator('.pitch__grid');
+  const baseline = await pitch.boundingBox();
+  await open.click();
+  await expect(page.getByRole('dialog', { name: 'Game tree' })).toBeVisible();
+  expect(await pitch.boundingBox()).toEqual(baseline);
   await expect(cards.nth(1)).toBeVisible();
   await expect(cards.first().locator('.branch-chip__dice')).toBeVisible();
   await expect(current).toHaveCount(1);
@@ -57,9 +63,12 @@ test('game tree switches universes without overlaying sibling boards', async ({ 
   for (const number of [alternate, original]) {
     const card = page.locator('button.branch-chip[aria-label^="Universe ' + number + ':"]');
     await card.click();
+    await expect(open).toHaveAttribute('aria-expanded', 'false');
+    await expect(indicator).toHaveText('Universe ' + number);
+    expect(await pitch.boundingBox()).toEqual(baseline);
+    await open.click();
     await expect(card).toHaveAttribute('aria-current', 'true');
     await expect(current).toHaveCount(1);
-    await expect(indicator).toContainText('universe ' + number + ' (');
     await expect(overlays).toHaveCount(0);
     if (number === original) await expect.poll(board).toEqual(originalBoard);
     else await expect.poll(board).not.toEqual(originalBoard);
@@ -73,10 +82,10 @@ test('game tree switches universes without overlaying sibling boards', async ({ 
       }
     };
     await stable();
-    await page.getByRole('button', { name: 'Collapse game tree', exact: true }).click();
+    await page.getByRole('button', { name: 'Back to pitch' }).click();
     await expect(page.locator('.universe-switch')).toContainText('Universe');
     await stable();
-    await page.getByRole('button', { name: 'Expand game tree', exact: true }).click();
+    await open.click();
     await stable();
     // Stress the real rendered tree's containment with many additional rows.
     // This checks layout growth, not rules-engine branching semantics.
@@ -91,4 +100,7 @@ test('game tree switches universes without overlaying sibling boards', async ({ 
     await stable();
     expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1)).toBe(true);
   }
+
+  await page.keyboard.press('Escape');
+  await expect(open).toBeFocused();
 });

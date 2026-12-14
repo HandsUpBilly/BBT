@@ -147,6 +147,8 @@ test.describe('touch: plot before commit', () => {
     await endpoint.tap();
     await endpoint.tap();
     await expect(page.locator('.move-decision__prob')).toBeVisible();
-    await expect(page.locator('.move-decision__prob')).toHaveText(/^\d{1,3}%$/);
+    const odds = await page.locator('.move-decision__prob').innerText();
+    expect(odds).toMatch(/^\d{1,2}(?:\.\d)?%$/);
+    await expect(page.locator('.hud__prob-value')).toHaveText(parseFloat(odds).toFixed(1) + '%');
   });
 });

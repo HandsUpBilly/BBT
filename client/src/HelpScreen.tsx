@@ -100,12 +100,12 @@ function UniverseTreePicture() {
 function BranchStripPicture() {
   return (
     <figure className="help-screen__figure">
-      <div className="help-screen__strip-picture" role="img" aria-label="Three universe cards in a branch strip, with universe 1 selected and universe 2 waiting for lockstep actions">
-        <div className="help-screen__strip-card help-screen__strip-card--selected"><strong>1</strong><span>Pushed + Down</span><small>Viewed</small></div>
-        <div className="help-screen__strip-card"><strong>2</strong><span>Down in place</span><small>Waiting</small></div>
-        <div className="help-screen__strip-card"><strong>3</strong><span>Pushed</span><small>Waiting</small></div>
+      <div className="help-screen__strip-picture" role="img" aria-label="Three universe cards in the game tree, with universe 1 selected and universe 2 following its moves">
+        <div className="help-screen__strip-card help-screen__strip-card--selected"><strong>1</strong><span>Pushed + Down</span><small>Playing</small></div>
+        <div className="help-screen__strip-card"><strong>2</strong><span>Down in place</span><small>Linked</small></div>
+        <div className="help-screen__strip-card"><strong>3</strong><span>Pushed</span><small>Needs a plan</small></div>
       </div>
-      <figcaption>Select a strip to view it. Reset move clears inherited movement. Reset branch returns to the fork after confirmation.</figcaption>
+      <figcaption>Select a card to switch boards. The gold outline shows the route you are viewing.</figcaption>
     </figure>
   );
 }
@@ -134,7 +134,7 @@ function LockstepPicture() {
         <rect x="355" y="89" width="104" height="62" rx="9" fill="none" stroke="#d9854e" strokeWidth="4" strokeDasharray="7 5" />
         <text x="259" y="232" className="help-screen__svg-label" textAnchor="middle">COPIED UNTIL THE BOARD CHANGES</text>
       </svg>
-      <figcaption>Lockstep copies a shared plan while it stays legal and needs the same dice. A branch stops before entering a square that would create a different forced dodge next.</figcaption>
+      <figcaption>Linked universes follow your moves until a move becomes illegal or needs different rolls. The board that needs a new plan pauses.</figcaption>
     </figure>
   );
 }
@@ -178,7 +178,7 @@ export function HelpScreen({ onBack }: Props) {
             <div>
               <p className="help-screen__kicker">One puzzle. One turn.</p>
               <h2>Find the strongest sequence</h2>
-              <p>{OBJECTIVE_GUIDANCE} Activate each player at most once. Every roll you commit multiplies the objective chance shown in the HUD.</p>
+              <p>{OBJECTIVE_GUIDANCE} Activate each player at most once. Route chance includes the rolls you have committed and the path you are previewing.</p>
             </div>
             <DecisionPicture />
           </div>
@@ -219,24 +219,24 @@ export function HelpScreen({ onBack }: Props) {
           <div className="help-screen__universe-title">
             <p className="help-screen__kicker">Every block result is played</p>
             <h2>Parallel Universes</h2>
-            <p>A block does not choose one die result. It creates a live universe for every distinct outcome, and your score is the combined chance of the universes that still reach the end zone.</p>
+            <p>A block opens a board for each distinct playable outcome. Each card shows the chance of reaching that board. Your overall score adds up the chances of all the routes that achieve the objective.</p>
           </div>
           <UniverseTreePicture />
           <div className="help-screen__explain-grid">
             <section>
-              <h3>Branch strips</h3>
+              <h3>Game tree</h3>
               <BranchStripPicture />
-              <p>The first split is numbered <strong>1, 2, 3...</strong>. If universe 1 later splits, its children are <strong>1.1, 1.2...</strong>. The selected strip controls which board you are viewing.</p>
+              <p>The first split is numbered <strong>1, 2, 3...</strong>. If universe 1 later splits, its children are <strong>1.1, 1.2...</strong>. You move to the next open universe automatically after scoring. Use <strong>Return</strong> to revisit the board you just scored on.</p>
             </section>
             <section>
-              <h3>Lockstep</h3>
+              <h3>Linked moves</h3>
               <LockstepPicture />
-              <p>Actions before a split are shared history. After a split, a safe action is copied to matching universes so you do not repeat identical work. Copying stops where positions, legality, or risk diverge.</p>
+              <p>Choose <strong>Next</strong> to move between unfinished boards. The results screen opens when every universe has scored or been given up. Select a card there to replay it.</p>
             </section>
           </div>
           <aside className="help-screen__callout">
             <strong>Keep every line alive when you can.</strong>
-            <span>Reset branch returns one universe to its fork and removes its later children after confirmation. Give up permanently removes that branch's probability.</span>
+            <span>Reset branch returns one universe to its fork and removes its later children after confirmation. Giving up a universe adds zero to your score. Other scoring routes still count.</span>
           </aside>
         </article>
       )}

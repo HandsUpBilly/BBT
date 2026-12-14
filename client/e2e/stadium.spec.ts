@@ -196,7 +196,7 @@ test('an old Arena link opens Stadium with flat tokens, zoom and replay', async 
   await page.locator('.piece-menu__item', { hasText: 'Move' }).first().click();
   await page.locator('.piece-menu__confirm').click();
   const waypoint = page.locator('[data-square="5H"]');
-  if (compact) {
+  if (!(await canHover(page))) {
     await waypoint.tap();
     await waypoint.tap();
   } else {
@@ -239,6 +239,8 @@ test('an old Arena link opens Stadium with flat tokens, zoom and replay', async 
     await dismissHint();
   }
   await page.getByRole('button',{name:'Confirm Move', exact:true}).click();
+  await expect(page.getByText('Overall score', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Replay', exact: true }).click();
   const replay = page.getByRole('region',{name:'Review your play'});
   await expect(replay).toBeVisible();
   await expect(page.locator('.stadium-finish img')).toHaveAttribute('src', face!);
@@ -284,29 +286,31 @@ test('the scored universe card keeps its next action aligned, visible and focuse
     const fixture = '/src/test/stadiumResultFixture.tsx';
     await import(fixture);
   });
-  const result = page.getByRole('dialog', { name: 'Universe 1.1 scored' });
-  const play = result.getByRole('button', { name: 'Play universe 1.2' });
-  await expect(play).toBeFocused();
-  await expect(result.locator('.block-die-icon__art')).toBeVisible();
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Escape');
-  await expect(play).toBeFocused();
+  const score = page.getByRole('button', { name: 'Score this route' });
+  const current = page.locator('.universe-current strong');
+  await expect(current).toHaveText('Universe 1');
+  const before = await boxOf(page.locator('.branch-strip'));
+  await score.click();
+  await expect(current).toHaveText('Universe 2');
+  const back = page.getByRole('button', { name: 'Return to 1' });
+  await expect(back).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  expect((await boxOf(page.locator('.branch-strip'))).height).toBe(before.height);
   for (const size of [page.viewportSize()!, { width: 320, height: 568 }, { width: 568, height: 320 }]) {
     await page.setViewportSize(size);
-    const card = await boxOf(result);
-    const button = await boxOf(play);
-    const row = await boxOf(result.locator('.universe-outcome'));
-    expect(card.width).toBeLessThanOrEqual(441);
-    expect(card.top).toBeGreaterThanOrEqual(0);
-    expect(card.bottom).toBeLessThanOrEqual(size.height + 1);
-    expect(Math.abs(row.left - button.left)).toBeLessThan(2);
-    expect(Math.abs(row.right - button.right)).toBeLessThan(2);
-    expect(button.height).toBeGreaterThanOrEqual(44);
-    expect(button.bottom).toBeLessThanOrEqual(card.bottom);
-    expect(await result.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    await expect(back).toBeInViewport({ ratio: .99 });
+    await expect(page.getByRole('status').filter({ hasText: 'scored' })).toContainText('Universe 1 scored');
+    expect(await hasHorizontalOverflow(page)).toBe(false);
   }
-  await play.click();
-  await expect(result).toHaveCount(0);
+  await back.click();
+  await expect(current).toHaveText('Universe 1');
+  await expect(page.getByRole('button', { name: 'Game tree' })).toBeFocused();
+  await page.getByRole('button', { name: 'Next open universe 2' }).click();
+  await expect(current).toHaveText('Universe 2');
+  await page.getByRole('button', { name: 'Dismiss score update' }).click();
+  await expect(back).toHaveCount(0);
+  await score.click();
+  await expect(page.getByRole('dialog', { name: 'Touchdown!' })).toBeVisible();
 });
 
 test('Stadium block preview keeps outcome odds and actions reachable', async ({ page }) => {
@@ -422,7 +426,7 @@ test('Stadium block preview keeps outcome odds and actions reachable', async ({ 
   await expect(list.locator('.branch-strip-row')).toHaveCount(2);
   expect(await list.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   await expect(list.locator('button.branch-chip[aria-current="true"]')).toHaveCount(1);
-  await tree.click();
+  await page.getByRole('button', { name: 'Back to pitch' }).click();
   await expect(list).toHaveCount(0);
   const touch = await isTouch(page);
   const original = await boxOf(grid);
