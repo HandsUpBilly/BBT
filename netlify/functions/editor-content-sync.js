@@ -77,9 +77,6 @@ export default async function handler(req) {
   const token = process.env.GITHUB_CONTENT_SYNC_TOKEN;
   const catalog = await loadContent(editorStore());
   const status = contentVersions(catalog);
-  if (req.method === 'GET' && new URL(req.url).searchParams.get('preview') !== '1') {
-    return json(200, { configured: Boolean(token), ...status });
-  }
   if (!token) return json(503, { errors: [
     'Configure GITHUB_CONTENT_SYNC_TOKEN (Contents and Pull requests: read/write) on the Netlify site.',
   ] });
