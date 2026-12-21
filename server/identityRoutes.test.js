@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { registerIdentityRoutes } from '../../server/identityRoutes.js';
-import { createMagicLinkRecord } from '../../shared/identityFlow.js';
-import { hashAuthValue, verifyAuthToken } from '../../shared/sessionAuth.js';
+import { registerIdentityRoutes } from './identityRoutes.js';
+import { createMagicLinkRecord } from '../shared/identityFlow.js';
+import { hashAuthValue, verifyAuthToken } from '../shared/sessionAuth.js';
 
 const secret = 'magic-link-route-test-secret-at-least-32-chars';
 
