@@ -267,6 +267,7 @@ function IdentityGate({
 export default function App() {
   const display = usePresentation();
   const compact = useCompactLayout();
+  const [followPlay, setFollowPlay] = useState(false);
   const presentation = display.stadium ? {
     'data-stadium': 'overhead',
     'data-lights': display.lights ? 'on' : 'off',
@@ -2053,8 +2054,12 @@ export default function App() {
 
       <div className="game-area">
         {display.stadium && display.lights && <Terraces />}
-        <main className={`pitch-wrapper${(!display.stadium || display.zoom == null) && (prefs.boardSize ?? 'medium') !== 'medium' ? ` pitch-wrapper--${prefs.boardSize}` : ''}`}>
+        <main
+          onTouchMove={followPlay ? () => setFollowPlay(false) : undefined}
+          onWheel={followPlay ? () => setFollowPlay(false) : undefined}
+          className={`pitch-wrapper${(!display.stadium || display.zoom == null) && (prefs.boardSize ?? 'medium') !== 'medium' ? ` pitch-wrapper--${prefs.boardSize}` : ''}`}>
           <Pitch
+            followPlay={compact && followPlay}
             pendingPushSquare={pendingPushSquare}
             display={display}
             viewedBranchId={viewedBranchId}
@@ -2115,8 +2120,14 @@ export default function App() {
         </main>
         {compact && display.stadium && (
           <div className="stadium-thumbs" role="group" aria-label="Pitch shortcuts">
-            <button type="button" onClick={() => display.change({ zoom: 1 })}>Fit pitch</button>
-            <button type="button" aria-pressed={display.zoom === 2} onClick={() => display.change({ zoom: 2 })}>Zoom 2×</button>
+            <button type="button" onClick={() => { setFollowPlay(false); display.change({ zoom: 1 }); }}>Fit pitch</button>
+            <button type="button" aria-pressed={display.zoom === 2} onClick={() => { setFollowPlay(false); display.change({ zoom: 2 }); }}>Zoom 2×</button>
+            <button type="button" aria-pressed={followPlay && display.zoom === 2}
+              onClick={() => {
+                const enable = !followPlay || display.zoom !== 2;
+                if (enable) display.change({ zoom: 2 });
+                setFollowPlay(enable);
+              }}>Follow</button>
             <button type="button" onClick={() => display.change({ reverse: !display.reverse })}
               aria-pressed={Boolean(display.reverse)}>Swap ends</button>
             {offerCancel

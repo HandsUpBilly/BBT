@@ -20,6 +20,7 @@ import { BallIcon as GrittyBallIcon } from './BallIcon';
 import { resolveEndZoneTeams, teamLabel } from './teamPresentation';
 import type { Presentation } from './stadium/usePresentation';
 import { PitchEffects } from './stadium/PitchEffects';
+import { useFollowPlay } from './useFollowPlay';
 import { PushPlan } from './PushPlan';
 import './Pitch.css';
 
@@ -423,6 +424,7 @@ interface Props {
   display?: Presentation;
   viewedBranchId?: string;
   pendingPushSquare?: Position | null;
+  followPlay?: boolean;
   state: GameState;
   onSquareClick: (col: number, row: number) => void;
   onPieceClick: (col: number, row: number, anchor: MenuAnchor) => void;
@@ -486,7 +488,7 @@ const NO_BRANCH_GHOSTS: readonly BranchGhostView[] = [];
 export function Pitch({
   state, onSquareClick, onPieceClick, onSquareHover, onSquareLeave,
   orientation = 'landscape', tokenStyle = 'portrait', pitchSurface = 'grass', showCoordinates = true,
-  teams, branchGhosts, branchTree, onSelectBranch, moveDecision, decisionDock, display, viewedBranchId, pendingPushSquare,
+  teams, branchGhosts, branchTree, onSelectBranch, moveDecision, decisionDock, display, viewedBranchId, pendingPushSquare, followPlay,
 }: Props) {
   const portrait = orientation === 'portrait';
   const reverse = Boolean(display?.stadium && display.reverse);
@@ -511,6 +513,7 @@ export function Pitch({
     viewport.scrollLeft += point.left + point.width/2 - bounds.left - bounds.width/2;
     viewport.scrollTop += point.top + point.height/2 - bounds.top - bounds.height/2;
   }, [zoom, reverse, portrait, state.scenarioId]);
+  useFollowPlay(board, state, !!followPlay && zoom > 1, display?.motion ?? true, portrait, reverse, viewedBranchId);
   const stateTeams = Array.from(new Set(state.pieces.map(piece => piece.team)));
   const endZoneTeams = resolveEndZoneTeams(teams ?? stateTeams);
 

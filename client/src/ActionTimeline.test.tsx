@@ -10,7 +10,7 @@ const pos = (row: number) => ({ col: 5, row });
 const scenario: Scenario = {
   id: 'line', name: 'Test', description: '', activeTeam: 'human',
   pieces: [{ id: 'a', name: 'Runner', team: 'human', position: pos(8), hasBall: true,
-    ma: 6, st: 3, ag: 3, pa: 3, av: 9, skills: [] }],
+    ma: 2, st: 3, ag: 3, pa: 3, av: 9, skills: [] }],
 };
 
 it('scrubs, plays, compares and closes without editing either route', () => {
@@ -28,6 +28,7 @@ it('scrubs, plays, compares and closes without editing either route', () => {
     fireEvent.click(ui.getByText('Review timeline'));
     const slider = () => ui.getByRole('slider') as HTMLInputElement;
     expect(slider().value).toBe('3');
+    expect(ui.getByLabelText('Step probability').textContent).toBe('Before 100.0%Step 83.3%After 83.3%');
     fireEvent.click(ui.getByText('Replay'));
     act(() => vi.advanceTimersByTime(600));
     expect(slider().value).toBe('1');
