@@ -24,7 +24,7 @@ jobs:
   browser:
     needs: inventory
     name: ${{ matrix.project }} (${{ matrix.shard }})
-    runs-on: ${{ matrix.engine == 'webkit' && 'macos-15' || 'ubuntu-latest' }}
+    runs-on: ${{ matrix.engine == 'webkit' && 'macos-26' || 'ubuntu-latest' }}
     timeout-minutes: 25
     strategy:
       fail-fast: false

@@ -41,7 +41,7 @@ in at least one project.
 
 ## WebKit execution
 
-WebKit matrix shards run on macOS 15 with one worker; Chromium and Firefox run
+WebKit matrix shards run on macOS 26 with one worker; Chromium and Firefox run
 on Linux. This follows Playwright's recommendation to use WebKit on macOS for
 the closest Safari coverage (https://playwright.dev/docs/browsers).
 
