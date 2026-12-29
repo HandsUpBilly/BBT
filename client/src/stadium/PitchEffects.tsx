@@ -51,10 +51,11 @@ function flight(from: Position, to: Position, portrait: boolean, reverse: boolea
 export function PitchEffects({ state, portrait, motion, sound, stadium = true, reverse = false }: Props) {
   const ball = useRef<HTMLSpanElement>(null);
   const { pieces, actionLog: log, phase } = state;
-  const previous = useRef({ pieces, log, phase });
+  const pending = state.pendingBlockResolution;
+  const previous = useRef({ pieces, log, phase, pending });
   useLayoutEffect(() => {
     const old = previous.current;
-    previous.current = { pieces, log, phase };
+    previous.current = { pieces, log, phase, pending };
     const grid = ball.current?.parentElement;
     if (!grid || !log.length || log.length < old.log.length) return;
     const fresh = log.slice(old.log.length);
@@ -80,6 +81,11 @@ export function PitchEffects({ state, portrait, motion, sound, stadium = true, r
     if (pieces === old.pieces && fresh.length && fresh.every(a => a.kind === 'move')) {
       reveal(fresh.map(a => a.to), Math.min(360, fresh.length * 52));
     }
+    // Pushes update an existing block entry. The last displaced player
+    // clears space first, followed by the other links and the attacker.
+    const pushes = old.pending && !pending
+      ? log.findLast(entry => entry.kind === 'block')?.pushes ?? [] : [];
+    const stagger = Math.min(90, 360 / Math.max(1, pushes.length));
     for (const piece of pieces) {
       const before = old.pieces.find(candidate => candidate.id === piece.id);
       if (!before) continue;
@@ -91,15 +97,18 @@ export function PitchEffects({ state, portrait, motion, sound, stadium = true, r
       const token = cell?.querySelector<HTMLElement>('.piece:not(.piece--ghost):not(.piece--branch-ghost)');
       if (!cell || !token) continue;
       const route = moved ? pathFor(before, piece, log) : null;
-      if (!stadium && !route) continue;
+      const link = pushes.findIndex(push => push.pieceId === piece.id);
+      const delay = link >= 0 ? (pushes.length - link - 1) * stagger
+        : old.pending?.attackerId === piece.id ? pushes.length * stagger : 0;
+      if (!stadium && !route && link < 0) continue;
       const path = route ?? [before.position, end];
       const duration = Math.min(680, 105 + 76 * (path.length - 1));
       // Squares clip their children. Lift just the arriving square for the
       // duration of the run. Pointer events stay on the real board cells.
-      if (route) {
-        reveal(route.slice(1), duration);
+      if (route || link >= 0) {
+        if (route) reveal(route.slice(1), duration);
         const lifted = { overflow: 'visible', zIndex: '18' };
-        animations.push(cell.animate([lifted, lifted], duration));
+        animations.push(cell.animate([lifted, lifted], duration + delay));
       }
       const frames = path.map((p, index) => {
         const step = square(p) ?? cell;
@@ -115,7 +124,7 @@ export function PitchEffects({ state, portrait, motion, sound, stadium = true, r
         };
       });
       animations.push(token.animate(frames, {
-        easing: route ? 'linear' : 'cubic-bezier(.22,.55,.3,1)', duration,
+        delay, fill: 'backwards', easing: route ? 'linear' : 'cubic-bezier(.22,.55,.3,1)', duration,
       }));
     }
     for (const entry of stadium ? fresh : []) {
@@ -131,7 +140,7 @@ export function PitchEffects({ state, portrait, motion, sound, stadium = true, r
       }
     }
     return () => animations.forEach(animation => animation.cancel());
-  }, [pieces, log, phase, motion, sound, portrait, reverse, stadium]);
+  }, [pieces, log, phase, pending, motion, sound, portrait, reverse, stadium]);
 
   return <span ref={ball} hidden={!stadium} className={stadium ? 'stadium-flight' : undefined} aria-hidden="true" />;
 }
