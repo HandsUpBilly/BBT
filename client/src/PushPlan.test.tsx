@@ -28,6 +28,7 @@ it('tracks the displaced player, legal exits and chosen exit without moving piec
   expect(container.querySelectorAll('.push-plan__option')).toHaveLength(3);
   rerender(<PushPlan state={chain} portrait={false} reverse chosen={pos(6)} />);
   expect(container.querySelectorAll('.push-plan__link')).toHaveLength(2);
+  expect(Array.from(container.querySelectorAll('.push-plan__projection title'), el => el.textContent)).toEqual(['B', 'C']);
   expect(container.querySelectorAll('.push-plan__option')).toHaveLength(0);
   expect(container.querySelector('.push-plan__active')?.getAttribute('cx')).toBe('20.5');
   const resolved = applyPushChoice(chain, pos(6), false);

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { BranchRun, BranchStripEntry } from './branchRun';
+import { neighbours, rangeModifier } from './bfs';
 import { onPitch, storyboard } from './stadium/storyboard';
 import type { ActionLogEntry, Position, Scenario } from './types';
 import './ActionTimeline.css';
@@ -53,6 +54,25 @@ export function ActionTimeline({ scenario, run, branches }: TimelineSource) {
   }, [step, comparing]);
   const entry = log[step - 1];
   const frame = frames?.[step];
+  const before = frames?.[step - 1];
+  const penalties: string[] = [];
+  if (entry && before) {
+    const square = entry.kind === 'pass' ? entry.from : entry.to;
+    const nearby = neighbours(square);
+    const zones = before.players.filter(p => !p.down && onPitch(p.position) && p.team !== scenario.activeTeam
+      && nearby.some(pos => pos.col === p.position.col && pos.row === p.position.row)).length;
+    if (entry.kind === 'pass') penalties.push(entry.rangeBand + ' range +' + rangeModifier(entry.rangeBand));
+    if (entry.kind === 'pass-catch' || entry.kind === 'handoff') penalties.push('Catch bonus −1');
+    if (zones && (entry.kind === 'pass' || entry.kind === 'pass-catch' || entry.kind === 'handoff'
+      || (entry.kind === 'move' && (entry.dodgeTarget || entry.pickupTarget)))) {
+      penalties.push('Marking +' + zones);
+    }
+    if (entry.kind === 'foul') {
+      penalties.push('Assists ' + entry.offensiveAssists + ' vs ' + entry.defensiveAssists);
+      if (entry.dirtyPlayer) penalties.push('Dirty Player');
+      if (entry.sneakyGit) penalties.push('Sneaky Git');
+    }
+  }
   const beforeStep = log[step - 2]?.cumulativeProb ?? 1;
   const seek = (n: number) => { setPlaying(false); setIndex(n); };
   useEffect(() => {
@@ -120,6 +140,7 @@ export function ActionTimeline({ scenario, run, branches }: TimelineSource) {
             ? <div>Block <strong>Split</strong></div>
             : <div>Step <strong>{pct(entry?.actionProb ?? 1)}</strong></div>}
           <div>After <strong>{pct(entry?.cumulativeProb ?? 1)}</strong></div>
+          {penalties.length > 0 && <small>{penalties.join(' · ')}</small>}
           {entry?.kind === 'block' && <small>{entry.diceCount} block {entry.diceCount === 1 ? 'die' : 'dice'} · {entry.picker} picks · {entry.acceptedFaces.map(face => face.replaceAll('-', ' ')).join(', ')}. The tree weights this split.</small>}
         </div>
       )}

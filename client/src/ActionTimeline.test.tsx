@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
-import { branchStrip, startRun } from './branchRun';
-import { applyClick, makeScenarioState } from './useGameState';
+import { storyboard } from './stadium/storyboard';
+import { branchStrip, splitOnBlock, startRun } from './branchRun';
+import { applyBlockAction, applyBlockTarget, applyPushChoice, applyClick, makeScenarioState } from './useGameState';
 import { ActionLogMenu } from './ActionLogMenu';
 import type { Scenario } from './types';
 
@@ -48,4 +49,19 @@ it('scrubs, plays, compares and closes without editing either route', () => {
     ui.unmount();
     vi.useRealTimers();
   }
+});
+
+it('shows the same loose ball as the board after a carrier is pushed into the crowd', () => {
+  const sideline: Scenario = { ...scenario, pieces: [
+    { ...scenario.pieces[0], hasBall: false, position: { col: 1, row: 8 } },
+    { ...scenario.pieces[0], id: 'b', team: 'orc', name: 'Carrier', position: { col: 0, row: 8 } },
+  ] };
+  const declared = applyBlockTarget(applyBlockAction(makeScenarioState(sideline), 'a', false), { col: 0, row: 8 });
+  const split = splitOnBlock(startRun(declared));
+  const line = Object.values(split.lines).find(l => l.state.pendingBlockResolution)!;
+  const resolved = applyPushChoice(line.state, { col: -1, row: 8 }, false);
+  expect(resolved.pieces.some(p => p.id === 'b')).toBe(false);
+  expect(resolved.ballPosition).toEqual({ col: 0, row: 8 });
+  const frame = storyboard(sideline, resolved.actionLog)?.at(-1);
+  expect(frame?.ball).toEqual(resolved.ballPosition);
 });
