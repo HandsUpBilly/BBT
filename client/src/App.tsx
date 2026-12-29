@@ -2043,7 +2043,9 @@ export default function App() {
           hasPushTargets={!!state.pendingBlockResolution}
         />
 
-        <ActionLogMenu log={state.actionLog} />
+        <ActionLogMenu log={state.actionLog} timeline={activeScenario ? {
+          scenario: activeScenario, run: branchedBoards.run, branches: branchedBoards.strip,
+        } : undefined} />
 
       </header>
 

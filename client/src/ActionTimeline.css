@@ -1,0 +1,18 @@
+.timeline-toggle, .action-timeline button {
+  background: #193b31;
+  border: 1px solid #66897b;
+  border-radius: 7px;
+  color: #f6efda;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 4px 9px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.timeline-toggle { width: 100%; margin-bottom: 6px; }
+.action-timeline { display: grid; gap: 6px; grid-template-columns: minmax(0,1fr); color: #f6efda; font-size: .85rem; }
+.action-timeline svg { width: 100%; max-height: 27dvh; background: #132b24; border-radius: 6px; }
+.action-timeline__rail, .action-timeline__controls { display: flex; gap: 4px; overflow-x: auto; align-items: center; padding: 3px; }
+.action-timeline__controls input { flex: 1; min-width: 0; accent-color: #70d0fc; }
+.action-timeline button[aria-pressed="true"] { background: #80dcff; color: #102421; }
+.action-timeline .timeline-split { border: 2px solid #ffce72; }

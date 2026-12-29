@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ActionLogEntry } from './types';
+import { ActionTimeline, type TimelineSource } from './ActionTimeline';
 import { DiceLog } from './DiceLog';
 import { rollCount } from './actionLogDisplay';
 import './ActionLogMenu.css';
 
 interface Props {
   log: ActionLogEntry[];
+  timeline?: TimelineSource;
 }
 
 /**
@@ -20,11 +22,12 @@ interface Props {
  * Follows UserMenu's dropdown pattern (pointerdown outside, Escape, toggle)
  * so the two controls sitting next to each other behave the same way.
  */
-export function ActionLogMenu({ log }: Props) {
+export function ActionLogMenu({ log, timeline }: Props) {
   const [open, setOpen] = useState(false);
+  const [review, setReview] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
-  const close = useCallback(() => setOpen(false), []);
+  const close = useCallback(() => { setOpen(false); setReview(false); }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -52,7 +55,7 @@ export function ActionLogMenu({ log }: Props) {
       <button
         type="button"
         className={`action-log-menu__trigger${open ? ' action-log-menu__trigger--active' : ''}`}
-        onClick={() => setOpen(o => !o)}
+        onClick={() => open ? close() : setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={rolls > 0 ? `Action log, ${rolls} rolls` : 'Action log'}
@@ -67,7 +70,15 @@ export function ActionLogMenu({ log }: Props) {
         <div className="action-log-menu__dropdown" role="dialog" aria-label="Action log">
           {/* DiceLog carries its own empty state, so there is one wording for
               "nothing yet" rather than two that can drift. */}
-          <DiceLog log={log} />
+          {timeline && log.length > 0 && (
+            <button type="button" className="timeline-toggle" aria-expanded={review}
+              onClick={() => setReview(value => !value)}>
+              {review ? 'Back to action log' : 'Review timeline'}
+            </button>
+          )}
+          {review && timeline && log.length > 0
+            ? <ActionTimeline key={timeline.scenario.id + '/' + timeline.run.viewedId} {...timeline} />
+            : <DiceLog log={log} />}
         </div>
       )}
     </div>
