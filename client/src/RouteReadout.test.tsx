@@ -64,3 +64,29 @@ it.each(['pass', 'handoff'] as const)('previews %s and catch without changing ei
   expect(ui.getByRole('status').textContent).toContain('Receiver');
   ui.unmount();
 });
+
+it('restores the viewed line’s odds when switching between a pickup and a rush', () => {
+  const state = makeEmptyState();
+  const pos = (row: number) => ({ col: 5, row });
+  state.pieces = [{
+    id: 'a', team: 'human', name: 'Runner', position: pos(8), ma: 1,
+    st: 3, ag: 3, pa: 3, av: 9, skills: [], activated: false, down: false, hasBall: false,
+  }];
+  state.ballPosition = pos(7);
+  const selected = applyClick(state, pos(8));
+  const pickup = applySquareHover(selected, pos(7));
+  const rush = applySquareHover(applyClick(selected, pos(7)), pos(6));
+  const ui = render(<RouteReadout state={pickup} />);
+  const odds = () => Array.from(ui.container.querySelectorAll('b'), node => node.textContent);
+  try {
+    expect(odds()).toEqual(['100%', '66.7%', '66.7%']);
+    ui.rerender(<RouteReadout state={rush} />);
+    expect(odds()).toEqual(['66.7%', '83.3%', '55.6%']);
+    ui.rerender(<RouteReadout state={pickup} />);
+    expect(odds()).toEqual(['100%', '66.7%', '66.7%']);
+    expect(ui.container.textContent).toContain('Pickup 3+');
+    expect(ui.container.textContent).not.toContain('Rush');
+  } finally {
+    ui.unmount();
+  }
+});
