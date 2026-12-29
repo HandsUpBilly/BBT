@@ -87,10 +87,16 @@ test('keeps Parallel Universe selectors below the HUD and within the screen', as
   await expect.poll(() => blockDice.first().evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
 
   await page.getByRole('button', { name: /Progress|Play outcomes/i }).click();
-  await page.getByRole('button', { name: /show the universe strip/i }).click();
-  await page.locator('.branch-strip').getByRole('button', { name: 'Dismiss' }).click();
+  // Use the phone's touch input for the handoff between the two dialogs.
+  // A synthetic mouse click in mobile WebKit can leave the intro open.
+  const intro = page.getByRole('dialog').filter({ has: page.getByRole('heading', { name: /parallel universes/i }) });
+  await intro.getByRole('button', { name: /show the universe strip/i }).tap();
+  await expect(intro).toBeHidden();
 
   const strip = page.locator('.branch-strip');
+  const dismiss = strip.getByRole('button', { name: 'Dismiss' });
+  await dismiss.tap();
+  await expect(dismiss).toBeHidden();
   await expect(strip).toBeVisible();
   await strip.scrollIntoViewIfNeeded();
   await expectInsideViewport(page, '.branch-strip');
