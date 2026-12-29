@@ -1,6 +1,6 @@
 # Browser CI and release qualification
 
-The full suite is sharded into sixteen shards across eleven Playwright projects.
+The full suite is split into sixteen jobs across eleven Playwright projects.
 WebKit jobs run one worker; Chromium and Firefox jobs run two. At most eight
 browser jobs run concurrently. This isolates WebKit after a repeated round stopped
 producing frames during a home-page animation with two concurrent workers.
@@ -41,28 +41,22 @@ in at least one project.
 
 ## WebKit execution
 
-WebKit matrix shards run on macOS 26 with one worker; Chromium and Firefox run
-on Linux. This follows Playwright's recommendation to use WebKit on macOS for
-the closest Safari coverage (https://playwright.dev/docs/browsers).
+All sixteen jobs run on Ubuntu 26.04, matching the host verified by the
+deployment and pitch smoke tests. Each WebKit shard has its own host and a
+single worker. The same nine WebKit shards still exercise all six WebKit
+projects, including desktop WebKit and the iPhone and iPad profiles.
 
-Qualification exposed intermittent headless Linux frame stalls during click
-stability checks. A headed Linux/Xvfb experiment also produced inconsistent
-viewport-resize hit testing and was removed. The macOS runner keeps the same
-browser projects, animations, assertions, deadlines, zero retries, inventory
-and skip rules. Three complete rounds are required on this configuration; the
-previous attempts do not qualify it. macOS WebKit emulation still does not
-replace separate physical-iPhone Safari validation.
-
-Repeated macOS jobs were cancelled before their first step. To reduce runner
-requests, two macOS jobs now execute the nine WebKit shards in batches of five
-and four. Each starts a separate Playwright process and server per shard.
-The seven Linux jobs each run one shard. Each job uploads a directory per
-shard. All sixteen distinct blob reports are still required for each round.
+GitHub abandoned macOS jobs before setup on both macOS 15 and 26. Reducing
+the number of requested macOS hosts to two still left jobs without a runner.
+Previous headless Linux runs saw intermittent frame stalls. Any recurrence
+still fails the run. Keep the same timeouts, assertions, reports and zero
+retries. Linux WebKit lacks macOS-specific rendering coverage. Verify native
+Safari separately when required.
 
 ## Diagnostics and time limits
 
 Each shard has a 13-minute Playwright deadline inside a 15-minute test step and
-an outer budget of 25 minutes on Linux or 85 minutes for a macOS batch,
+a 25-minute job,
 leaving time to upload diagnostics. Default test timeout is 45s;
 existing explicitly longer multi-stage flows retain their bounded overrides.
 Screenshots, videos and traces are retained on failure. All blob reports and
