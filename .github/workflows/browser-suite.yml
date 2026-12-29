@@ -23,30 +23,28 @@ jobs:
           node ci/browser-inventory.mjs discovery inventory-discovered.json
   browser:
     needs: inventory
-    name: ${{ matrix.project }} (${{ matrix.shard }})
+    name: ${{ join(matrix.shards, ', ') }}
     runs-on: ${{ matrix.engine == 'webkit' && 'macos-26' || 'ubuntu-latest' }}
-    timeout-minutes: 25
+    timeout-minutes: ${{ matrix.engine == 'webkit' && 85 || 25 }}
     strategy:
       fail-fast: false
       max-parallel: 8
       matrix:
         include:
-          - { project: desktop, engine: chromium, shard: '1/3' }
-          - { project: desktop, engine: chromium, shard: '2/3' }
-          - { project: desktop, engine: chromium, shard: '3/3' }
-          - { project: iphone-se, engine: webkit, shard: '1/3' }
-          - { project: iphone-se, engine: webkit, shard: '2/3' }
-          - { project: iphone-se, engine: webkit, shard: '3/3' }
-          - { project: iphone-large, engine: webkit, shard: '1/2' }
-          - { project: iphone-large, engine: webkit, shard: '2/2' }
-          - { project: galaxy-s8, engine: chromium, shard: '1/1' }
-          - { project: android-modern, engine: chromium, shard: '1/1' }
-          - { project: iphone-xr-desktop-viewport, engine: webkit, shard: '1/1' }
-          - { project: iphone-14-landscape, engine: webkit, shard: '1/1' }
-          - { project: ipad-mini, engine: webkit, shard: '1/1' }
-          - { project: desktop-touch, engine: chromium, shard: '1/1' }
-          - { project: desktop-webkit, engine: webkit, shard: '1/1' }
-          - { project: desktop-firefox, engine: firefox, shard: '1/1' }
+          - engine: webkit
+            shards: ['iphone-se:1/3', 'iphone-large:1/2', 'iphone-xr-desktop-viewport:1/1', 'ipad-mini:1/1', 'desktop-webkit:1/1']
+          - engine: webkit
+            shards: ['iphone-se:2/3', 'iphone-large:2/2', 'iphone-se:3/3', 'iphone-14-landscape:1/1']
+          - { engine: chromium, shards: ['desktop:1/3'] }
+          - { engine: chromium, shards: ['desktop:2/3'] }
+          - { engine: chromium, shards: ['desktop:3/3'] }
+          - { engine: chromium, shards: ['galaxy-s8:1/1'] }
+          - { engine: chromium, shards: ['android-modern:1/1'] }
+          - { engine: chromium, shards: ['desktop-touch:1/1'] }
+          - { engine: firefox, shards: ['desktop-firefox:1/1'] }
+    env:
+      CI: 'true'
+      WORKERS: ${{ matrix.engine == 'webkit' && 1 || 2 }}
     defaults:
       run:
         working-directory: client
@@ -62,22 +60,41 @@ jobs:
       - run: npm ci
       - name: Install browser
         run: npx playwright install --with-deps ${{ matrix.engine }}
-      - name: Run browser shard
+      - name: Run ${{ matrix.shards[0] }}
         timeout-minutes: 15
         env:
-          CI: 'true'
-          PROJECT: ${{ matrix.project }}
-          SHARD: ${{ matrix.shard }}
-          WORKERS: ${{ matrix.engine == 'webkit' && 1 || 2 }}
-        run: npm run test:e2e:full -- --project="$PROJECT" --shard="$SHARD" --workers="$WORKERS"
+          SPEC: ${{ matrix.shards[0] }}
+        run: bash ci/run-browser-shard.sh "$SPEC"
+      - name: Run ${{ matrix.shards[1] }}
+        if: ${{ !cancelled() && matrix.shards[1] != '' }}
+        timeout-minutes: 15
+        env:
+          SPEC: ${{ matrix.shards[1] }}
+        run: bash ci/run-browser-shard.sh "$SPEC"
+      - name: Run ${{ matrix.shards[2] }}
+        if: ${{ !cancelled() && matrix.shards[2] != '' }}
+        timeout-minutes: 15
+        env:
+          SPEC: ${{ matrix.shards[2] }}
+        run: bash ci/run-browser-shard.sh "$SPEC"
+      - name: Run ${{ matrix.shards[3] }}
+        if: ${{ !cancelled() && matrix.shards[3] != '' }}
+        timeout-minutes: 15
+        env:
+          SPEC: ${{ matrix.shards[3] }}
+        run: bash ci/run-browser-shard.sh "$SPEC"
+      - name: Run ${{ matrix.shards[4] }}
+        if: ${{ !cancelled() && matrix.shards[4] != '' }}
+        timeout-minutes: 15
+        env:
+          SPEC: ${{ matrix.shards[4] }}
+        run: bash ci/run-browser-shard.sh "$SPEC"
       - name: Upload browser results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: browser-${{ inputs.round }}-${{ strategy.job-index }}
-          path: |
-            client/blob-report/
-            client/test-results/
+          path: client/shard-results/
           retention-days: 14
           overwrite: true
           if-no-files-found: error

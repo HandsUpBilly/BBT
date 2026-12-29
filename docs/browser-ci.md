@@ -1,8 +1,8 @@
 # Browser CI and release qualification
 
-The full suite is sharded into sixteen jobs across eleven Playwright projects.
+The full suite is sharded into sixteen shards across eleven Playwright projects.
 WebKit jobs run one worker; Chromium and Firefox jobs run two. At most eight
-shard jobs run concurrently. This isolates WebKit after a repeated round stopped
+browser jobs run concurrently. This isolates WebKit after a repeated round stopped
 producing frames during a home-page animation with two concurrent workers.
 No assertion, action timeout or retry policy is relaxed. Chromium,
 WebKit and Firefox are installed only where required. This is browser emulation,
@@ -53,10 +53,17 @@ and skip rules. Three complete rounds are required on this configuration; the
 previous attempts do not qualify it. macOS WebKit emulation still does not
 replace separate physical-iPhone Safari validation.
 
+Repeated macOS jobs were cancelled before their first step. To reduce runner
+requests, two macOS jobs now execute the nine WebKit shards in batches of five
+and four. Each starts a separate Playwright process and server per shard.
+The seven Linux jobs each run one shard. Each job uploads a directory per
+shard. All sixteen distinct blob reports are still required for each round.
+
 ## Diagnostics and time limits
 
 Each shard has a 13-minute Playwright deadline inside a 15-minute test step and
-25-minute job, leaving time to upload diagnostics. Default test timeout is 45s;
+an outer budget of 25 minutes on Linux or 85 minutes for a macOS batch,
+leaving time to upload diagnostics. Default test timeout is 45s;
 existing explicitly longer multi-stage flows retain their bounded overrides.
 Screenshots, videos and traces are retained on failure. All blob reports and
 failure files are uploaded, and each round merges a separate HTML/JSON report.
