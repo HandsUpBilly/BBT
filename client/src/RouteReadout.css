@@ -1,0 +1,27 @@
+.action-dock .route-readout {
+  display: grid;
+  grid-template-rows: 1.5rem 1.5rem;
+  align-items: center;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  font-size: .8rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: #cfe2d9;
+  border-top: 1px solid #49685b;
+  container-type: inline-size;
+}
+.route-readout > * { overflow: auto; scrollbar-width: thin; }
+.route-readout strong { color: #ffdf9f; }
+.route-readout__odds { display: flex; gap: .5rem; justify-content: space-between; white-space: nowrap; }
+.route-readout__odds b { color: white; }
+.route-readout__odds span:last-child b { color: #80dcff; }
+.route-readout__rolls { white-space: nowrap; }
+@container (max-width: 315px) {
+  .route-readout__odds { font-size: .73rem; gap: .25rem; }
+}
+.route-readout > span, .route-readout > strong { white-space: nowrap; }
+@container (max-width: 262px) {
+  .route-readout__odds { line-height: 1; }
+  .route-readout__odds b { display: block; }
+}

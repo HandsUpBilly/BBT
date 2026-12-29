@@ -88,6 +88,7 @@ import {
   trackAnalytics,
 } from './analytics';
 import './App.css';
+import { RouteReadout } from './RouteReadout';
 import './PlaybookTheme.css';
 import { usePresentation, type Presentation } from './stadium/usePresentation';
 import { ViewSwitch } from './stadium/ViewSwitch';
@@ -1971,7 +1972,7 @@ export default function App() {
           const position = state.committedPath.at(-1) ?? selectedPiece?.position;
           if (position) hookSquareClick(position.col, position.row);
         }}>Choose receiver</button>}
-        {state.selectedPieceId && <small className="route-key">Route: gold · Reachable: pale · Marked: red corners · Risky steps show the required roll</small>}
+        {(state.selectedPieceId || state.pendingBlockResolution) && <RouteReadout state={state} />}
       </section>
   );
 
@@ -2042,7 +2043,9 @@ export default function App() {
           hasPushTargets={!!state.pendingBlockResolution}
         />
 
-        <ActionLogMenu log={state.actionLog} />
+        <ActionLogMenu log={state.actionLog} timeline={activeScenario ? {
+          scenario: activeScenario, run: branchedBoards.run, branches: branchedBoards.strip,
+        } : undefined} />
 
       </header>
 
@@ -2052,6 +2055,7 @@ export default function App() {
         {display.stadium && display.lights && <Terraces />}
         <main className={`pitch-wrapper${(!display.stadium || display.zoom == null) && (prefs.boardSize ?? 'medium') !== 'medium' ? ` pitch-wrapper--${prefs.boardSize}` : ''}`}>
           <Pitch
+            pendingPushSquare={pendingPushSquare}
             display={display}
             viewedBranchId={viewedBranchId}
             state={state}

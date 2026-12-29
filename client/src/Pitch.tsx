@@ -20,6 +20,7 @@ import { BallIcon as GrittyBallIcon } from './BallIcon';
 import { resolveEndZoneTeams, teamLabel } from './teamPresentation';
 import type { Presentation } from './stadium/usePresentation';
 import { PitchEffects } from './stadium/PitchEffects';
+import { PushPlan } from './PushPlan';
 import './Pitch.css';
 
 function BallIcon({ ghost, loose }: { ghost?: boolean; loose?: boolean }) {
@@ -421,6 +422,7 @@ const Square = memo(function Square({
 interface Props {
   display?: Presentation;
   viewedBranchId?: string;
+  pendingPushSquare?: Position | null;
   state: GameState;
   onSquareClick: (col: number, row: number) => void;
   onPieceClick: (col: number, row: number, anchor: MenuAnchor) => void;
@@ -484,7 +486,7 @@ const NO_BRANCH_GHOSTS: readonly BranchGhostView[] = [];
 export function Pitch({
   state, onSquareClick, onPieceClick, onSquareHover, onSquareLeave,
   orientation = 'landscape', tokenStyle = 'portrait', pitchSurface = 'grass', showCoordinates = true,
-  teams, branchGhosts, branchTree, onSelectBranch, moveDecision, decisionDock, display, viewedBranchId,
+  teams, branchGhosts, branchTree, onSelectBranch, moveDecision, decisionDock, display, viewedBranchId, pendingPushSquare,
 }: Props) {
   const portrait = orientation === 'portrait';
   const reverse = Boolean(display?.stadium && display.reverse);
@@ -1096,7 +1098,7 @@ export function Pitch({
   } as CSSProperties;
 
   return (
-    <div ref={board} className={classes} style={pitchStyle}>
+    <div ref={board} data-motion={display?.motion === false ? 'off' : undefined} className={classes} style={pitchStyle}>
       {/* Column labels — top */}
       {showCoordinates && <div className="pitch__col-labels pitch__col-labels--top" style={colLabelsStyle} aria-hidden="true">
         <div className="pitch__corner" />
@@ -1142,10 +1144,8 @@ export function Pitch({
               </svg>
             </div>}
             {squares}
-            {display?.stadium && (
-              <PitchEffects key={viewedBranchId} state={state} portrait={portrait} reverse={reverse}
-                motion={display.motion} sound={display.sound} />
-            )}
+            <PitchEffects key={viewedBranchId} state={state} portrait={portrait} reverse={reverse}
+              stadium={!!display?.stadium} motion={display?.motion ?? true} sound={!!display?.stadium && display.sound} />
             {branchTree && onSelectBranch && (
               <PitchSplitMarkers
                 tree={branchTree}
@@ -1171,6 +1171,9 @@ export function Pitch({
                 <path key={trajectory.key} className="pitch__pass-trajectory" d={trajectory.path} />
               ))}
             </svg>
+          )}
+          {state.pendingBlockResolution && (
+            <PushPlan state={state} portrait={portrait} reverse={reverse} chosen={pendingPushSquare} />
           )}
           {pushIndicators.length > 0 && (
             <svg

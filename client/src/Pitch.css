@@ -642,7 +642,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .route-dot--destination { animation: route-focus 900ms ease-in-out 2; }
+  .pitch:not([data-motion='off']) .route-dot--destination { animation: route-focus 900ms ease-in-out 2; }
 }
 
 @keyframes route-focus {
@@ -1316,3 +1316,24 @@
   user-select: none;
   z-index: 4;
 }
+
+/* A pending push has no board mutation until its final link. */
+.push-plan {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+  pointer-events: none;
+  fill: none;
+  stroke: #fff1c9;
+  stroke-width: .085;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 1px #171008);
+}
+
+.push-plan__active { stroke: #ffbd43; stroke-width: .07; }
+.push-plan__option circle { fill: #fff1c922; stroke-width: .035; stroke-dasharray: .08 .1; }
+.push-plan__link circle { fill: #fff1c945; stroke-width: .045; }
+.push-plan__link path { stroke-width: .115; }
