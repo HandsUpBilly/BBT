@@ -30,9 +30,12 @@ test('game tree switches universes without overlaying sibling boards', async ({ 
   await dismissUniverseIntroduction(page, !!test.info().project.use.hasTouch);
 
   // Complete one outcome so the universes have observably different boards.
-  const push = page.locator('.square--push-target').first();
+  // Select an empty legal destination explicitly. DOM order can put an occupied
+  // chain link first on a compact WebKit viewport.
+  const push = page.locator('.square--push-target').filter({ hasNot: page.locator('.piece') }).first();
   await expect(push).toBeVisible();
   await push.press('Enter');
+  await expect(page.getByRole('button', { name: 'Follow Up', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Follow Up', exact: true }).click();
 
   const cards = page.locator('button.branch-chip');
