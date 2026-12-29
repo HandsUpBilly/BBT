@@ -642,7 +642,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .route-dot--destination { animation: route-focus 900ms ease-in-out 2; }
+  .pitch:not([data-motion='off']) .route-dot--destination { animation: route-focus 900ms ease-in-out 2; }
 }
 
 @keyframes route-focus {

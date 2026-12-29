@@ -7,6 +7,7 @@ interface Props {
   portrait: boolean;
   motion: boolean;
   sound: boolean;
+  stadium?: boolean;
   reverse?: boolean;
 }
 
@@ -21,7 +22,7 @@ function pathFor(old: PlayerPiece, next: PlayerPiece, log: ActionLogEntry[]) {
     path.unshift(entry.from);
     if (entry.from.row === old.position.row && entry.from.col === old.position.col) return path;
   }
-  return [old.position, next.position];
+  return null;
 }
 
 function flight(from: Position, to: Position, portrait: boolean, reverse: boolean): Keyframe[] {
@@ -47,7 +48,7 @@ function flight(from: Position, to: Position, portrait: boolean, reverse: boolea
 
 // The DOM shows the committed position throughout. Animations have no game
 // callbacks, timers or hit targets. A reset, switch or new action cancels them.
-export function PitchEffects({ state, portrait, motion, sound, reverse = false }: Props) {
+export function PitchEffects({ state, portrait, motion, sound, stadium = true, reverse = false }: Props) {
   const ball = useRef<HTMLSpanElement>(null);
   const { pieces, actionLog: log, phase } = state;
   const previous = useRef({ pieces, log, phase });
@@ -65,6 +66,20 @@ export function PitchEffects({ state, portrait, motion, sound, reverse = false }
     const animations: Animation[] = [];
     const square = (p: Position) =>
       grid.querySelector<HTMLElement>('[data-col="' + p.col + '"][data-row="' + p.row + '"]');
+    // Keep each reveal on the same clock as the corresponding token keyframe.
+    // A plotted waypoint appends rolls without relocating the piece yet.
+    const reveal = (steps: Position[], duration: number) => {
+      steps.forEach((pos, index) => {
+        const dot = square(pos)?.querySelector<HTMLElement>('.route-dot--walked, .route-dot--history');
+        if (!dot) return;
+        animations.push(dot.animate([
+          { opacity: 0, scale: '.45' }, { opacity: 1, scale: '1.2' }, { scale: '1' },
+        ], { delay: duration * (index + 1) / steps.length, duration: 110, fill: 'backwards' }));
+      });
+    };
+    if (pieces === old.pieces && fresh.length && fresh.every(a => a.kind === 'move')) {
+      reveal(fresh.map(a => a.to), Math.min(360, fresh.length * 52));
+    }
     for (const piece of pieces) {
       const before = old.pieces.find(candidate => candidate.id === piece.id);
       if (!before) continue;
@@ -75,8 +90,17 @@ export function PitchEffects({ state, portrait, motion, sound, reverse = false }
       const cell = square(end);
       const token = cell?.querySelector<HTMLElement>('.piece:not(.piece--ghost):not(.piece--branch-ghost)');
       if (!cell || !token) continue;
-      const path = pathFor(before, piece, log);
-      const duration = Math.min(580, 120 + 64 * path.length);
+      const route = moved ? pathFor(before, piece, log) : null;
+      if (!stadium && !route) continue;
+      const path = route ?? [before.position, end];
+      const duration = Math.min(680, 105 + 76 * (path.length - 1));
+      // Squares clip their children. Lift just the arriving square for the
+      // duration of the run. Pointer events stay on the real board cells.
+      if (route) {
+        reveal(route.slice(1), duration);
+        const lifted = { overflow: 'visible', zIndex: '18' };
+        animations.push(cell.animate([lifted, lifted], duration));
+      }
       const frames = path.map((p, index) => {
         const step = square(p) ?? cell;
         const t = index / (path.length - 1);
@@ -87,13 +111,14 @@ export function PitchEffects({ state, portrait, motion, sound, reverse = false }
           rotate: fell ? (t - 1) * 90 + 'deg' : '0deg',
           scale: String(1 + Math.sin(Math.PI * t) * .11),
           zIndex: '18',
+          pointerEvents: 'none',
         };
       });
       animations.push(token.animate(frames, {
-        easing: 'cubic-bezier(.22,.55,.3,1)', duration,
+        easing: route ? 'linear' : 'cubic-bezier(.22,.55,.3,1)', duration,
       }));
     }
-    for (const entry of fresh) {
+    for (const entry of stadium ? fresh : []) {
       if (entry.kind === 'pass' || entry.kind === 'handoff') {
         animations.push(ball.current!.animate(flight(entry.from, entry.to, portrait, reverse), {
           duration: entry.kind === 'pass' ? 470 : 230, easing: 'ease-in-out',
@@ -106,7 +131,7 @@ export function PitchEffects({ state, portrait, motion, sound, reverse = false }
       }
     }
     return () => animations.forEach(animation => animation.cancel());
-  }, [pieces, log, phase, motion, sound, portrait, reverse]);
+  }, [pieces, log, phase, motion, sound, portrait, reverse, stadium]);
 
-  return <span ref={ball} className="stadium-flight" aria-hidden="true" />;
+  return <span ref={ball} hidden={!stadium} className={stadium ? 'stadium-flight' : undefined} aria-hidden="true" />;
 }

@@ -1096,7 +1096,7 @@ export function Pitch({
   } as CSSProperties;
 
   return (
-    <div ref={board} className={classes} style={pitchStyle}>
+    <div ref={board} data-motion={display?.motion === false ? 'off' : undefined} className={classes} style={pitchStyle}>
       {/* Column labels — top */}
       {showCoordinates && <div className="pitch__col-labels pitch__col-labels--top" style={colLabelsStyle} aria-hidden="true">
         <div className="pitch__corner" />
@@ -1142,10 +1142,8 @@ export function Pitch({
               </svg>
             </div>}
             {squares}
-            {display?.stadium && (
-              <PitchEffects key={viewedBranchId} state={state} portrait={portrait} reverse={reverse}
-                motion={display.motion} sound={display.sound} />
-            )}
+            <PitchEffects key={viewedBranchId} state={state} portrait={portrait} reverse={reverse}
+              stadium={!!display?.stadium} motion={display?.motion ?? true} sound={!!display?.stadium && display.sound} />
             {branchTree && onSelectBranch && (
               <PitchSplitMarkers
                 tree={branchTree}
