@@ -1,5 +1,5 @@
-import type { GameState } from './types';
-import { pathPreviewProb } from './useGameState';
+import type { GameState, Position, ActionLogEntry } from './types';
+import { pathPreviewProb, applyHandoffTarget, applyPassTarget } from './useGameState';
 import './RouteReadout.css';
 
 function percent(value: number) {
@@ -8,9 +8,25 @@ function percent(value: number) {
   return Number((100 * value).toFixed(1)) + '%';
 }
 
+interface Props {
+  state: GameState;
+  transfer?: { kind: 'handoff' | 'pass'; position: Position } | null;
+}
+
+function outcome(entry: ActionLogEntry) {
+  switch (entry.kind) {
+    case 'pass-catch': return entry.pieceName + ' · Catch ' + entry.catchTarget + '+';
+    case 'pass': return entry.pieceName + ' · Pass ' + entry.passTarget + '+';
+    case 'handoff': return entry.receiverName + ' · Hand-off catch ' + entry.catchTarget + '+';
+    case 'block': return entry.receiverName + ' · ' + entry.resolvedFace.replaceAll('-', ' ');
+    case 'foul': return entry.receiverName + ' · Injury ' + percent(entry.actionProb) + ' · Sent off ' + percent(entry.sendOffProbability);
+    case 'move': return entry.pieceName + ' · Movement complete';
+  }
+}
+
 // The active branch owns its own action log. A plotted waypoint is already
 // included in that log, so only the outstanding preview can lower it further.
-export function RouteReadout({ state }: { state: GameState }) {
+export function RouteReadout({ state, transfer }: Props) {
   const current = state.actionLog.at(-1)?.cumulativeProb ?? 1;
   const pending = state.pendingBlockResolution;
   const actor = state.pieces.find(p => p.id === (pending?.chainPieceId ?? pending?.defenderId ?? state.selectedPieceId));
@@ -20,7 +36,30 @@ export function RouteReadout({ state }: { state: GameState }) {
       <span>Choose a highlighted destination</span>
     </div>;
   }
-  if (!actor) return null;
+  if (!actor) {
+    const last = state.actionLog.at(-1);
+    if (!last || state.phase !== 'playing') return null;
+    return <div className="route-readout" role="status">
+      <strong>{outcome(last)}</strong>
+      <span>Line {percent(current)} · Choose the next player</span>
+    </div>;
+  }
+  // Use the same pure reducers as confirmation, including range and marking.
+  const result = transfer?.kind === 'pass' ? applyPassTarget(state, transfer.position)
+    : transfer ? applyHandoffTarget(state, transfer.position) : state;
+  const transferSteps = result.actionLog.slice(state.actionLog.length);
+  if (transferSteps.length) {
+    const combined = transferSteps.reduce((chance, step) => chance * step.actionProb, 1);
+    const label = transfer?.kind === 'pass' ? 'Pass' : 'Hand-off';
+    return <div className="route-key route-readout" role="group" aria-label={label + ' on this line'}>
+      <div className="route-readout__odds">
+        <span>So far <b>{percent(current)}</b></span>
+        <span>{label} <b>{percent(combined)}</b></span>
+        <span>After <b>{percent(result.actionLog.at(-1)!.cumulativeProb)}</b></span>
+      </div>
+      <div className="route-readout__rolls" tabIndex={0}>{transferSteps.map(outcome).join(' · ')}</div>
+    </div>;
+  }
   const steps = state.pathPreview;
   const chance = pathPreviewProb(steps, state.dodgeRerollAvailability);
   const rolls = steps.flatMap(step => [

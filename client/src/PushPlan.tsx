@@ -1,3 +1,4 @@
+import { playerPortraitFor } from './playerPortraits';
 import { fromKey, key } from './bfs';
 import type { GameState, Position } from './types';
 
@@ -26,13 +27,14 @@ export function PushPlan({ state, portrait, reverse, chosen }: Props) {
   const destinations = selected
     ? [selected] : Array.from(state.pushTargetKeys, fromKey);
   const links = [
-    ...(plan.pushes ?? []).map(push => ({ from: push.from, to: push.to, fixed: true })),
-    ...destinations.map(to => ({ from: origin, to, fixed: !!selected })),
+    ...(plan.pushes ?? []).map(push => ({ from: push.from, to: push.to, fixed: true, id: push.pieceId })),
+    ...destinations.map(to => ({ from: origin, to, fixed: !!selected, id: plan.chainPieceId ?? plan.defenderId })),
   ];
   return (
     <svg className="push-plan" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true">
       <circle className="push-plan__active" cx={active.x} cy={active.y} r=".45" />
-      {links.map(({ from, to, fixed }) => {
+      {links.map(({ from, to, fixed, id }) => {
+        const piece = fixed && state.pieces.find(p => p.id === id);
         const start = point(from);
         const end = point(to);
         const dx = end.x - start.x, dy = end.y - start.y;
@@ -44,6 +46,14 @@ export function PushPlan({ state, portrait, reverse, chosen }: Props) {
         return (
           <g key={key(from) + '/' + key(to)} className={fixed ? 'push-plan__link' : 'push-plan__option'}>
             {inBounds && <circle cx={end.x} cy={end.y} r=".34" />}
+            {piece && inBounds && (
+              <g className="push-plan__projection" opacity=".85" stroke="none">
+                <title>{piece.name}</title>
+                <circle cx={end.x} cy={end.y} r=".39" fill="#10251f" />
+                <image href={playerPortraitFor(piece.team, piece.role)} x={end.x - .35} y={end.y - .35}
+                  width=".7" height=".7" preserveAspectRatio="xMidYMid meet" />
+              </g>
+            )}
             <g transform={`translate(${start.x} ${start.y}) rotate(${angle})`}>
               <path d={`M .19 0 H ${tip} m -.16 -.15 L ${tip} 0 l -.16 .15`} />
             </g>
