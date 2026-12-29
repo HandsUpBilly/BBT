@@ -263,6 +263,7 @@ interface SquareProps {
   actionLabel: string | null;
   displayStep: number | null;
   stepIsPreview: boolean;
+  routeMark: string;
   pathTrails: PathTrail[];
   dice: DiceInfo | null;
   blockDice: ResolvedBlockDice | null;
@@ -286,7 +287,7 @@ interface SquareProps {
  */
 const Square = memo(function Square({
   pCol, pRow, name, portrait, classes, label, pieceTeam, pieceRole, pieceSkills, pieceClasses, pieceHasBall,
-  looseBall, inTackleZone, actionLabel, displayStep, stepIsPreview, pathTrails, dice, blockDice, trailStart, ghost,
+  looseBall, inTackleZone, actionLabel, displayStep, stepIsPreview, routeMark, pathTrails, dice, blockDice, trailStart, ghost,
   branchGhosts, focusable,
   onSquareClick, onPieceClick, onSquareHover, onSquareLeave,
 }: SquareProps) {
@@ -364,6 +365,7 @@ const Square = memo(function Square({
       )}
       {actionLabel && <span className="piece__action-label">{actionLabel}</span>}
 
+      {routeMark && <span className={routeMark} aria-hidden="true" />}
       {displayStep !== null && (
         <span className={`step-num ${stepIsPreview ? 'step-num--preview' : 'step-num--committed'}`}>
           {displayStep}
@@ -560,6 +562,8 @@ export function Pitch({
     state.walkedSquares.forEach((pos, i) => map.set(key(pos), i + 1));
     return map;
   }, [state.walkedSquares]);
+
+  const waypointKeys = useMemo(() => new Set(state.committedPath.map(key)), [state.committedPath]);
 
   const movementTrailMap = useMemo(
     () => buildMovementTrailMap(state.actionLog),
@@ -884,6 +888,24 @@ export function Pitch({
         ? movementStartMap.get(k) ?? null
         : null;
 
+      // One mark per square, even at crossings. A preview temporarily takes
+      // precedence over history. Never cover dice, pieces or activation badges.
+      const routeState = isGhost ? 'destination'
+        : previewStep ? 'preview'
+        : isCommitted ? 'walked'
+        : pathTrails.length ? 'history' : null;
+      const waypoint = routeState === 'walked' && waypointKeys.has(k);
+      const routeMark = routeState && !piece && trailStartNumber === null && !blockFace
+        && !squareBranchGhosts.length && !isPushTarget && !isPushDestination && !isPushOrigin
+        ? [
+            'route-dot', `route-dot--${routeState}`,
+            displayedDice || isLooseBall ? 'route-dot--offset' : '',
+            displayedDice?.isGfi ? 'route-dot--rush' : '',
+            displayedDice?.dodgeTarget != null ? 'route-dot--dodge' : '',
+            waypoint ? 'route-dot--waypoint' : '',
+          ].filter(Boolean).join(' ')
+        : '';
+
       const targetDescription = isHandoffTarget ? 'hand-off target'
         : isPassReceiver ? 'pass target'
         : isBlockTarget ? (state.isFoulTargeting ? 'foul target' : 'block target')
@@ -916,6 +938,10 @@ export function Pitch({
           squareBranchGhosts.length > 0
             ? `occupied in other universes: ${squareBranchGhosts.flatMap(g => g.labels).join(', ')}`
             : '',
+          routeMark && routeState === 'destination' ? 'movement destination'
+            : routeMark && displayStep !== null
+              ? `${waypoint ? 'waypoint' : previewStep ? 'planned step' : 'walked step'} ${displayStep}`
+              : '',
           isPushOrigin ? 'pushed from here' : '',
           isPushDestination ? 'pushed to here' : '',
           endZoneTeam ? `${teamLabel(endZoneTeam)} end zone` : '',
@@ -937,6 +963,7 @@ export function Pitch({
           actionLabel={isSelected ? actionLabel : null}
           displayStep={displayStep}
           stepIsPreview={!!previewStep}
+          routeMark={routeMark}
           pathTrails={pathTrails}
           dice={displayedDice}
           blockDice={blockFace}
