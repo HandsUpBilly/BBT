@@ -53,6 +53,7 @@ export function ActionTimeline({ scenario, run, branches }: TimelineSource) {
   }, [step, comparing]);
   const entry = log[step - 1];
   const frame = frames?.[step];
+  const beforeStep = log[step - 2]?.cumulativeProb ?? 1;
   const seek = (n: number) => { setPlaying(false); setIndex(n); };
   useEffect(() => {
     if (!playing || comparing || step >= log.length) return;
@@ -112,6 +113,16 @@ export function ActionTimeline({ scenario, run, branches }: TimelineSource) {
       {comparing && !!movedFrom?.length && <small>Dashed rings show positions on your line.</small>}
       {comparing ? <div>Universe {branches.find(b => b.id === id)?.number} · {changes.map(p => p.name + (onPitch(p.position) ? '' : ' off pitch')).join(', ') || 'Same player positions'}</div>
         : <div>{entry ? entry.pieceName + ' · ' + describe(entry) + ' · ' + pct(entry.cumulativeProb) : 'Starting formation'}</div>}
+      {!comparing && (
+        <div className="timeline-risk" role="group" aria-label="Step probability">
+          <div>Before <strong>{pct(beforeStep)}</strong></div>
+          {entry?.kind === 'block'
+            ? <div>Block <strong>Split</strong></div>
+            : <div>Step <strong>{pct(entry?.actionProb ?? 1)}</strong></div>}
+          <div>After <strong>{pct(entry?.cumulativeProb ?? 1)}</strong></div>
+          {entry?.kind === 'block' && <small>{entry.diceCount} block {entry.diceCount === 1 ? 'die' : 'dice'} · {entry.picker} picks · {entry.acceptedFaces.map(face => face.replaceAll('-', ' ')).join(', ')}. The tree weights this split.</small>}
+        </div>
+      )}
       {!comparing && <>
         <div ref={rail} className="action-timeline__rail" role="group" aria-label="Inspect steps">
           {Array.from({ length: log.length + 1 }, (_, i) => (

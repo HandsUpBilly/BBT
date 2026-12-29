@@ -16,3 +16,28 @@
 .action-timeline__controls input { flex: 1; min-width: 0; accent-color: #70d0fc; }
 .action-timeline button[aria-pressed="true"] { background: #80dcff; color: #102421; }
 .action-timeline .timeline-split { border: 2px solid #ffce72; }
+.timeline-risk {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  background: #102820;
+  padding: 6px;
+  border-radius: 5px;
+  color: #cfe2d9;
+  font-size: .76rem;
+  font-variant-numeric: tabular-nums;
+}
+.timeline-risk strong { display: block; color: #fff; }
+.timeline-risk div:last-of-type strong { color: #80dcff; }
+.timeline-risk small { grid-column: 1 / -1; font: inherit; }
+
+/* Keep the playback controls visible when the risk breakdown appears. */
+.action-log-menu__dropdown:has(.action-timeline) {
+  max-height: min(620px, calc(100dvh - 100px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  box-sizing: border-box;
+}
+.action-timeline__controls {
+  position: sticky;
+  bottom: 0;
+  background: var(--color-surface-2, #112621);
+}
