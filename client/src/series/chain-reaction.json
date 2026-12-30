@@ -1,12 +1,13 @@
 {
   "id": "chain-reaction",
-  "name": "Chain Reaction",
+  "name": "One Turn Touchdowns",
   "label": "Chain pushes",
-  "description": "Swiftfoot needs one more square. Break through one, two and finally three ranks to score in a single turn.",
+  "description": "Thirteen squares to the end zone. Build a chain of blocks from the line of scrimmage and give your runner a chance to score.",
   "scenarioIds": [
     "scenario-chain-1",
     "scenario-chain-2",
-    "scenario-chain-3"
+    "scenario-chain-3",
+    "scenario-chain-4"
   ],
   "teams": [
     "human",

@@ -171,7 +171,19 @@ Drop the `.json` file in `client/src/scenarios/`. The client picks it up via
 registration in either place — and never hand-edit
 `netlify/functions/scenarioSeed.js`.
 
-## Chain Reaction
+## One Turn Touchdowns
 
-The three scenario-chain puzzles are series-only. Each adds one occupied rank.
-The chainTouchdown test plays both push outcomes on the published boards.
+The series keeps the `chain-reaction` id. Its four series-only boards start at
+the line of scrimmage, 13 squares from the scoring end zone. The fastest
+eligible scorers have MA 9, 8, 8 and 7. Even with both rushes, they need
+two, three, three and four separate pushes respectively. More occupied
+squares in one chain cannot give a player a second square of displacement.
+
+`chainTouchdown.test.ts` checks every potential receiver's starting range
+and plays the scoring routes through the branch engine. The second board
+changes block target after a knockdown. The third disables the blitz. The
+fourth uses its own Imperial Nobility and Black Orc rosters. Preserve these
+matchups when resolving the series.
+
+Tactical references include the [FUMBBL one-turn guide](https://fumbbl.com/help:OTT)
+and its [nine-player Human example](https://fumbbl.com/help:HumanOTT).
