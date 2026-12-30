@@ -228,6 +228,13 @@ test('an old Arena link opens Stadium with flat tokens, zoom and replay', async 
   }
   if (!compact) {
     await expect(page.locator('.side-col--right .panel__portrait')).toHaveAttribute('src', face!);
+    const ribbon = page.getByRole('group', { name: 'Pitch view', exact: true });
+    await expect(ribbon).toBeInViewport({ ratio: 0.99 });
+    const board = await boxOf(page.locator('.pitch-wrapper'));
+    const bar = await boxOf(ribbon);
+    expect(bar.top).toBeGreaterThanOrEqual(board.bottom - 1);
+    expect(Math.abs(bar.left - board.left)).toBeLessThan(1);
+    expect(Math.abs(bar.right - board.right)).toBeLessThan(1);
   }
   await carrier.click();
   await page.locator('.piece-menu__item', { hasText: 'Move' }).first().click();
