@@ -91,3 +91,21 @@ retaining unpublished saved edits. Public scenario, progress and statistics
 endpoints read only the published snapshot. Bulk GitHub export remains a
 reviewable explicit action, not an unreviewed production push. Automatically
 scheduled GitHub PR creation is not part of this release.
+
+## Publishing and recovery
+
+When moving a puzzle between series, first save the drafts. Publish its
+removal from the old series before publishing its addition to the new one.
+Membership checks use the published owners. Unpublished edits do not
+change which puzzles the rankings reset screen lists.
+
+In Puzzle Creator, View History opens the saved revisions for the selected
+puzzle. Save or discard local edits before restoring. Restore requires the
+current draft revision and records a new one. Publish the restored draft
+separately to change what players see. Local Express editing has no history,
+publication or GitHub export controls.
+
+The content endpoints apply independent read and write budgets per verified
+administrator on each warm function instance. Each minute allows 10 GitHub
+previews and 5 exports, 60 history reads and 20 restores, and 20 publications.
+A throttled request returns 429 with Retry-After before opening the catalogue.

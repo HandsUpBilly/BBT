@@ -3,7 +3,9 @@ import { contentVersions } from './contentStore.js';
 import { planContentExport } from '../../shared/contentGitSync.js';
 import { parseExportSelection, filterExportItems } from '../../shared/contentExportSelection.js';
 import { AdminAuthError, authErrorResponse, requireAdminGoogleUser } from './auth.js';
+import { createEditorContentLimit } from '../../shared/rateLimit.js';
 
+const limitRequest = createEditorContentLimit({ reads: 10, writes: 5 });
 const REPO = 'HandsUpBilly/BBT';
 const GITHUB_API = 'https://api.github.com';
 const branch = 'staging';
@@ -74,12 +76,14 @@ export default async function handler(req) {
   // The legacy editor permits unrestricted local development when no
   // allowlist exists. Never grant that fallback permission to GitHub writes.
   if (!admin?.email) return json(403, { errors: ['A verified administrator is required for GitHub export.'] });
+  const throttled = limitRequest(req.method, admin);
+  if (throttled) return throttled;
   const token = process.env.GITHUB_CONTENT_SYNC_TOKEN;
-  const catalog = await loadContent(editorStore());
-  const status = contentVersions(catalog);
   if (!token) return json(503, { errors: [
     'Configure GITHUB_CONTENT_SYNC_TOKEN (Contents and Pull requests: read/write) on the Netlify site.',
   ] });
+  const catalog = await loadContent(editorStore());
+  const status = contentVersions(catalog);
   try {
     let selected = null;
     let requestedBaseSha = null;

@@ -115,3 +115,19 @@ export const PROFILE_RATE_LIMIT = { limit: 10, windowMs: 10 * 60 * 1000 };
 
 /** Public progress reads fan out across multiple Blobs keys; allow generous normal browsing while throttling bursts. */
 export const PROGRESS_RATE_LIMIT = { limit: 60, windowMs: 60 * 1000 };
+
+// Per verified editor and warm instance. Keep reads independent of writes so a
+// burst of previews cannot prevent an administrator restoring a saved draft.
+export function createEditorContentLimit({ reads, writes }) {
+  const read = createRateLimiter({ limit: reads, windowMs: 60_000 });
+  const write = createRateLimiter({ limit: writes, windowMs: 60_000 });
+  return (method, admin) => {
+    const take = method === 'GET' ? read : write;
+    const result = take(admin.providerUserId || admin.email.toLowerCase());
+    if (result.allowed) return null;
+    return Response.json({ errors: ['Too many editor requests. Please wait and try again.'] }, {
+      status: 429,
+      headers: { 'Cache-Control': 'no-store', 'Retry-After': String(result.retryAfterSeconds) },
+    });
+  };
+}

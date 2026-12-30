@@ -44,11 +44,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function renderEditor(scenarios: Scenario[] = [savedScenario], series?: SeriesDefinition[]) {
+function renderEditor(scenarios: Scenario[] = [savedScenario], series?: SeriesDefinition[], local = false) {
   const initialData = {
     scenarios,
     revisions: { 'scenarios/scenario-001': 1, 'series/default': 1 },
-    publishedRevisions: { 'scenarios/scenario-001': 1, 'series/default': 1 },
+    publishedRevisions: local ? undefined : { 'scenarios/scenario-001': 1, 'series/default': 1 },
     pendingPublish: { scenarios: [], series: [] },
     series: series ?? [{
       id: 'default',
@@ -85,6 +85,31 @@ function openCreatorTool(name: RegExp) {
 }
 
 describe('PuzzleEditor unsaved changes', { timeout: 15_000 }, () => {
+  it('hides the Netlify-only history, publish and export controls on Express', async () => {
+    renderEditor([savedScenario], undefined, true);
+    await screen.findByDisplayValue('Saved Puzzle');
+    expect(screen.getByRole('button', { name: 'Save Puzzle' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /View History|Publish Draft|Review Live Changes/ })).toBeNull();
+  });
+
+  it('shows history on the selected puzzle and protects unsaved edits during restore', async () => {
+    const fetchMock = renderEditor();
+    const name = await screen.findByDisplayValue('Saved Puzzle');
+    fetchMock.mockResolvedValueOnce({ ok: true, json: async () => ({
+      revision: 1, changes: [{ revision: 1, at: '2026-12-10T12:00:00Z', actor: 'editor' }],
+    }) });
+    fireEvent.click(screen.getByRole('button', { name: 'View History' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Puzzle revision history' });
+    const restore = within(dialog).getByRole('button', { name: 'Restore' }) as HTMLButtonElement;
+    expect(restore.disabled).toBe(false);
+    fireEvent.change(name, { target: { value: 'Unsaved edits' } });
+    expect(restore.disabled).toBe(true);
+    fireEvent.click(restore);
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close History' }));
+    expect(screen.queryByRole('dialog', { name: 'Puzzle revision history' })).toBeNull();
+  });
+
   it('keeps a non-functional Side missions placeholder visible for future authoring', async () => {
     renderEditor();
     await screen.findByDisplayValue('Saved Puzzle');
