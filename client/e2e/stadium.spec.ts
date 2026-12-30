@@ -1,9 +1,30 @@
 import { expect, test, type Page } from '@playwright/test';
 import { boxOf, isTouch, canHover, clippedSquares, hasHorizontalOverflow, signInAsGuest, startScenario } from './helpers';
 
+async function openDisplay(page: Page) {
+  const touch = await isTouch(page);
+  const menu = page.getByRole('button', { name: /Player menu for/ });
+  if (touch) await menu.tap(); else await menu.click();
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('menuitem', { name: /Switch to/ })).toHaveCount(0);
+  await expect(page.getByRole('menuitemcheckbox', { name: /Floodlights|Animations/ })).toHaveCount(0);
+  const settings = page.getByRole('menuitem', { name: 'Settings', exact: true });
+  if (touch) await settings.tap(); else await settings.click();
+  const display = page.locator('.settings-display');
+  await expect(display.getByRole('heading', { name: 'Display', exact: true })).toBeVisible();
+  await expect(display.getByRole('group', { name: 'Interface' })).toBeVisible();
+}
+
+async function back(page: Page) {
+  await page.getByRole('button', { name: '← Back' }).click();
+}
+
 async function toggle(page: Page, name: string) {
-  await page.getByRole('button', { name: /Player menu for/ }).click();
-  await page.getByRole('menuitem', { name, exact: true }).click();
+  await openDisplay(page);
+  const choice = page.getByRole('group', { name: 'Interface' }).getByRole('button', { name, exact: true });
+  await choice.click();
+  await expect(choice).toHaveAttribute('aria-pressed', 'true');
+  await back(page);
 }
 
 test('Stadium fills a phone screen without pushing login below the fold', async ({ page }) => {
@@ -23,7 +44,7 @@ test('Stadium fills a phone screen without pushing login below the fold', async 
     const artwork = await boxOf(hero.locator('.stadium-art'));
     expect(artwork.top).toBeCloseTo(0, 0);
     expect(artwork.height).toBeGreaterThan(height * .55);
-    await expect(toggle).toBeInViewport({ ratio: .99 });
+    await expect(toggle).toHaveCount(0);
     await expect(login).toBeInViewport({ ratio: .99 });
     expect(await hasHorizontalOverflow(page)).toBe(false);
   }
@@ -31,6 +52,11 @@ test('Stadium fills a phone screen without pushing login below the fold', async 
 
 test('Stadium default, saved preference, temporary links and Free Play', async ({ page }) => {
   await page.goto('/');
+  await signInAsGuest(page, 'Stadium Tester');
+  await expect(page.locator('.series-row .formation')).toHaveCount(0);
+  await expect(page.locator('.series-row__crest').first()).toBeVisible();
+  await expect(page.locator('.series-row[data-tutorial] .learn-banner')).toBeVisible();
+  await openDisplay(page);
   const selector = page.getByRole('group', { name: 'Interface' });
   await expect(selector.getByRole('button')).toHaveCount(2);
   const stadium = selector.getByRole('button', { name: 'Stadium' });
@@ -38,21 +64,24 @@ test('Stadium default, saved preference, temporary links and Free Play', async (
   await expect(stadium).toHaveAttribute('aria-pressed', 'true');
   await classic.click();
   await page.reload();
+  await openDisplay(page);
   await expect(classic).toHaveAttribute('aria-pressed', 'true');
   await page.goto('/?view=stadium');
+  await openDisplay(page);
   await expect(stadium).toHaveAttribute('aria-pressed', 'true');
   await page.goto('/');
+  await openDisplay(page);
   await expect(classic).toHaveAttribute('aria-pressed', 'true');
   await stadium.click();
   await page.goto('/?view=classic');
+  await openDisplay(page);
   await expect(classic).toHaveAttribute('aria-pressed', 'true');
   await page.goto('/');
-  await signInAsGuest(page, 'Stadium Tester');
   await expect(page.locator('.stadium-hero')).toBeVisible();
   expect(await hasHorizontalOverflow(page)).toBe(false);
   await page.getByRole('tab', { name: 'Free Play' }).click();
   await expect(page.locator('.challenge-tile .formation svg').first()).toBeVisible();
-  await selector.getByRole('button', { name: 'Classic' }).click();
+  await toggle(page, 'Classic');
   await expect(page.getByRole('tab', { name: 'Free Play' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('.challenge-tile').first()).toBeVisible();
 });
@@ -94,7 +123,11 @@ test('a plotted move survives floodlight and interface changes', async ({ page }
   await page.getByRole('button', { name: 'Start tutorial' }).click();
   await page.locator('.tutorial-chooser__card').first().getByRole('button', { name: 'Play', exact: true }).click();
   await page.locator('.pitch__grid').waitFor();
-  await page.getByRole('button', { name: 'Dismiss drill objective' }).click();
+  await page.getByRole('button', { name: 'Skip coaching', exact: true }).click();
+  // Tutorial interaction starts zoomed; Fit is a whole-pitch overview.
+  expect((await boxOf(page.locator('.square:has(.piece--carrier)').first())).width).toBeGreaterThan(16);
+  const fitPitch = page.getByRole('button', { name: 'Fit pitch', exact: true });
+  if (await fitPitch.isVisible()) await fitPitch.click();
   await expect(page.locator('.square')).toHaveCount(390);
   const carrier = page.locator('.square:has(.piece--carrier)').first();
   const portrait = carrier.locator('img.piece__portrait');
@@ -104,7 +137,6 @@ test('a plotted move survives floodlight and interface changes', async ({ page }
   const face = await portrait.getAttribute('src');
   expect(await hasHorizontalOverflow(page)).toBe(false);
   expect((await clippedSquares(page)).count).toBe(0);
-  expect((await boxOf(carrier)).width).toBeGreaterThan(16);
   await carrier.click();
   await page.locator('.piece-menu__item', { hasText: 'Move' }).first().click();
   await page.locator('.piece-menu__confirm').click();
@@ -121,28 +153,38 @@ test('a plotted move survives floodlight and interface changes', async ({ page }
     await waypoint.tap();
   }
   await expect(waypoint).toHaveClass(/square--path/);
-  const menu = page.getByRole('button', { name: /Player menu for/ });
-  const lights = page.getByRole('menuitemcheckbox', { name: /Floodlights/ });
+  const lights = page.getByRole('checkbox', { name: /Floodlights/ });
   const bounds = await boxOf(carrier);
   const badge = await boxOf(carrier.locator('.piece--carrier > .ball-marker'));
   expect(badge.left).toBeGreaterThan(bounds.left + bounds.width / 2);
   expect(badge.bottom).toBeLessThan(bounds.top + bounds.height / 2);
-  await menu.click();
+  await openDisplay(page);
   await lights.click();
-  await expect(lights).toHaveAttribute('aria-checked', 'false');
+  await expect(lights).not.toBeChecked();
+  const animations = page.getByRole('checkbox', { name: /Animations/ });
+  await animations.uncheck();
+  await back(page);
+  await expect(page.locator('.app--game')).toHaveAttribute('data-motion', 'off');
   await expect(page.locator('.stadium-seats')).toHaveCount(0);
   await expect(waypoint).toHaveClass(/square--path/);
   expect(await boxOf(carrier)).toEqual(bounds);
+  await openDisplay(page);
   await lights.click();
-  await expect(lights).toHaveAttribute('aria-checked', 'true');
-  await menu.click();
-  await toggle(page, 'Switch to Classic');
+  await expect(lights).toBeChecked();
+  await animations.check();
+  await back(page);
+  await expect(page.locator('.app--game')).toHaveAttribute('data-motion', 'on');
+  await toggle(page, 'Classic');
   await expect(page.locator('[data-stadium]')).toHaveCount(0);
   await expect(carrier.locator('.piece--selected')).toBeVisible();
   await expect(waypoint).toHaveClass(/square--path/);
-  await toggle(page, 'Switch to Stadium');
+  await toggle(page, 'Stadium');
   await expect(portrait).toHaveAttribute('src', face!);
-  await expect(page.locator('.stadium-seats')).toBeVisible();
+  if (await page.getByRole('button', { name: 'Game tools' }).isVisible()) {
+    await expect(page.locator('.stadium-seats')).toBeHidden();
+  } else {
+    await expect(page.locator('.stadium-seats')).toBeVisible();
+  }
   await expect(carrier.locator('.piece--selected')).toBeVisible();
   await expect(waypoint).toHaveClass(/square--path/);
   expect((await clippedSquares(page)).count).toBe(0);
@@ -152,20 +194,25 @@ test('an old Arena link opens Stadium with flat tokens, zoom and replay', async 
   test.setTimeout(120_000);
   await page.goto('/?view=arena');
   await signInAsGuest(page, 'Replay Tester');
+  await openDisplay(page);
   const selector = page.getByRole('group', { name: 'Interface' });
   await expect(selector.getByRole('button', { name: 'Arena' })).toHaveCount(0);
   await expect(selector.getByRole('button', { name: 'Stadium' })).toHaveAttribute('aria-pressed', 'true');
   expect(await hasHorizontalOverflow(page)).toBe(false);
+  await back(page);
   await page.getByRole('button', { name: 'Start tutorial' }).click();
   await page.locator('.tutorial-chooser__card').first().getByRole('button', { name: 'Play', exact: true }).click();
-  await page.getByRole('button', { name: 'Dismiss drill objective' }).click();
+  await page.getByRole('button', { name: 'Skip coaching', exact: true }).click();
+  // Tutorial interaction starts zoomed; Fit is a whole-pitch overview.
+  expect((await boxOf(page.locator('.square:has(.piece--carrier)').first())).width).toBeGreaterThan(16);
+  const fitPitch = page.getByRole('button', { name: 'Fit pitch', exact: true });
+  if (await fitPitch.isVisible()) await fitPitch.click();
   const carrier = page.locator('.square:has(.piece--carrier)').first();
   const portrait = carrier.locator('img.piece__portrait');
   await expect(portrait).toBeVisible();
   const face = await portrait.getAttribute('src');
   await expect(page.locator('.pitch canvas')).toHaveCount(0);
   const firstWidth = (await boxOf(carrier)).width;
-  expect(firstWidth).toBeGreaterThan(16);
   expect((await clippedSquares(page)).count).toBe(0);
   const compact = await page.getByRole('button', { name: 'Game tools' }).isVisible();
   async function lens(desktop: string, mobile = desktop) {
@@ -202,9 +249,9 @@ test('an old Arena link opens Stadium with flat tokens, zoom and replay', async 
   await expect(carrier).toBeInViewport();
   await lens('Fit', 'Fit pitch');
   await lens('Swap ends');
-  await toggle(page, 'Switch to Classic');
+  await toggle(page, 'Classic');
   await expect(page.locator('.stadium-seats')).toHaveCount(0);
-  await toggle(page, 'Switch to Stadium');
+  await toggle(page, 'Stadium');
   await expect(portrait).toHaveAttribute('src', face!);
   await expect(waypoint).toHaveClass(/square--path/);
   expect(await hasHorizontalOverflow(page)).toBe(false);
@@ -268,7 +315,8 @@ test('an old Arena link opens Stadium with flat tokens, zoom and replay', async 
 
 test('the scored universe card keeps its next action aligned, visible and focused', async ({ page }) => {
   await page.goto('/?view=stadium');
-  await expect(page.locator('.view-switch')).toBeVisible();
+  await expect(page.locator('.identity-gate__login')).toBeVisible();
+  await expect(page.locator('.view-switch')).toHaveCount(0);
   await page.evaluate(async () => {
     document.getElementById('root')!.style.display = 'none';
     const fixture = '/src/test/stadiumResultFixture.tsx';
@@ -310,8 +358,8 @@ test('Stadium block preview keeps outcome odds and actions reachable', async ({ 
   const block = page.locator('.piece-menu__item', { hasText: 'Block' });
   // Stay on the keyboard throughout. A synthetic mouse click on the
   // floating menu leaves a pointer over the pitch as the menu closes.
-  await block.locator('input').press('Space');
-  await expect(block.locator('input')).toBeChecked();
+  await block.press('Enter');
+  await expect(block).toHaveAttribute('aria-pressed', 'true');
   await page.locator('.piece-menu__confirm').press('Enter');
   const target = page.locator('.square[data-square="6F"]');
   await expect(target).toHaveClass(/square--block-target/);
@@ -324,6 +372,8 @@ test('Stadium block preview keeps outcome odds and actions reachable', async ({ 
   await expect(cards).toHaveCount(2);
   expect(await boxOf(page.locator('.pitch__grid'))).toEqual(boardBeforeComparison);
   if (await page.locator('.info-sheet').isVisible()) {
+    await sheet.locator('.info-sheet__tab').click();
+    await expect(cards.first().locator('.panel__stats')).toBeVisible();
     const stats = await Promise.all([0, 1].map(async index => {
       const card = cards.nth(index);
       const name = await boxOf(card.locator('.panel__name'));
@@ -471,6 +521,16 @@ test('compact player stats keep the inspected square under the pointer', async (
   const player = page.locator('.square[data-square="6F"]');
   await expect(sheet).toBeVisible();
   await expect(tab).toHaveAttribute('aria-expanded', 'false');
+  // Inspection updates the collapsed label without opening a panel. Opening
+  // details is explicit; once open, hovering/focusing another player is stable.
+  if (mouse) await player.hover();
+  else await player.tap();
+  await expect(tab).toHaveAttribute('aria-expanded', 'false');
+  await tab.click();
+  await expect(tab).toHaveAttribute('aria-expanded', 'true');
+  await expect(sheet.locator('.panel__name')).toHaveText('Nobgul Linebasher');
+  await expect(sheet.locator('.panel__stat-label')).toHaveText(['MA', 'ST', 'AG', 'PA', 'AV']);
+  await expect(sheet.locator('.panel__stats')).toBeInViewport();
   const pitchBefore = await boxOf(grid);
   const cellBefore = await boxOf(player);
   const sheetBefore = await boxOf(sheet);
@@ -484,20 +544,12 @@ test('compact player stats keep the inspected square under the pointer', async (
       document.elementFromPoint(x, y)?.closest('.square')?.getAttribute('data-square'),
     { x, y })).toBe('6F');
   };
-  if (mouse) await page.mouse.move(x, y);
-  else await page.touchscreen.tap(x, y);
-  await expect(tab).toHaveAttribute('aria-expanded', 'true');
-  await expect(sheet.locator('.panel__name')).toHaveText('Nobgul Linebasher');
-  await expect(sheet.locator('.panel__stat-label')).toHaveText(['MA', 'ST', 'AG', 'PA', 'AV']);
-  await expect(sheet.locator('.panel__stats')).toBeInViewport();
-  await assertStable();
   // Focus uses the same inspection path, even without a mouse or pen.
   await page.locator('.square[data-square="6G"]').focus();
   await expect(sheet.locator('.panel__name')).toHaveText('Muzgash Skullkrak');
   await assertStable();
   await tab.click();
   await expect(tab).toHaveAttribute('aria-expanded', 'false');
-  await assertStable();
   expect((await clippedSquares(page)).count).toBe(0);
   expect(await hasHorizontalOverflow(page)).toBe(false);
 });

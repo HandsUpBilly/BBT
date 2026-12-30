@@ -1,0 +1,207 @@
+{
+  "id": "scenario-chain-3",
+  "name": "Through the Pack",
+  "description": "OBJECTIVE: Score a touchdown in one turn. Three packed ranks protect the ball. Only the carrier can score, and every player can act just once.",
+  "activeTeam": "human",
+  "teams": [
+    "human",
+    "orc"
+  ],
+  "objective": "touchdown",
+  "enabledActions": [
+    "move",
+    "block"
+  ],
+  "freePlay": false,
+  "published": true,
+  "ballPosition": null,
+  "pieces": [
+    {
+      "id": "Blocker",
+      "team": "human",
+      "role": "lineman",
+      "name": "Hart",
+      "ma": 6,
+      "st": 3,
+      "ag": 3,
+      "pa": 4,
+      "av": 9,
+      "skills": [],
+      "position": {
+        "col": 7,
+        "row": 13
+      },
+      "hasBall": false
+    },
+    {
+      "id": "Defender",
+      "team": "orc",
+      "role": "lineman",
+      "name": "Grukk",
+      "ma": 6,
+      "st": 3,
+      "ag": 3,
+      "pa": 4,
+      "av": 9,
+      "skills": [],
+      "position": {
+        "col": 7,
+        "row": 12
+      },
+      "hasBall": false
+    },
+    {
+      "id": "west-0",
+      "team": "human",
+      "role": "lineman",
+      "name": "Otto",
+      "ma": 6,
+      "st": 3,
+      "ag": 3,
+      "pa": 4,
+      "av": 9,
+      "skills": [],
+      "position": {
+        "col": 6,
+        "row": 9
+      },
+      "hasBall": false
+    },
+    {
+      "id": "Runner",
+      "team": "human",
+      "role": "lineman",
+      "name": "Swiftfoot",
+      "ma": 6,
+      "st": 3,
+      "ag": 3,
+      "pa": 4,
+      "av": 9,
+      "skills": [],
+      "position": {
+        "col": 7,
+        "row": 9
+      },
+      "hasBall": true
+    },
+    {
+      "id": "east-0",
+      "team": "human",
+      "role": "lineman",
+      "name": "Axel",
+      "ma": 6,
+      "st": 3,
+      "ag": 3,
+      "pa": 4,
+      "av": 9,
+      "skills": [],
+      "position": {
+        "col": 8,
+        "row": 9
+      },
+      "hasBall": false
+    },
+    {
+      "id": "west-1",
+      "team": "human",
+      "role": "lineman",
+      "name": "Kurt",
+      "ma": 6,
+      "st": 3,
+      "ag": 3,
+      "pa": 4,
+      "av": 9,
+      "skills": [],
+      "position": {
+        "col": 6,
+        "row": 10
+      },
+      "hasBall": false
+    },
+    {
+      "id": "link-1",
+      "team": "human",
+      "role": "lineman",
+      "name": "Leo",
+      "ma": 6,
+      "st": 3,
+      "ag": 3,
+      "pa": 4,
+      "av": 9,
+      "skills": [],
+      "position": {
+        "col": 7,
+        "row": 10
+      },
+      "hasBall": false
+    },
+    {
+      "id": "east-1",
+      "team": "human",
+      "role": "lineman",
+      "name": "Rolf",
+      "ma": 6,
+      "st": 3,
+      "ag": 3,
+      "pa": 4,
+      "av": 9,
+      "skills": [],
+      "position": {
+        "col": 8,
+        "row": 10
+      },
+      "hasBall": false
+    },
+    {
+      "id": "west-2",
+      "team": "human",
+      "role": "lineman",
+      "name": "Hans",
+      "ma": 6,
+      "st": 3,
+      "ag": 3,
+      "pa": 4,
+      "av": 9,
+      "skills": [],
+      "position": {
+        "col": 6,
+        "row": 11
+      },
+      "hasBall": false
+    },
+    {
+      "id": "link-2",
+      "team": "human",
+      "role": "lineman",
+      "name": "Bruno",
+      "ma": 6,
+      "st": 3,
+      "ag": 3,
+      "pa": 4,
+      "av": 9,
+      "skills": [],
+      "position": {
+        "col": 7,
+        "row": 11
+      },
+      "hasBall": false
+    },
+    {
+      "id": "east-2",
+      "team": "human",
+      "role": "lineman",
+      "name": "Lukas",
+      "ma": 6,
+      "st": 3,
+      "ag": 3,
+      "pa": 4,
+      "av": 9,
+      "skills": [],
+      "position": {
+        "col": 8,
+        "row": 11
+      },
+      "hasBall": false
+    }
+  ]
+}

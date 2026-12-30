@@ -1,6 +1,6 @@
 import type { PlayerPiece, Team } from './types';
 import { playerPortraitFor } from './playerPortraits';
-import { teamIconSource } from './teamPresentation';
+import { teamLabel, teamIconSource } from './teamPresentation';
 import { agilityTarget, armourTarget, targetLabel } from './playerStats';
 import './PlayerPanel.css';
 
@@ -109,7 +109,7 @@ export function PlayerPanel({ piece, side, role }: Props) {
 
       {/* Name + role */}
       <div className="panel__name">{piece.name}</div>
-      <div className="panel__role">{piece.role ?? 'Lineman'}</div>
+      <div className="panel__role">{teamLabel(piece.team)} · {piece.role ?? 'Lineman'}</div>
 
       {/* Stats */}
       <div className="panel__stats">

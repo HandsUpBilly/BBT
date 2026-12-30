@@ -22,7 +22,7 @@ test.describe('two-player comparison', () => {
   async function declareBlock(page: import('@playwright/test').Page) {
     await page.locator('.square[data-square="7F"] .piece').click();
     await page.locator('.piece-menu').waitFor({ state: 'visible' });
-    await page.locator('.piece-menu__item', { hasText: 'Block' }).locator('input').check();
+    await page.getByRole('button', { name: 'Block', exact: true }).click();
     await page.locator('.piece-menu__confirm').click();
     await expect(page.locator('.square--block-target').first()).toBeVisible();
   }

@@ -170,3 +170,8 @@ Drop the `.json` file in `client/src/scenarios/`. The client picks it up via
 `scripts/generate-scenario-seed.mjs` during the build. No manual import
 registration in either place — and never hand-edit
 `netlify/functions/scenarioSeed.js`.
+
+## Chain Reaction
+
+The three scenario-chain puzzles are series-only. Each adds one occupied rank.
+The chainTouchdown test plays both push outcomes on the published boards.

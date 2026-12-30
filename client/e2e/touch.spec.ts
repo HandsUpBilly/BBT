@@ -21,7 +21,7 @@ test.describe('touch: plot before commit', () => {
     await carrier.tap();
     await page.locator('.piece-menu').waitFor({ state: 'visible' });
     await page.getByText('Move', { exact: true }).tap();
-    await page.getByRole('button', { name: /confirm/i }).tap();
+    await page.getByRole('button', { name: 'Start Move', exact: true }).tap();
     await page.locator('.square--reachable').first().waitFor({ state: 'visible' });
   }
 
@@ -88,8 +88,8 @@ test.describe('touch: plot before commit', () => {
 
     const decision = page.locator('.move-decision');
     await expect(decision).toBeVisible();
-    await expect(decision.getByRole('button', { name: 'Confirm Move' })).toHaveText('✓');
-    await expect(decision.getByRole('button', { name: 'Plot Again' })).toHaveText('×');
+    await expect(decision.getByRole('button', { name: 'Confirm Move' })).toHaveText('Confirm move');
+    await expect(decision.getByRole('button', { name: 'Edit route' })).toHaveText('Edit route');
   });
 
   test('showing the endpoint decision does not resize the pitch', async ({ page }) => {
@@ -112,7 +112,7 @@ test.describe('touch: plot before commit', () => {
     expect(after, 'the pitch moved or resized when the endpoint decision appeared').toEqual(before);
   });
 
-  test('Plot Again rewinds every provisional waypoint', async ({ page }) => {
+  test('Edit route rewinds every provisional waypoint', async ({ page }) => {
     await selectAndMove(page);
     const maBefore = await remainingMa(page);
 
@@ -122,7 +122,7 @@ test.describe('touch: plot before commit', () => {
     const endpoint = page.locator(`.square[data-square="${targetSquare}"]`);
     await endpoint.tap();
     await endpoint.tap();
-    await page.locator('.move-decision').getByRole('button', { name: 'Plot Again' }).tap();
+    await page.locator('.move-decision').getByRole('button', { name: 'Edit route' }).tap();
 
     await expect(page.locator('.move-decision')).toHaveCount(0);
     await expect(page.locator('.square--path')).toHaveCount(0);

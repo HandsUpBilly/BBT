@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
   await startScenario(page, 'Things are getting serious', 'Block Dialog Tester', 'classic');
 
   await page.locator('.square[data-square="7F"]').press('Enter');
-  await page.locator('.piece-menu__item', { hasText: 'Block' }).locator('input').press('Space');
+  await page.getByRole('button', { name: 'Block', exact: true }).press('Enter');
   await page.locator('.piece-menu__confirm').press('Enter');
   const target = page.locator('.square[data-square="6F"]');
   await expect(target).toHaveClass(/square--block-target/);
@@ -20,6 +20,9 @@ test.beforeEach(async ({ page }) => {
 
 test('explains the dice and fits every supported viewport', async ({ page }) => {
   const dialog = page.locator('.block-split');
+  await expect(page.locator('.action-dock .block-split')).toHaveCount(0);
+  await expect(page.locator('.app--game > .modal-backdrop .block-split')).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeInViewport({ ratio: .99 });
   await expect(dialog.getByText('Possible outcomes')).toBeVisible();
   await expect(dialog.getByText(/ST \d+ \+ \d+ assists? = \d+/).first()).toBeVisible();
   await expect(dialog.getByText(/\d dice?, (even strength|uphill|downhill)/)).toBeVisible();

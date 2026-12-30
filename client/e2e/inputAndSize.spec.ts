@@ -100,7 +100,7 @@ test.describe('interaction follows hover capability', () => {
     await carrier.click();
     await page.locator('.piece-menu').waitFor({ state: 'visible' });
     await page.getByText('Move', { exact: true }).click();
-    await page.getByRole('button', { name: /confirm/i }).click();
+    await page.getByRole('button', { name: 'Start Move', exact: true }).click();
     await page.locator('.square--reachable').first().waitFor();
 
     await page.locator('.square--reachable').last().hover();
@@ -129,7 +129,7 @@ test.describe('interaction follows hover capability', () => {
     await carrier.click();
     await page.locator('.piece-menu').waitFor({ state: 'visible' });
     await page.getByText('Move', { exact: true }).click();
-    await page.getByRole('button', { name: /confirm/i }).click();
+    await page.getByRole('button', { name: 'Start Move', exact: true }).click();
 
     const target = page.locator('.square--reachable').last();
     const targetSquare = await target.getAttribute('data-square');
@@ -144,7 +144,7 @@ test.describe('interaction follows hover capability', () => {
     await page.locator(`.square[data-square="${targetSquare}"]`).click();
     const decision = page.locator('.move-decision');
     await expect(decision.getByRole('button', { name: 'Confirm Move' })).toBeVisible();
-    await expect(decision.getByRole('button', { name: 'Plot Again' })).toBeVisible();
+    await expect(decision.getByRole('button', { name: 'Edit route' })).toBeVisible();
   });
 
   test('a non-hovering pointer plots the route with its first tap', async ({ page }) => {
@@ -154,7 +154,7 @@ test.describe('interaction follows hover capability', () => {
     await carrier.tap();
     await page.locator('.piece-menu').waitFor({ state: 'visible' });
     await page.getByText('Move', { exact: true }).tap();
-    await page.getByRole('button', { name: /confirm/i }).tap();
+    await page.getByRole('button', { name: 'Start Move', exact: true }).tap();
     await page.locator('.square--reachable').first().waitFor();
 
     await page.locator('.square--reachable').last().tap();

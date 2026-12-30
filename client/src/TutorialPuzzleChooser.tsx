@@ -30,6 +30,7 @@ export function TutorialPuzzleChooser({
         <button type="button" className="lb-back-btn" onClick={onLeave}>← Main menu</button>
         <p className="tutorial-chooser__eyebrow">{seriesName}</p>
         <h1>{isTutorial ? 'Choose a Tutorial drill' : 'Choose a match'}</h1>
+        {isTutorial && <p className="learn-banner">Learn to play · Start with drill 1 or choose a skill to practise.</p>}
         {stadium ? (
           <p>Play in any order. Replay a {isTutorial ? 'drill' : 'match'} to replace its score before you finish the series.</p>
         ) : isTutorial ? (

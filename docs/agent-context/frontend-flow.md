@@ -12,24 +12,23 @@ Primary files:
 Both interfaces share one App, identity, controller, active branch and plotted
 route. Stadium is the default on a fresh visit or when saved data is missing,
 invalid or inaccessible. An explicit Classic selection still takes precedence.
-Switch at sign-in, in the home masthead,
-in the player menu or in Stadium's desktop rail. Explicit interface, light
+Switch in Settings under Display. Explicit interface, light
 and motion choices live in `bbt.presentation.v1` on this browser. A link with
 `?view=stadium` or `?view=classic` previews a view without changing the saved
 default. Old `?view=arena` links and Arena preferences open Stadium. The
 switch also works in memory when local storage is blocked.
 
-Stadium draws a formation preview from the visible scenarios. The flat
+Series cards show crests. Stadium previews formations on individual matches. The flat
 pitch uses the original player portraits, skill rings and markers. Tactical
 and Plain styles, surface, coordinates and board size still work. Both views
 share the same 390 keyboard-labelled squares, legal actions and confirmation
-controls. In the player menu, Floodlights toggles the stands and illumination
+controls. In Settings, Floodlights toggles the stands and illumination
 independently of Animations. Sound is opt-in per visit. The OS reduced-motion
 setting takes priority. Animation completion never dispatches a game action.
 
 Stadium uses compact result cards and short confirmation dialogs. The
 number, dice faces and destination of the next universe come from the
-same unresolved branch used by the continue action. The block preview
+same unresolved branch used by the continue action. The block preview is a centred dialog outside the action dock. Its
 bars reuse the probabilities behind the percentages. Keep overlay styles
 in `stadium/Dialogs.css` scoped to Stadium and preserve the separate
 Classic result screens, focus traps and game callbacks.
@@ -54,6 +53,20 @@ probability against a whole-policy score.
 
 Test with `cd client && npx playwright test e2e/stadium.spec.ts
 --project=desktop --project=iphone-se`.
+
+## Desktop workspace
+
+On non-compact screens, Classic and Stadium reserve the viewport below the HUD
+for the pitch and an independently scrolling sidebar. The fixed-height action
+dock lives inside that sidebar; changing actions must never resize or move the
+pitch. The universe tree also lives in the sidebar, with its own bounded scroll
+area and an explicit collapse/expand control. Its current-universe summary stays
+visible when collapsed. Compact layouts retain their existing dock placement.
+
+`desktopWorkspace.spec.ts` measures pitch bounds across action transitions;
+`pitchSplitNavigation.spec.ts` measures them across universe creation, tree
+visibility and overflow growth. Do not replace these with static viewport-fit
+checks: a control can fit while still moving the board underneath the player.
 
 ## Button shapes
 
@@ -209,26 +222,25 @@ public avatars).
   that overflows its container cannot be scrolled to on its start side in
   every browser — anchoring Large to the top-left keeps the whole enlarged
   board reachable by scrolling down/right.
-- **Tutorial guidance is local, identity-keyed, and concept-based.** A guided
-  Tutorial puzzle starts with a compact non-modal objective card that collapses
-  when the player begins interacting. New automatic concepts use a caption
-  attached to the relevant pitch control or readout; they explain the rule and
-  a broad next objective without prescribing a player, square, or route. A
-  caption leaves when its action is performed or the player dismisses it.
-  Legal alternative play never triggers a warning or hint escalation.
-  Tackle Zones/Dodging, Hand-offs, and Pickups are request-only concepts;
-  Movement/confirmation, Passing, activation order, Blocks/Blitzes, and
-  cumulative probability may introduce themselves non-blockingly. Parallel
-  Universes is the sole first-use blocking explanation. Stadium shows the
-  live boards with their universe numbers and dice faces. Classic shows an
-  illustrated split. Both hand off to an opaque explanation attached to
-  the real universe strip. That explanation remains
-  until the player selects a universe or dismisses it. Editor previews never
-  show guidance. `showTutorialGuidance` defaults on and suppresses every
-  automatic part when disabled, including the Parallel Universes modal.
+- **Tutorial coaching follows the live interaction state.** One instruction in
+  `CoachingPanel` below the pitch replaces stacked automatic objective/concept
+  captions. It progresses through selection, action, preview, waypoint and
+  confirmation. Replayable tap examples, restart and skip are available; reduced
+  motion suppresses animation. The manual concept library and progress remain.
+  Automatic guidance respects the identity-keyed preference and is absent from
+  editor previews. Parallel Universes retains its first-use explanation.
+- **Action controls live outside the pitch.** `PieceMenu` and the shared Pitch
+  confirmation controls render into App's action dock. Mobile inspection is in
+  that same dock; desktop inspection remains in the rail. Transfers include
+  movement, action buttons can switch directly, and invalid hand-off completion
+  warns without mutating the rules state. Invalid receiver taps explain rather
+  than silently cancel. Portrait Stadium zoom uses width-based cells so opening
+  the dock cannot shrink the zoomed players. The Fit pitch shortcut is always
+  present and browser zoom is unrestricted. Tutorial drills start focused on
+  the carrier. See `docs/mobile-coaching.md` for the feedback checklist.
 - **Concept progress persists per identity.** `prefs.ts` stores each stable
   concept id as Introduced or Used; absence means Not encountered. A Used
-  concept does not introduce itself again in another drill. The manual
+  concept remains labelled Used in the manual guide. The manual
   **Tutorial guide** remains available regardless of the automatic preference,
   opens a progress-labelled concept list for the current drill, and offers a
   concept explanation followed by an optional broad tactical suggestion—never
@@ -260,10 +272,9 @@ public avatars).
   or similar touchscreen reports `(any-hover: none)`. Touch pointer-enter is
   ignored and still uses tap-to-inspect. In compact layouts a genuine hover
   opens the stats sheet and preserves the last hovered player when the pointer
-  leaves the small token. Compact Stadium reserves the stats area even when
-  collapsed, so inspection, focus and comparison cannot resize the pitch or
-  displace a pointer target. Long skill lists scroll inside the sheet. Short
-  landscape viewports retain their existing grid column beside the board.
+  leaves the small token. Mobile inspection lives in the action dock and
+  collapses to its toggle when closed. Long skill lists scroll inside the sheet.
+  Short landscape viewports put the dock beside the board.
 - **`UserMenu`'s avatar falls back to initials on load failure**, not just on
   absence — a corrupted or future-format data URL degrades the same way a
   missing one does, rather than rendering a broken image icon.
@@ -407,17 +418,12 @@ The numbered decision log follows them, with cumulative probability promoted as
 the review's conclusion; its rows collapse to a readable two-column treatment
 on narrow screens.
 
-The live pitch also marks each block split on the ancestry of the currently
-viewed universe. A small gold branching badge sits next to the original
-attacker's square, not inside a playable square. Selecting it reveals the
-block's distinct board-state outcomes with the actual grouped block-die faces
-and a universe address. Selecting one navigates to its current playable leaf;
-for a historical state which has split again, navigation follows that branch
-down to a leaf rather than rewinding authored play. Only splits on the viewed
-path are annotated, so unrelated histories do not clutter the pitch. Markers
-transpose with portrait/landscape orientation, and remain usable on phones.
-The existing universe strip and these pitch markers both call the same branch
-selection action, keeping selection and scoring consistent.
+The live pitch shows only the selected universe. Sibling ghost pieces, status
+flags and pitch split markers are not rendered during play. Universe selection
+uses the game-tree cards and compact universe controls; switching changes the
+actual board and switching back restores its authored state. Movement-preview
+ghosts within the selected universe remain available. Compact game-tree labels
+scroll with the outcomes so they cannot cover selectable cards in landscape.
 
 During a series, the touchdown analysis has a **Review Board** action. It hides
 the analysis without submitting or advancing, leaving the scored board exactly
@@ -645,10 +651,11 @@ pickup stacking on one square; keep the two together and keep
   the five stat badges run in a single horizontal row across the sheet's full
   width. Left in the portrait's narrow column they auto-stacked three rows deep
   and forced the short sheet to scroll while the wide column sat empty (#198).
-- `PieceMenu` is a floating box anchored to the clicked player's square on
-  every pointer type. `placeMenuBesideAnchor()` prefers right, left, below,
-  then above while keeping the whole box in the viewport; coarse pointers use
-  the same placement with narrower, 44px-target controls, never a bottom sheet.
+- During live play, `PieceMenu` is mounted in the action dock outside pitch
+  zoom. The dock uses 44px controls and sits below the board in portrait or
+  beside it in short landscape. While the chooser is open, duplicate status
+  text is omitted so the action menu fits the short landscape viewport.
+  The component retains anchored placement for callers without a dock.
 - `BranchStrip` is a sibling below the HUD, never a child of it. Compact
   universe cards scroll horizontally inside the strip; neither the selector
   nor its scroll width may enlarge the page viewport.
@@ -868,3 +875,11 @@ When changing app modes or navigation:
 `PieceMenu.tsx` renders actions in a two-column grid. It measures and clamps
 its fixed position to an 8px viewport inset, and keeps its header and Confirm
 button visible while only the action grid scrolls on very short screens.
+
+## Drive strip and camera
+
+The strip follows the viewed action log. The turnover gauge covers the proposed
+leg or transfer and uses the same rerolls and pure reducers as confirmation.
+It never treats a branch weight as a failure rate. Replay dice represent target
+numbers or a recorded block face. No rolls are sampled.
+Follow frames committed play in either view. A manual pan or zoom disengages it.

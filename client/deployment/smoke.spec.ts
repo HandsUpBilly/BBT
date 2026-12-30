@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { signInAsGuest } from '../e2e/helpers';
 
 test('deployed revision serves the app, assets and published catalogue', async ({ page, request }) => {
   const revision = await request.get('/build-info.json');
@@ -24,8 +25,16 @@ test('deployed revision serves the app, assets and published catalogue', async (
     const response = await page.goto('/?view=' + view);
     expect(response?.ok()).toBe(true);
     await expect(page.getByRole('button', { name: 'Log in', exact: true })).toBeVisible();
+    await expect(page.getByRole('group', { name: 'Interface' })).toHaveCount(0);
+    await expect(page.locator('.app--landing[data-stadium]')).toHaveCount(view === 'stadium' ? 1 : 0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    await signInAsGuest(page, 'Display Tester');
+    await page.getByRole('button', { name: /Player menu for/ }).click();
+    await page.getByRole('menuitem', { name: 'Settings', exact: true }).click();
     await expect(page.getByRole('group', { name: 'Interface' }).getByRole('button', { name: view, exact: false })).toHaveAttribute('aria-pressed', 'true');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    // Restore the signed-out starting point for the next link in this browser.
+    await page.evaluate(() => localStorage.removeItem('bbt.guestName.v1'));
   }
   expect(failures).toEqual([]);
 });

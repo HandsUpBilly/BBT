@@ -98,3 +98,15 @@
   .pitch-split-point__popover { width: min(260px, calc(100vw - 22px)); }
   .pitch-split-point__choice { min-height: 46px; }
 }
+
+/* Escape pitch containment so a short phone can scroll every outcome. */
+.pitch-split-point__popover--viewport {
+  position: fixed;
+  z-index: 200;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}

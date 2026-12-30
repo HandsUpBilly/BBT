@@ -39,16 +39,15 @@ import { releaseNotes } from './releaseNotes';
 import { BrandLogo } from './BrandLogo';
 import { SettingsScreen } from './SettingsScreen';
 import { HelpScreen } from './HelpScreen';
-import { TutorialObjectiveCard } from './TutorialObjectiveCard';
 import { attacksTopEndZone } from './teamPresentation';
-import { TutorialContextCaption } from './TutorialContextCaption';
 import { TutorialConceptGuideDialog } from './TutorialConceptGuideDialog';
 import { ParallelUniversesIntroDialog } from './ParallelUniversesIntroDialog';
 import { ReplayGuidanceDialog } from './ReplayGuidanceDialog';
 import { TutorialPuzzleChooser } from './TutorialPuzzleChooser';
 import { upsertSeriesPuzzleResult } from './seriesResults';
-import { TUTORIAL_LESSON_IDS, tutorialLessonFor } from './tutorialLessons';
-import type { TutorialLesson } from './tutorialLessons';
+import { CoachingPanel } from './CoachingPanel';
+import { transferGuidance } from './transferGuidance';
+import { tutorialLessonFor } from './tutorialLessons';
 import { tutorialActionSequence } from './tutorialRecap';
 import type { TutorialDrillRecap } from './tutorialRecap';
 import {
@@ -89,15 +88,18 @@ import {
   trackAnalytics,
 } from './analytics';
 import './App.css';
+import { DriveStrip } from './DriveStrip';
+import { RouteReadout } from './RouteReadout';
 import './PlaybookTheme.css';
 import { usePresentation, type Presentation } from './stadium/usePresentation';
-import { ViewSwitch } from './stadium/ViewSwitch';
 import { StadiumArt } from './stadium/StadiumHome';
 import { Touchline } from './stadium/Touchline';
 import './stadium/Stadium.css';
 import './stadium/Table.css';
 import './stadium/Match.css';
 import './stadium/Dialogs.css';
+import './Coaching.css';
+import './DesktopWorkspace.css';
 import { Terraces } from './stadium/Terraces';
 import { StadiumContext } from './stadium/context';
 
@@ -221,7 +223,6 @@ function IdentityGate({
 
   return (
     <div className="identity-gate">
-      <ViewSwitch display={display} />
       <div className="identity-gate__shell">
         {display.stadium && <StadiumArt />}
         <h1 className="identity-gate__title">Turn 16</h1>
@@ -264,12 +265,14 @@ function IdentityGate({
 
 export default function App() {
   const display = usePresentation();
+  const compact = useCompactLayout();
+  const [followPlay, setFollowPlay] = useState(false);
   const presentation = display.stadium ? {
     'data-stadium': 'overhead',
     'data-lights': display.lights ? 'on' : 'off',
     'data-zoom': display.zoom ?? 1,
     'data-motion': display.motion ? 'on' : 'off',
-  } : {};
+  } : { 'data-motion': display.motion ? 'on' : 'off' };
   useEffect(() => initializeAnalytics(), []);
   const {
     currentUser, idToken, sessionExpired, providers, mountSignInButton,
@@ -431,7 +434,14 @@ export default function App() {
   const [tutorialRecaps, setTutorialRecaps] = useState<Record<string, TutorialDrillRecap>>({});
   const [pendingTutorialReplay, setPendingTutorialReplay] = useState<Scenario | null>(null);
   const [replayLearnedConcepts, setReplayLearnedConcepts] = useState(false);
-  const [tutorialLesson, setTutorialLesson] = useState<{ lesson: TutorialLesson; step: number } | null>(null);
+  const [actionDock, setActionDock] = useState<HTMLDivElement | null>(null);
+  const [decisionDock, setDecisionDock] = useState<HTMLDivElement | null>(null);
+  const [coachingSkipped, setCoachingSkipped] = useState(false);
+  useLayoutEffect(() => {
+    // Return to the board after dismissing coaching below a tall Classic pitch.
+    if (coachingSkipped) window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [coachingSkipped]);
+  const [handoffWarning, setHandoffWarning] = useState<string | null>(null);
   const [tutorialConceptGuideOpen, setTutorialConceptGuideOpen] = useState(false);
   const [dismissedTutorialConcepts, setDismissedTutorialConcepts] = useState<Set<TutorialConceptId>>(() => new Set());
   const [parallelUniversesIntroOpen, setParallelUniversesIntroOpen] = useState(false);
@@ -446,26 +456,22 @@ export default function App() {
   // Non-blocking notice (e.g. a best-effort individual submit failed mid-series).
   const [submitNotice, setSubmitNotice] = useState<string | undefined>();
 
-  // Tutorial attempts start with orientation rather than a scripted sequence.
-  // The compact objective disappears after play begins; persistent concept
-  // progress decides which contextual captions are genuinely new.
-  const beginTutorialAttempt = useCallback((scenario: Scenario, step: number, showAutomatic = true, replayGuidance = false) => {
+  // Coaching follows the live interaction state; the manual concept library
+  // and its persisted progress remain available independently.
+  const beginTutorialAttempt = useCallback((scenario: Scenario, showAutomatic = true, replayGuidance = false) => {
+    setCoachingSkipped(!showAutomatic);
+    setHandoffWarning(null);
     const lesson = tutorialLessonFor(scenario.id);
     const guidanceEnabled = (prefs.showTutorialGuidance ?? true) && showAutomatic;
-    setTutorialLesson(lesson && guidanceEnabled ? { lesson, step } : null);
+    if (lesson && compact && display.stadium) display.change({ zoom: 2 });
     setDismissedTutorialConcepts(new Set());
     setParallelUniversesIntroOpen(false);
     setParallelUniversesSpotlight(false);
     setReplayLearnedConcepts(replayGuidance);
     setTutorialConceptGuideOpen(false);
-    if (lesson && guidanceEnabled) trackAnalytics('interaction', { name: 'tutorial-guide', outcome: 'objective-shown', scenarioId: scenario.id });
-  }, [prefs.showTutorialGuidance]);
+    if (lesson && guidanceEnabled) trackAnalytics('interaction', { name: 'tutorial-guide', outcome: 'coaching-shown', scenarioId: scenario.id });
+  }, [prefs.showTutorialGuidance, compact, display]);
 
-  const dismissTutorialLesson = useCallback(() => {
-    if (!tutorialLesson) return;
-    trackAnalytics('interaction', { name: 'tutorial-guide', outcome: 'objective-dismissed' });
-    setTutorialLesson(null);
-  }, [tutorialLesson]);
 
   const showCurrentTutorialGuidance = useCallback(() => {
     const isPlayablePuzzle = appMode === 'series-puzzle' || appMode === 'puzzle';
@@ -482,7 +488,6 @@ export default function App() {
   //
   // The third, pointer precision, decides hit-target sizes and is answered
   // entirely in CSS — no component needs to branch on it.
-  const compact = useCompactLayout();
   const hoverCapable = useHoverCapable();
   const portraitViewport = usePortraitViewport();
   // Rotating the board is worth it whenever the viewport is tall and narrow,
@@ -767,14 +772,12 @@ export default function App() {
     setActiveScenario(scenario);
     const s = makeScenarioState(scenario);
     resetBoards(s);
-    const lessonIndex = TUTORIAL_LESSON_IDS.indexOf(scenario.id);
-    beginTutorialAttempt(scenario, lessonIndex + 1);
+    beginTutorialAttempt(scenario);
     beginAnalyticsAttempt(scenario, 'standalone');
     setAppMode('puzzle');
   }, [resetBoards, beginTutorialAttempt, beginAnalyticsAttempt]);
 
   const previewPuzzle = useCallback((scenario: Scenario) => {
-    setTutorialLesson(null);
     setTutorialConceptGuideOpen(false);
     setEditorPreviewScenario(scenario);
     setActiveScenario(scenario);
@@ -913,6 +916,7 @@ export default function App() {
 
   // Route square clicks: targeting modes take priority over normal movement
   const handleSquareClick = useCallback((col: number, row: number) => {
+    setHandoffWarning(null);
     if (state.isHandoffTargeting) {
       if (state.handoffTargets.has(key({ col, row }))) {
         setPendingTransfer({ kind: 'handoff', position: { col, row } });
@@ -943,6 +947,7 @@ export default function App() {
       hookSquareClick, previewBeforeCommit, finishMove]);
 
   const cancelAction = useCallback(() => {
+    setHandoffWarning(null);
     if (activeTransfer) {
       setPendingTransfer(null);
       return;
@@ -968,29 +973,24 @@ export default function App() {
   const [pieceMenu, setPieceMenu] = useState<{ piece: PlayerPiece; anchor: MenuAnchor } | null>(null);
 
   const handlePieceClick = useCallback((col: number, row: number, anchor: MenuAnchor) => {
+    setHandoffWarning(null);
     const k = key({ col, row });
     const piece = state.pieces.find(p => key(p.position) === k);
     if (!piece) return;
 
     if (choosePushTarget(col, row)) return;
 
-    // The opening card is orientation, not a recurring coach step. Once the
-    // player starts inspecting the board it stays collapsed for this attempt.
-    setTutorialLesson(null);
-
     // Touch has no hover, so a tap is the only way the player card can learn
     // which player to show — including opponents, whose skills are exactly
     // what you need before deciding whether to block them.
     if (!hoverCapable) setHoveredPiece(piece);
-    if (compact) setMobileInfoOpen(true);
 
     // During handoff targeting, clicking a highlighted receiver stages it for confirmation.
     if (state.isHandoffTargeting) {
       if (state.handoffTargets.has(k)) {
         setPendingTransfer({ kind: 'handoff', position: { col, row } });
       } else {
-        setPendingTransfer(null);
-        handleCancelSelection();
+        setHandoffWarning(piece.down ? 'This player is down and cannot receive.' : piece.team !== state.activeTeam ? 'Choose a teammate, not an opponent.' : 'Choose an adjacent highlighted teammate. Catching does not require an unused activation.');
       }
       return;
     }
@@ -1091,6 +1091,7 @@ export default function App() {
       if (activeScenario.id === 'scenario-005') used.push('activation-order');
       updateTutorialConcepts(used, 'used');
     }
+    setHandoffWarning(null);
     setPendingTransfer(null);
     engageAnalyticsAttempt();
     if (analyticsAttemptIdRef.current) {
@@ -1098,15 +1099,13 @@ export default function App() {
     }
     const { col, row } = pieceMenu.piece.position;
     setPieceMenu(null);
-    if (compact) setMobileInfoOpen(true);
+    if (compact) setMobileInfoOpen(false);
     if (actionKey === 'move') {
       hookSquareClick(col, row);
     } else if (actionKey === 'handoff') {
       handleHandoffAction(pieceMenu.piece.id);
-      // "Move" wasn't checked — skip movement and go straight to receiver
-      // targeting from the carrier's current square, same as clicking the
-      // piece again to end activation with zero squares walked.
-      if (!moveFirst) hookSquareClick(col, row);
+      // Hand-offs always start with movement available. Choose receiver
+      // validates the final position before ending movement.
     } else if (actionKey === 'pass') {
       handlePassAction(pieceMenu.piece.id);
       if (!moveFirst) hookSquareClick(col, row);
@@ -1124,9 +1123,9 @@ export default function App() {
 
   const dismissMenu = useCallback(() => {
     setPieceMenu(null);
-    if (compact) setMobileInfoOpen(true);
-  }, [compact]);
+  }, []);
 
+  const [pushPreview, setPushPreview] = useState<{ col: number; row: number } | null>(null);
   const handleSquareHover = useCallback((col: number, row: number, directHover = false) => {
     // Surface-class hybrid devices can report `(any-hover: none)` even while
     // dispatching real mouse or hovering-pen pointer events. Pitch marks those
@@ -1134,17 +1133,18 @@ export default function App() {
     // recreate the synthetic-mouseenter problem this guard originally solved.
     if (!hoverCapable && !directHover) return;
     if (activeArmedMove || activeFinishedMove) return;
+    if (state.pendingBlockResolution) setPushPreview({ col, row });
     // Update movement preview in game state
     hookSquareHover(col, row);
     const k = key({ col, row });
     const piece = state.pieces.find(p => key(p.position) === k);
     setHoveredPiece(piece ?? null);
-    if (compact && directHover && piece) setMobileInfoOpen(true);
-  }, [hoverCapable, activeArmedMove, activeFinishedMove, hookSquareHover, state.pieces, compact]);
+  }, [hoverCapable, activeArmedMove, activeFinishedMove, hookSquareHover, state.pieces, state.pendingBlockResolution]);
   const handleSquareLeave = useCallback((directHover = false) => {
     if (!hoverCapable && !directHover) return;
     if (activeArmedMove || activeFinishedMove) return;
     hookSquareLeave();
+    setPushPreview(null);
     // A compact layout has no persistent side rail. Keep the last genuinely
     // hovered card in its open sheet so moving the pointer off the tiny token
     // does not immediately erase the stats the player just requested.
@@ -1284,10 +1284,7 @@ export default function App() {
     setReviewingCompletedBoard(false);
     const s = makeScenarioState(activeScenario);
     resetBoards(s);
-    const lessonIndex = TUTORIAL_LESSON_IDS.indexOf(activeScenario.id);
-    beginTutorialAttempt(activeScenario, appMode === 'series-puzzle'
-      ? (seriesRun?.puzzleIndex ?? 0) + 1
-      : lessonIndex + 1);
+    beginTutorialAttempt(activeScenario);
     beginAnalyticsAttempt(activeScenario, appMode === 'series-puzzle' ? 'series' : 'standalone',
       appMode === 'series-puzzle' ? (seriesRun?.puzzleIndex ?? 0) + 1 : undefined);
   }, [activeScenario, state.pieces, state.activeTeam, state.actionLog.length, resetBoards,
@@ -1304,7 +1301,6 @@ export default function App() {
     setReviewingCompletedBoard(false);
     setAcknowledgedBranchTouchdowns(new Set());
     setActiveScenario(null);
-    setTutorialLesson(null);
     setTutorialConceptGuideOpen(false);
     setPieceMenu(null);
     if (editorPreviewScenario) {
@@ -1348,7 +1344,6 @@ export default function App() {
     setTutorialRecaps({});
     setPendingTutorialReplay(null);
     setActiveScenario(null);
-    setTutorialLesson(null);
     setTutorialConceptGuideOpen(false);
     setAppMode('series-select');
   }, [identityName, scenarioData.scenarios]);
@@ -1363,7 +1358,7 @@ export default function App() {
     setActiveScenario(scenario);
     const s = makeScenarioState(scenario);
     resetBoards(s);
-    beginTutorialAttempt(scenario, puzzleIndex + 1, replayGuidance || !seriesRun.results.some(result => result.scenarioId === scenario.id), replayGuidance);
+    beginTutorialAttempt(scenario, replayGuidance || !seriesRun.results.some(result => result.scenarioId === scenario.id), replayGuidance);
     beginAnalyticsAttempt(scenario, 'series', seriesRun.results.length + 1);
     setAppMode('series-puzzle');
   }, [seriesRun, seriesScenarios, resetBoards,
@@ -1425,8 +1420,7 @@ export default function App() {
       setReviewingCompletedBoard(false);
       setSeriesRun({ ...seriesRun, results });
       setActiveScenario(null);
-      setTutorialLesson(null);
-      setTutorialConceptGuideOpen(false);
+        setTutorialConceptGuideOpen(false);
       setState(s => ({ ...s, phase: 'playing' }));
       setAppMode('series-select');
       return;
@@ -1480,7 +1474,6 @@ export default function App() {
     setReviewingCompletedBoard(false);
     setSeriesRun(null);
     setActiveScenario(null);
-    setTutorialLesson(null);
     setTutorialConceptGuideOpen(false);
     setAppMode('home');
   }, [endAnalyticsAttempt, state.pieces, state.activeTeam, state.actionLog.length]);
@@ -1676,6 +1669,7 @@ export default function App() {
       <div className="app app--home app--archive app--playbook" {...presentation}>
         {archiveControls}
         <SettingsScreen
+          display={display}
           identityName={identityName}
           isGuest={!currentUser}
           onRename={currentUser ? setGoogleAlias : setGuestAlias}
@@ -1927,35 +1921,95 @@ export default function App() {
     </div>
   );
   const activeTutorialConcepts = activeScenario ? tutorialConceptsForScenario(activeScenario.id) : [];
-  const objectiveVisible = Boolean(
-    tutorialLesson
-    && !pieceMenu
-    && !state.selectedPieceId
-    && state.actionLog.length === 0,
-  );
   const guidanceEnabled = !editorPreviewScenario && (prefs.showTutorialGuidance ?? true);
   const conceptIsAvailable = (id: TutorialConceptId) => activeTutorialConcepts.some(concept => concept.id === id);
-  const conceptCanIntroduce = (id: TutorialConceptId) => conceptIsAvailable(id)
-    && (replayLearnedConcepts || !tutorialConceptProgress?.[id])
-    && !dismissedTutorialConcepts.has(id);
-  let activeTutorialCaptionId: TutorialConceptId | undefined;
-  if (guidanceEnabled && !objectiveVisible && !tutorialConceptGuideOpen && !parallelUniversesIntroOpen) {
-    if (activeScenario?.id === 'scenario-005' && state.selectedPieceId && conceptCanIntroduce('activation-order')) {
-      activeTutorialCaptionId = 'activation-order';
-    } else if (pieceMenu && activeScenario?.id === 'scenario-003' && conceptCanIntroduce('passing')) {
-      activeTutorialCaptionId = 'passing';
-    } else if (pieceMenu && activeScenario?.id === 'scenario-006' && conceptCanIntroduce('blocks-blitzes')) {
-      activeTutorialCaptionId = 'blocks-blitzes';
-    } else if (pieceMenu && activeScenario?.id === 'scenario-001' && conceptCanIntroduce('movement')) {
-      activeTutorialCaptionId = 'movement';
-    } else if (activeFinishedMove && conceptCanIntroduce('route-confirmation')) {
-      activeTutorialCaptionId = 'route-confirmation';
-    } else if (previewProb < 1 && conceptCanIntroduce('cumulative-probability')) {
-      activeTutorialCaptionId = 'cumulative-probability';
-    }
-  }
-  const activeTutorialCaption = activeTutorialCaptionId ? tutorialConceptFor(activeTutorialCaptionId) : undefined;
   const tutorialGuidanceAvailable = !editorPreviewScenario && activeTutorialConcepts.length > 0;
+
+  const universeNavigation = (
+    <BranchStrip
+        compact={compact && display.stadium}
+        collapsible={!compact}
+        branches={branchedBoards.strip}
+        tree={branchedBoards.tree}
+        deadWeight={branchedBoards.summary.deadWeight}
+        score={branchedBoards.summary.score}
+        spotlight={parallelUniversesSpotlight}
+        onDismissSpotlight={() => setParallelUniversesSpotlight(false)}
+        onSelect={id => {
+          setParallelUniversesSpotlight(false);
+          branchedBoards.handleSelectBranch(id);
+        }}
+        onReset={branchedBoards.handleResetBranch}
+        onResetToBranchPoint={branchedBoards.handleResetBranchToPoint}
+        onConcede={id => {
+          if (analyticsAttemptIdRef.current) {
+            trackAnalytics('puzzle-action', {
+              attemptId: analyticsAttemptIdRef.current, action: 'universe-give-up',
+            });
+          }
+          branchedBoards.handleConcedeBranch(id);
+        }}
+      />
+  );
+  const driveInHeader = compact && !portraitViewport;
+  const driveStrip = (
+    <DriveStrip state={state} transfer={activeTransfer} motion={display.motion}
+      tutorial={!!seriesRun && isTutorialSeries} />
+  );
+  const cameraDisplay = {
+    ...display,
+    change: (patch: Parameters<Presentation['change']>[0]) => {
+      if ('zoom' in patch) setFollowPlay(false);
+      display.change(patch);
+    },
+  };
+  const gameControls = (
+    <section className="action-dock" aria-label="Game controls" data-piece-menu-companion="true">
+        {compact && !pieceMenu && (
+          <MobileInfoSheet
+            piece={inspectedPiece}
+            comparisonPiece={comparisonPiece}
+            open={mobileInfoOpen}
+            onToggle={() => setMobileInfoOpen(value => !value)}
+          />
+        )}
+        {tutorialGuidanceAvailable && guidanceEnabled && !coachingSkipped && !state.selectedPieceId && !pieceMenu && <small>{activeScenario && tutorialLessonFor(activeScenario.id)?.title} · {puzzleObjectiveText(state.objective)}{compact && seriesCounter}</small>}
+        {tutorialGuidanceAvailable && guidanceEnabled && !coachingSkipped ? <CoachingPanel
+          handoffLesson={activeScenario?.id === 'scenario-002'} state={state} choosingAction={!!pieceMenu} previewReady={!!finishedPreview} routeArmed={!!activeArmedMove}
+          transferReady={!!activeTransfer} onRestart={handleRestartTurn}
+          onSkip={() => setCoachingSkipped(true)} /> : compact && !pieceMenu && <div className="status-strip">{statusLine}</div>}
+        {handoffWarning && <p className="action-dock__warning" role="alert">{handoffWarning}<button onClick={() => setHandoffWarning(null)}>Dismiss</button></p>}
+        <div ref={setActionDock} className="action-dock__selection" />
+        <div ref={setDecisionDock} className="action-dock__decision" />
+        {(state.pendingHandoff || state.pendingPass) && !finishedPreview && !activeArmedMove && <button onClick={() => {
+          const warning = transferGuidance(state);
+          if (warning) { setHandoffWarning(warning); return; }
+          setHandoffWarning(null);
+          const position = state.committedPath.at(-1) ?? selectedPiece?.position;
+          if (position) hookSquareClick(position.col, position.row);
+        }}>Choose receiver</button>}
+        <RouteReadout state={state} transfer={activeTransfer} />
+        {!display.stadium && <button type="button" aria-pressed={followPlay}
+          onClick={() => setFollowPlay(!followPlay)}>{followPlay ? 'Stop following' : 'Follow play'}</button>}
+        {/* Follow-up is chosen only after every link in a possible chain push. */}
+        {pendingPushSquare && (
+          <ConfirmDialog
+            title="Follow up?"
+            message="Move into the square the defender vacated?"
+            confirmLabel="Follow Up"
+            cancelLabel="Stay"
+            onConfirm={() => {
+              handlePushChoice(pendingPushSquare.col, pendingPushSquare.row, true);
+              setPendingPushSquare(null);
+            }}
+            onCancel={() => {
+              handlePushChoice(pendingPushSquare.col, pendingPushSquare.row, false);
+              setPendingPushSquare(null);
+            }}
+          />
+        )}
+      </section>
+  );
 
   return (
     <StadiumContext.Provider value={display.stadium ? {
@@ -1987,7 +2041,7 @@ export default function App() {
 
         {compact ? (
           <GameToolsMenu
-            display={display}
+            display={cameraDisplay}
             onTutorialGuide={
               tutorialGuidanceAvailable
                 ? showCurrentTutorialGuidance
@@ -2024,38 +2078,26 @@ export default function App() {
           hasPushTargets={!!state.pendingBlockResolution}
         />
 
-        <ActionLogMenu log={state.actionLog} />
+        <ActionLogMenu log={state.actionLog} timeline={activeScenario ? {
+          scenario: activeScenario, run: branchedBoards.run, branches: branchedBoards.strip,
+        } : undefined} />
 
+        {driveInHeader && driveStrip}
       </header>
 
-      <BranchStrip
-        compact={compact && display.stadium}
-        branches={branchedBoards.strip}
-        tree={branchedBoards.tree}
-        deadWeight={branchedBoards.summary.deadWeight}
-        score={branchedBoards.summary.score}
-        spotlight={parallelUniversesSpotlight}
-        onDismissSpotlight={() => setParallelUniversesSpotlight(false)}
-        onSelect={id => {
-          setParallelUniversesSpotlight(false);
-          branchedBoards.handleSelectBranch(id);
-        }}
-        onReset={branchedBoards.handleResetBranch}
-        onResetToBranchPoint={branchedBoards.handleResetBranchToPoint}
-        onConcede={id => {
-          if (analyticsAttemptIdRef.current) {
-            trackAnalytics('puzzle-action', {
-              attemptId: analyticsAttemptIdRef.current, action: 'universe-give-up',
-            });
-          }
-          branchedBoards.handleConcedeBranch(id);
-        }}
-      />
+      {!driveInHeader && driveStrip}
+      {compact && universeNavigation}
 
       <div className="game-area">
         {display.stadium && display.lights && <Terraces />}
-        <main className={`pitch-wrapper${(!display.stadium || display.zoom == null) && (prefs.boardSize ?? 'medium') !== 'medium' ? ` pitch-wrapper--${prefs.boardSize}` : ''}`}>
+        <main
+          inert={!!pendingPushSquare || !!state.blockChoice}
+          onTouchMove={followPlay ? () => setFollowPlay(false) : undefined}
+          onWheel={followPlay ? () => setFollowPlay(false) : undefined}
+          className={`pitch-wrapper${(!display.stadium || display.zoom == null) && (prefs.boardSize ?? 'medium') !== 'medium' ? ` pitch-wrapper--${prefs.boardSize}` : ''}`}>
           <Pitch
+            followPlay={followPlay}
+            pendingPushSquare={pendingPushSquare ?? pushPreview}
             display={display}
             viewedBranchId={viewedBranchId}
             state={state}
@@ -2068,9 +2110,7 @@ export default function App() {
             pitchSurface={prefs.pitchSurface ?? 'grass'}
             showCoordinates={prefs.showCoordinates ?? true}
             teams={activeScenario?.teams}
-            branchGhosts={branchedBoards.ghosts}
-            branchTree={compact && display.stadium ? null : branchedBoards.tree}
-            onSelectBranch={branchedBoards.handleSelectBranch}
+            decisionDock={decisionDock}
             moveDecision={crowdSurfTarget && crowdSurfPosition ? {
               position: crowdSurfPosition,
               probability: null,
@@ -2106,6 +2146,9 @@ export default function App() {
                 }
                 if (state.pathPreview.some(step => step.pickupTarget !== null)) usedConcepts.push('pickup');
                 updateTutorialConcepts(usedConcepts, 'used');
+                const warning = transferGuidance(state, finishedPreview);
+                if (warning) { setHandoffWarning(warning); return; }
+                setHandoffWarning(null);
                 disarm();
                 hookSquareClick(finishedPreview.col, finishedPreview.row);
               },
@@ -2114,9 +2157,14 @@ export default function App() {
         </main>
         {compact && display.stadium && (
           <div className="stadium-thumbs" role="group" aria-label="Pitch shortcuts">
-            <button type="button" onClick={() => display.change({ zoom: display.zoom === 2 ? 1 : 2 })}>
-              {display.zoom === 2 ? 'Fit pitch' : 'Zoom 2×'}
-            </button>
+            <button type="button" onClick={() => { setFollowPlay(false); display.change({ zoom: 1 }); }}>Fit pitch</button>
+            <button type="button" aria-pressed={!followPlay && display.zoom === 2} onClick={() => { setFollowPlay(false); display.change({ zoom: 2 }); }}>Zoom 2×</button>
+            <button type="button" aria-pressed={followPlay}
+              onClick={() => {
+                const enable = !followPlay;
+                if (enable) display.change({ zoom: 2 });
+                setFollowPlay(enable);
+              }}>Follow</button>
             <button type="button" onClick={() => display.change({ reverse: !display.reverse })}
               aria-pressed={Boolean(display.reverse)}>Swap ends</button>
             {offerCancel
@@ -2129,9 +2177,12 @@ export default function App() {
         {/* Two cards while a two-player action is being aimed. The rail
             scrolls rather than squeezing the board, and the cards go compact
             (see .side-col--comparing) so both usually fit without it. */}
+        <div className={compact ? 'sidebar-shell' : 'desktop-sidebar'}>
         <div className={`side-col side-col--right${comparisonPiece ? ' side-col--comparing' : ''}`}>
+          {!compact && universeNavigation}
+          {!compact && gameControls}
           {display.stadium && !compact && (
-            <Touchline display={display} name={activeScenario?.name} state={state}
+            <Touchline display={cameraDisplay} following={followPlay} onFollow={() => setFollowPlay(!followPlay)} name={activeScenario?.name} state={state}
               committed={lastCommittedProb} projected={liveProbPct}
               onReplan={allowReplan ? replan : undefined} />
           )}
@@ -2151,32 +2202,46 @@ export default function App() {
               : null)} side="right" />
           )}
         </div>
+        </div>
 
       </div>
 
-      {/* Both side columns are hidden on touch, so without this the player
-          card vanishes on a phone. The roll history that used to share this
-          sheet now lives in the toolbar. A sibling of .game-area rather than
-          a child, so the landscape grid can move it into the column beside
-          the board instead of stacking it under one that has no height. */}
-      {compact && (
-        <MobileInfoSheet
-          piece={inspectedPiece}
-          comparisonPiece={comparisonPiece}
-          open={mobileInfoOpen}
-          onToggle={() => setMobileInfoOpen(value => !value)}
-        />
-      )}
+      {compact && gameControls}
 
-      {compact && <div className="status-strip">
-        {statusLine}
-        {display.stadium && (offerCancel || allowReplan) && (
-          <button className="btn btn--secondary stadium-landscape-action" type="button"
-            onClick={offerCancel ? cancelAction : replan}>
-            {offerCancel ? (activeTransfer ? 'Back' : 'Cancel action') : 'Clear route'}
-          </button>
-        )}
-      </div>}
+      {/* Declare-time block preview. Progressing creates Parallel Universes for
+          every live board the dice can leave behind. */}
+      {state.blockChoice && state.selectedPieceId && (() => {
+        const { blockChoice } = state;
+        const attacker = state.pieces.find(p => p.id === state.selectedPieceId);
+        const defender = state.pieces.find(p => p.id === blockChoice.defenderId);
+        if (!attacker || !defender) return null;
+        return (
+          <BlockSplitPanel
+            attackerName={attacker.name}
+            defenderName={defender.name}
+            attackerStrength={attacker.st}
+            attackerAssists={blockChoice.attackerAssists}
+            defenderStrength={defender.st}
+            defenderAssists={blockChoice.defenderAssists}
+            diceCount={blockChoice.diceCount}
+            picker={blockChoice.picker}
+            resolution={blockBoardStates(attacker.skills, defender.skills)}
+            onAccept={() => {
+              const shouldIntroduceUniverses = guidanceEnabled
+                && conceptIsAvailable('parallel-universes')
+                && (replayLearnedConcepts || !tutorialConceptProgress?.['parallel-universes'])
+                && !dismissedTutorialConcepts.has('parallel-universes');
+              updateTutorialConcepts(
+                shouldIntroduceUniverses ? ['blocks-blitzes'] : ['blocks-blitzes', 'parallel-universes'],
+                'used',
+              );
+              if (shouldIntroduceUniverses) setParallelUniversesIntroOpen(true);
+              branchedBoards.handleResolveBlock();
+            }}
+            onReject={handleCancelSelection}
+          />
+        );
+      })()}
 
       {/* Touchdown — show summary and submit score */}
       {!branchedBoards.hasSplit && branchedBoards.complete && effectiveAppMode === 'series-puzzle' && seriesRun && activeScenario && !reviewingCompletedBoard && (
@@ -2195,6 +2260,7 @@ export default function App() {
               ? (isTutorialSeries ? 'Choose Next Tutorial' : 'Choose Next Match')
               : 'Finish Series'
           }
+          onTryAnotherRoute={tutorialGuidanceAvailable ? handleRestartTurn : undefined}
         />
       )}
       {branchedBoards.hasSplit && branchedBoards.complete && effectiveAppMode === 'series-puzzle'
@@ -2330,6 +2396,7 @@ export default function App() {
         return (
           <PieceMenu
             piece={menuPiece}
+            dock={actionDock}
             anchor={pieceMenu.anchor}
             actions={menuActions}
             onAction={handleMenuAction}
@@ -2338,77 +2405,6 @@ export default function App() {
         );
       })()}
 
-      {/* Declare-time block preview. Progressing creates Parallel Universes for
-          every live board the dice can leave behind. */}
-      {state.blockChoice && state.selectedPieceId && (() => {
-        const { blockChoice } = state;
-        const attacker = state.pieces.find(p => p.id === state.selectedPieceId);
-        const defender = state.pieces.find(p => p.id === blockChoice.defenderId);
-        if (!attacker || !defender) return null;
-        return (
-          <BlockSplitPanel
-            attackerName={attacker.name}
-            defenderName={defender.name}
-            attackerStrength={attacker.st}
-            attackerAssists={blockChoice.attackerAssists}
-            defenderStrength={defender.st}
-            defenderAssists={blockChoice.defenderAssists}
-            diceCount={blockChoice.diceCount}
-            picker={blockChoice.picker}
-            resolution={blockBoardStates(attacker.skills, defender.skills)}
-            onAccept={() => {
-              const shouldIntroduceUniverses = guidanceEnabled
-                && conceptIsAvailable('parallel-universes')
-                && (replayLearnedConcepts || !tutorialConceptProgress?.['parallel-universes'])
-                && !dismissedTutorialConcepts.has('parallel-universes');
-              updateTutorialConcepts(
-                shouldIntroduceUniverses ? ['blocks-blitzes'] : ['blocks-blitzes', 'parallel-universes'],
-                'used',
-              );
-              if (shouldIntroduceUniverses) setParallelUniversesIntroOpen(true);
-              branchedBoards.handleResolveBlock();
-            }}
-            onReject={handleCancelSelection}
-          />
-        );
-      })()}
-
-      {/* Follow-up is chosen only after every link in a possible chain push. */}
-      {pendingPushSquare && (
-        <ConfirmDialog
-          title="Follow up?"
-          message="Move into the square the defender vacated?"
-          confirmLabel="Follow Up"
-          cancelLabel="Stay"
-          onConfirm={() => {
-            handlePushChoice(pendingPushSquare.col, pendingPushSquare.row, true);
-            setPendingPushSquare(null);
-          }}
-          onCancel={() => {
-            handlePushChoice(pendingPushSquare.col, pendingPushSquare.row, false);
-            setPendingPushSquare(null);
-          }}
-        />
-      )}
-      {(effectiveAppMode === 'series-puzzle' || effectiveAppMode === 'puzzle') && objectiveVisible && tutorialLesson && (
-        <TutorialObjectiveCard
-          lesson={tutorialLesson.lesson}
-          objective={activeScenario?.description ?? 'Complete the stated objective with the strongest probability you can find.'}
-          onDismiss={dismissTutorialLesson}
-        />
-      )}
-      {activeTutorialCaption && !confirmLeaveSeries && !reportOpen && !aboutOpen && !contactOpen && !releaseNotesOpen
-        && !parallelUniversesIntroOpen && !tutorialConceptGuideOpen && (
-        <TutorialContextCaption
-          concept={activeTutorialCaption}
-          menuAnchor={pieceMenu?.anchor}
-          onDismiss={() => {
-            setDismissedTutorialConcepts(current => new Set(current).add(activeTutorialCaption.id));
-            updateTutorialConcepts([activeTutorialCaption.id], 'introduced');
-            trackAnalytics('interaction', { name: 'tutorial-guide', outcome: 'concept-dismissed', stageId: activeTutorialCaption.id });
-          }}
-        />
-      )}
       {tutorialConceptGuideOpen && activeScenario && (
         <TutorialConceptGuideDialog
           drillTitle={tutorialLessonFor(activeScenario.id)?.title ?? activeScenario.name}

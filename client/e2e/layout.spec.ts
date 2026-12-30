@@ -42,21 +42,17 @@ test.describe('game screen layout', () => {
     ).toBeGreaterThanOrEqual(floor);
   });
 
-  test('the board spends nearly all the width available to it', async ({ page }) => {
+  test('the fitted board uses its limiting viewport dimension', async ({ page }) => {
     test.skip(!isPortrait(page) || !(await isCompact(page)), 'compact portrait viewports only');
-
-    // The absolute floor above cannot distinguish "laid out well on a small
-    // screen" from "laid out badly on a large one" — 15 columns across a
-    // 320px phone can never beat ~20px however good the layout is. This is
-    // the assertion that actually catches wasted space: the old landscape
-    // board used 85% of the width and then threw two thirds of the height
-    // away centring a squashed pitch inside it.
-    const viewport = page.viewportSize()!;
+    // With controls outside the board, short phones are height-limited.
+    // Requiring 90% of screen width would force the lower rows to be clipped.
+    // A fit must fill one available axis while preserving square cells.
+    const viewport = await boxOf(page.locator('.pitch-wrapper'));
     const grid = await boxOf(page.locator('.pitch__grid'));
-    expect(
-      grid.width / viewport.width,
-      `board is ${grid.width.toFixed(0)}px wide in a ${viewport.width}px viewport`,
-    ).toBeGreaterThanOrEqual(0.9);
+    expect(Math.max(grid.width / viewport.width, grid.height / viewport.height),
+      'fitted pitch wastes space on both axes').toBeGreaterThanOrEqual(0.9);
+    const square = await boxOf(page.locator('.pitch__grid .square').first());
+    expect(Math.abs(square.width - square.height)).toBeLessThan(1);
   });
 
   test('interactive controls meet the tap-target minimum', async ({ page }) => {

@@ -1,8 +1,8 @@
 # Browser CI and release qualification
 
-The full suite is sharded into sixteen jobs across eleven Playwright projects.
+The full suite is split into 26 jobs across eleven Playwright projects.
 WebKit jobs run one worker; Chromium and Firefox jobs run two. At most eight
-shard jobs run concurrently. This isolates WebKit after a repeated round stopped
+browser jobs run concurrently. This isolates WebKit after a repeated round stopped
 producing frames during a home-page animation with two concurrent workers.
 No assertion, action timeout or retry policy is relaxed. Chromium,
 WebKit and Firefox are installed only where required. This is browser emulation,
@@ -18,7 +18,9 @@ promotes to production.
 ## Inventory and skips
 
 `client/ci/browser-inventory.json` is the reviewed list of project/file/test
-identities and expected results. It is not regenerated in CI. For an intentional
+identities and expected results. The integrated release covers 513 cases:
+430 required passes and 83 reviewed capability skips, including 14 coaching
+cases across seven projects. It is not regenerated in CI. For an intentional
 coverage change, run:
 
 ```sh
@@ -37,10 +39,27 @@ duplicate results, retries, unexpected skips, expected failures, interrupted
 tests and runner errors all fail qualification. Every spec must be discovered
 in at least one project.
 
+## WebKit execution
+
+All 26 jobs run on Ubuntu 26.04, matching the host verified by the
+deployment and pitch smoke tests. Each WebKit shard has its own host and a
+single worker. The 19 WebKit shards exercise all six WebKit projects. The
+iPhone SE cases use 12 smaller groups because long sessions stopped producing
+frames during unrelated interactions. Desktop WebKit uses two groups so the
+slowest configuration can finish within the same deadlines.
+
+GitHub abandoned macOS jobs before setup on both macOS 15 and 26. Reducing
+the number of requested macOS hosts to two still left jobs without a runner.
+Previous headless Linux runs saw intermittent frame stalls. Any recurrence
+still fails the run. Keep the same timeouts, assertions, reports and zero
+retries. Linux WebKit lacks macOS-specific rendering coverage. Verify native
+Safari separately when required.
+
 ## Diagnostics and time limits
 
 Each shard has a 13-minute Playwright deadline inside a 15-minute test step and
-25-minute job, leaving time to upload diagnostics. Default test timeout is 45s;
+a 25-minute job,
+leaving time to upload diagnostics. Default test timeout is 45s;
 existing explicitly longer multi-stage flows retain their bounded overrides.
 Screenshots, videos and traces are retained on failure. All blob reports and
 failure files are uploaded, and each round merges a separate HTML/JSON report.
@@ -53,7 +72,9 @@ Report upload runs even when result inventory validation fails.
 `deploy-preview-N--turn-16.netlify.app` or `staging--turn-16.netlify.app` HTTPS
 origins and requires a full expected commit SHA. The build emits `build-info.json`
 from Netlify's `COMMIT_REF`. A bounded wait rejects stale previews, failed builds
-and accidentally substituted deployments.
+and accidentally substituted deployments. Preview and staging contexts explicitly
+continue builds for workflow/documentation-only changes too, so their build-info
+commit can satisfy the exact-revision gate.
 
 Smoke covers Classic and Stadium login surfaces, asset loading, uncaught browser
 errors, published catalogue responses and anonymous denial of draft/history
@@ -66,6 +87,9 @@ The unconditional `Pitch UI Smoke` PR check includes home, layout, Stadium and
 split navigation. It no longer depends on a narrow path list.
 
 ## Regression coverage
+
+- Desktop Classic/Stadium pitch coordinates and dimensions stay fixed through action selection, confirmation and cancellation. Coverage includes Chromium, WebKit, Firefox and desktop touch.
+- Universe creation, tree collapse/expansion and a large rendered-tree overflow stress check cannot move or shrink the desktop pitch. The real universe-switching flow still verifies board restoration.
 
 - Real block splits, repeated 2×/Fit, touch controls and rotation with restored
   square geometry, containment and universe state.

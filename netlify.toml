@@ -1,5 +1,8 @@
 [build]
   base    = "client"
+  # Functions, shared rules and generated content live outside the client base.
+  # Build all release and preview commits so their checks reflect the full tree.
+  ignore = "exit 1"
   # generate:seed rebuilds netlify/functions/scenarioSeed.js from
   # client/src/scenarios/*.json so adding a puzzle needs no manual import
   # registration (see scripts/generate-scenario-seed.mjs).
@@ -10,6 +13,14 @@
   # than surfacing as a raw esbuild error in the bundling stage.
   command = "npm install && npm run generate:seed && npm run build && cd ../netlify/functions && npm install && node ../../scripts/check-function-bundles.mjs"
   publish = "dist"
+
+# CI smoke verifies the exact revision, including workflow-only changes.
+# Netlify's default base-directory diff otherwise cancels these builds.
+[context.deploy-preview]
+  ignore = "exit 1"
+
+[context.staging]
+  ignore = "exit 1"
 
 [build.environment]
   NODE_VERSION = "22"

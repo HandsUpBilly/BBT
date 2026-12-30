@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { boxOf, hasHorizontalOverflow, isCompact, startScenario } from './helpers';
+import { boxOf, dismissUniverseIntroduction, hasHorizontalOverflow, isCompact, startScenario } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   test.skip(!(await isCompact(page)), 'mobile control surface applies to compact layouts');
@@ -47,32 +47,25 @@ test('anchors every toolbar panel to the phone viewport', async ({ page }) => {
   await expectInsideViewport(page, '.action-log-menu__dropdown');
 });
 
-test('opens a compact action box beside the player and reveals complete stats', async ({ page }) => {
+test('docks actions outside the pitch and reveals complete stats on request', async ({ page }) => {
   const playerSquare = page.locator('.square[data-square="7F"]');
-  const playerBox = await boxOf(playerSquare);
-  await playerSquare.click();
+  await playerSquare.tap();
   const menu = page.locator('.piece-menu');
   await expect(menu).toBeVisible();
   const menuBox = await boxOf(menu);
   expect(menuBox.height, 'action selector should not consume most of the screen').toBeLessThanOrEqual(270);
-  const isBesidePlayer = menuBox.right <= playerBox.left
-    || menuBox.left >= playerBox.right
-    || menuBox.bottom <= playerBox.top
-    || menuBox.top >= playerBox.bottom;
-  expect(isBesidePlayer, 'action selector overlaps the clicked player').toBe(true);
-  const gap = Math.min(
-    Math.abs(menuBox.right - playerBox.left),
-    Math.abs(menuBox.left - playerBox.right),
-    Math.abs(menuBox.bottom - playerBox.top),
-    Math.abs(menuBox.top - playerBox.bottom),
-  );
-  expect(gap, 'action selector is not anchored beside the clicked player').toBeLessThanOrEqual(10);
+  const pitch = await boxOf(page.locator('.pitch-wrapper'));
+  const dock = await boxOf(page.locator('.action-dock'));
+  expect(menuBox.top >= pitch.bottom || menuBox.left >= pitch.right, 'action selector overlaps the pitch').toBe(true);
+  expect(menuBox.left).toBeGreaterThanOrEqual(dock.left);
+  expect(menuBox.right).toBeLessThanOrEqual(dock.right);
   await expectInsideViewport(page, '.piece-menu');
   await expect(menu.getByLabel(/stats/)).toContainText('PA');
   await expect(menu.getByLabel(/stats/)).toContainText('AV');
 
   await menu.locator('.piece-menu__item', { hasText: 'Move' }).click();
-  await menu.getByRole('button', { name: 'Confirm' }).click();
+  await menu.getByRole('button', { name: 'Start Move' }).click();
+  await page.locator('.info-sheet__tab').click();
   await expect(page.locator('.info-sheet')).toHaveClass(/info-sheet--open/);
   await expect(page.locator('.info-sheet__panel')).toBeVisible();
   await expect(page.locator('.info-sheet__panel .panel__stat-label')).toHaveText(['MA', 'ST', 'AG', 'PA', 'AV']);
@@ -82,11 +75,11 @@ test('keeps Parallel Universe selectors below the HUD and within the screen', as
   test.setTimeout(90_000);
   // Cedric has Block, so Both Down leaves a live "Down in place" universe.
   // Following up in the pushed universe then places Cedric on the square
-  // where the alternate defender ghost remains — the overlap regression.
-  await page.locator('.square[data-square="7G"]').click();
+  // where the alternate defender would appear if sibling boards leaked.
+  await page.locator('.square[data-square="7G"]').tap();
   await page.locator('.piece-menu__item', { hasText: 'Block' }).click();
   await page.locator('.piece-menu__confirm').click();
-  await page.locator('.square[data-square="6G"]').click();
+  await page.locator('.square[data-square="6G"]').tap();
 
   const blockDice = page.getByRole('dialog').locator('.block-die-icon__face');
   await expect(page.locator('.block-split .block-die-icon')).toHaveCount(2);
@@ -94,8 +87,7 @@ test('keeps Parallel Universe selectors below the HUD and within the screen', as
   await expect.poll(() => blockDice.first().evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
 
   await page.getByRole('button', { name: /Progress|Play outcomes/i }).click();
-  await page.getByRole('button', { name: /show the universe strip/i }).click();
-  await page.locator('.branch-strip').getByRole('button', { name: 'Dismiss' }).click();
+  await dismissUniverseIntroduction(page, true);
 
   const strip = page.locator('.branch-strip');
   await expect(strip).toBeVisible();
@@ -164,29 +156,19 @@ test('keeps Parallel Universe selectors below the HUD and within the screen', as
   await page.locator('.square--push-target').first().click();
   await page.getByRole('button', { name: 'Follow Up' }).click();
 
-  const ghost = page.locator('.piece--branch-ghost').first();
-  await expect(ghost).toBeVisible();
-  expect(await ghost.evaluate(element => getComputedStyle(element).position),
-    'branch ghosts must overlay other square contents instead of joining the flex row').toBe('absolute');
-
-  // Read both boxes in one layout frame. Focus/scroll can otherwise advance
-  // between two evaluate calls on short landscape viewports.
-  await expect.poll(() => ghost.evaluate(element => {
+  await expect(page.locator('.piece--branch-ghost, .square--branch-ghost, .pitch-splits')).toHaveCount(0);
+  // The followed-up attacker must occupy the defender's original square alone.
+  const token = page.locator('.square[data-square="6G"] > .piece');
+  await expect(token).toHaveCount(1);
+  await expect(token).toBeVisible();
+  await expect(token).toHaveClass(/piece--human/);
+  await expect.poll(() => token.evaluate(element => {
     const square = element.parentElement!.getBoundingClientRect();
-    const token = element.getBoundingClientRect();
+    const piece = element.getBoundingClientRect();
     return Math.max(
-      Math.abs(token.width - square.width * .88),
-      Math.abs(token.left - square.left - square.width * .06),
-      Math.abs(token.top - square.top - square.height * .06),
+      Math.abs(piece.width - square.width * .88),
+      Math.abs(piece.left - square.left - square.width * .06),
+      Math.abs(piece.top - square.top - square.height * .06),
     );
-  }), { message: 'ghost geometry must settle on its own square after branch layout' }).toBeLessThan(.5);
-  const { squareBox, ghostBox } = await ghost.evaluate(element => ({
-    squareBox: element.parentElement!.getBoundingClientRect().toJSON(),
-    ghostBox: element.getBoundingClientRect().toJSON(),
-  }));
-  expect(ghostBox.width, 'the ghost token should keep its full width').toBeCloseTo(squareBox.width * 0.88, 0);
-  expect(ghostBox.left, 'the ghost should remain centred in its square')
-    .toBeCloseTo(squareBox.left + squareBox.width * 0.06, 0);
-  expect(ghostBox.top, 'the ghost should remain centred in its square')
-    .toBeCloseTo(squareBox.top + squareBox.height * 0.06, 0);
+  }), { message: 'selected-universe token remains centred at full size after follow-up' }).toBeLessThan(.5);
 });

@@ -1,4 +1,5 @@
 import { useContext, useId, useState } from 'react';
+import { routeExplanation } from './routeExplanation';
 import { ActionLogDetail } from './ActionLogDetail';
 import touchdownLockup from './assets/touchdown-lockup.webp';
 import type { PitchOrientation } from './Pitch';
@@ -23,13 +24,14 @@ interface Props {
   continueLabel?: string;
   /** Temporarily reveal the completed pitch without advancing the series. */
   onReviewBoard?: () => void;
+  onTryAnotherRoute?: () => void;
   defaultName?: string;
   signedInName?: string;
   /** Submission failure — keeps the dialog open so the player can retry. */
   error?: string;
 }
 
-export function SubmitModal({ replay, scenario, actionLog, orientation, onSubmit, onDismiss, seriesMode, continueLabel, onReviewBoard, defaultName = '', signedInName, error }: Props) {
+export function SubmitModal({ replay, scenario, actionLog, orientation, onSubmit, onDismiss, seriesMode, continueLabel, onReviewBoard, onTryAnotherRoute, defaultName = '', signedInName, error }: Props) {
   const [name, setName] = useState(defaultName);
   const [submitting, setSubmitting] = useState(false);
   const titleId = useId();
@@ -76,6 +78,8 @@ export function SubmitModal({ replay, scenario, actionLog, orientation, onSubmit
 
         <div className="submit-modal__content">
           {isFoul && <p className="submit-modal__prompt">Score is the calculated chance of a casualty. The game has not rolled an actual injury.</p>}
+          <p>{routeExplanation(actionLog)}</p>
+          {onTryAnotherRoute && <button onClick={onTryAnotherRoute}>Try another route</button>}
           <ActionLogDetail replay={replay} scenario={scenario} actionLog={actionLog} variant="review" orientation={orientation} />
 
           {error && (

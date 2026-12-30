@@ -1,0 +1,17 @@
+{
+  "id": "chain-reaction",
+  "name": "Chain Reaction",
+  "label": "Chain pushes",
+  "description": "Swiftfoot needs one more square. Break through one, two and finally three ranks to score in a single turn.",
+  "scenarioIds": [
+    "scenario-chain-1",
+    "scenario-chain-2",
+    "scenario-chain-3"
+  ],
+  "teams": [
+    "human",
+    "orc"
+  ],
+  "published": true,
+  "order": 10
+}
