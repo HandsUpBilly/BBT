@@ -88,6 +88,7 @@ import {
   trackAnalytics,
 } from './analytics';
 import './App.css';
+import { RouteReadout } from './RouteReadout';
 import './PlaybookTheme.css';
 import { usePresentation, type Presentation } from './stadium/usePresentation';
 import { ViewSwitch } from './stadium/ViewSwitch';
@@ -266,6 +267,7 @@ function IdentityGate({
 export default function App() {
   const display = usePresentation();
   const compact = useCompactLayout();
+  const [followPlay, setFollowPlay] = useState(false);
   const presentation = display.stadium ? {
     'data-stadium': 'overhead',
     'data-lights': display.lights ? 'on' : 'off',
@@ -1122,8 +1124,9 @@ export default function App() {
 
   const dismissMenu = useCallback(() => {
     setPieceMenu(null);
-  }, [compact]);
+  }, []);
 
+  const [pushPreview, setPushPreview] = useState<{ col: number; row: number } | null>(null);
   const handleSquareHover = useCallback((col: number, row: number, directHover = false) => {
     // Surface-class hybrid devices can report `(any-hover: none)` even while
     // dispatching real mouse or hovering-pen pointer events. Pitch marks those
@@ -1131,16 +1134,18 @@ export default function App() {
     // recreate the synthetic-mouseenter problem this guard originally solved.
     if (!hoverCapable && !directHover) return;
     if (activeArmedMove || activeFinishedMove) return;
+    if (state.pendingBlockResolution) setPushPreview({ col, row });
     // Update movement preview in game state
     hookSquareHover(col, row);
     const k = key({ col, row });
     const piece = state.pieces.find(p => key(p.position) === k);
     setHoveredPiece(piece ?? null);
-  }, [hoverCapable, activeArmedMove, activeFinishedMove, hookSquareHover, state.pieces, compact]);
+  }, [hoverCapable, activeArmedMove, activeFinishedMove, hookSquareHover, state.pieces, state.pendingBlockResolution]);
   const handleSquareLeave = useCallback((directHover = false) => {
     if (!hoverCapable && !directHover) return;
     if (activeArmedMove || activeFinishedMove) return;
     hookSquareLeave();
+    setPushPreview(null);
     // A compact layout has no persistent side rail. Keep the last genuinely
     // hovered card in its open sheet so moving the pointer off the tiny token
     // does not immediately erase the stats the player just requested.
@@ -1971,7 +1976,59 @@ export default function App() {
           const position = state.committedPath.at(-1) ?? selectedPiece?.position;
           if (position) hookSquareClick(position.col, position.row);
         }}>Choose receiver</button>}
-        {state.selectedPieceId && <small className="route-key">Route: gold · Reachable: pale · Marked: red corners · Risky steps show the required roll</small>}
+        <RouteReadout state={state} transfer={activeTransfer} />
+        {/* Declare-time block preview. Progressing creates Parallel Universes for
+            every live board the dice can leave behind. */}
+        {state.blockChoice && state.selectedPieceId && (() => {
+          const { blockChoice } = state;
+          const attacker = state.pieces.find(p => p.id === state.selectedPieceId);
+          const defender = state.pieces.find(p => p.id === blockChoice.defenderId);
+          if (!attacker || !defender) return null;
+          return (
+            <BlockSplitPanel
+              attackerName={attacker.name}
+              defenderName={defender.name}
+              attackerStrength={attacker.st}
+              attackerAssists={blockChoice.attackerAssists}
+              defenderStrength={defender.st}
+              defenderAssists={blockChoice.defenderAssists}
+              diceCount={blockChoice.diceCount}
+              picker={blockChoice.picker}
+              resolution={blockBoardStates(attacker.skills, defender.skills)}
+              onAccept={() => {
+                const shouldIntroduceUniverses = guidanceEnabled
+                  && conceptIsAvailable('parallel-universes')
+                  && (replayLearnedConcepts || !tutorialConceptProgress?.['parallel-universes'])
+                  && !dismissedTutorialConcepts.has('parallel-universes');
+                updateTutorialConcepts(
+                  shouldIntroduceUniverses ? ['blocks-blitzes'] : ['blocks-blitzes', 'parallel-universes'],
+                  'used',
+                );
+                if (shouldIntroduceUniverses) setParallelUniversesIntroOpen(true);
+                branchedBoards.handleResolveBlock();
+              }}
+              onReject={handleCancelSelection}
+            />
+          );
+        })()}
+
+        {/* Follow-up is chosen only after every link in a possible chain push. */}
+        {pendingPushSquare && (
+          <ConfirmDialog
+            title="Follow up?"
+            message="Move into the square the defender vacated?"
+            confirmLabel="Follow Up"
+            cancelLabel="Stay"
+            onConfirm={() => {
+              handlePushChoice(pendingPushSquare.col, pendingPushSquare.row, true);
+              setPendingPushSquare(null);
+            }}
+            onCancel={() => {
+              handlePushChoice(pendingPushSquare.col, pendingPushSquare.row, false);
+              setPendingPushSquare(null);
+            }}
+          />
+        )}
       </section>
   );
 
@@ -2042,7 +2099,9 @@ export default function App() {
           hasPushTargets={!!state.pendingBlockResolution}
         />
 
-        <ActionLogMenu log={state.actionLog} />
+        <ActionLogMenu log={state.actionLog} timeline={activeScenario ? {
+          scenario: activeScenario, run: branchedBoards.run, branches: branchedBoards.strip,
+        } : undefined} />
 
       </header>
 
@@ -2050,8 +2109,14 @@ export default function App() {
 
       <div className="game-area">
         {display.stadium && display.lights && <Terraces />}
-        <main className={`pitch-wrapper${(!display.stadium || display.zoom == null) && (prefs.boardSize ?? 'medium') !== 'medium' ? ` pitch-wrapper--${prefs.boardSize}` : ''}`}>
+        <main
+          inert={!!pendingPushSquare || !!state.blockChoice}
+          onTouchMove={followPlay ? () => setFollowPlay(false) : undefined}
+          onWheel={followPlay ? () => setFollowPlay(false) : undefined}
+          className={`pitch-wrapper${(!display.stadium || display.zoom == null) && (prefs.boardSize ?? 'medium') !== 'medium' ? ` pitch-wrapper--${prefs.boardSize}` : ''}`}>
           <Pitch
+            followPlay={compact && followPlay}
+            pendingPushSquare={pendingPushSquare ?? pushPreview}
             display={display}
             viewedBranchId={viewedBranchId}
             state={state}
@@ -2111,8 +2176,14 @@ export default function App() {
         </main>
         {compact && display.stadium && (
           <div className="stadium-thumbs" role="group" aria-label="Pitch shortcuts">
-            <button type="button" onClick={() => display.change({ zoom: 1 })}>Fit pitch</button>
-            <button type="button" aria-pressed={display.zoom === 2} onClick={() => display.change({ zoom: 2 })}>Zoom 2×</button>
+            <button type="button" onClick={() => { setFollowPlay(false); display.change({ zoom: 1 }); }}>Fit pitch</button>
+            <button type="button" aria-pressed={display.zoom === 2} onClick={() => { setFollowPlay(false); display.change({ zoom: 2 }); }}>Zoom 2×</button>
+            <button type="button" aria-pressed={followPlay && display.zoom === 2}
+              onClick={() => {
+                const enable = !followPlay || display.zoom !== 2;
+                if (enable) display.change({ zoom: 2 });
+                setFollowPlay(enable);
+              }}>Follow</button>
             <button type="button" onClick={() => display.change({ reverse: !display.reverse })}
               aria-pressed={Boolean(display.reverse)}>Swap ends</button>
             {offerCancel
@@ -2318,58 +2389,6 @@ export default function App() {
         );
       })()}
 
-      {/* Declare-time block preview. Progressing creates Parallel Universes for
-          every live board the dice can leave behind. */}
-      {state.blockChoice && state.selectedPieceId && (() => {
-        const { blockChoice } = state;
-        const attacker = state.pieces.find(p => p.id === state.selectedPieceId);
-        const defender = state.pieces.find(p => p.id === blockChoice.defenderId);
-        if (!attacker || !defender) return null;
-        return (
-          <BlockSplitPanel
-            attackerName={attacker.name}
-            defenderName={defender.name}
-            attackerStrength={attacker.st}
-            attackerAssists={blockChoice.attackerAssists}
-            defenderStrength={defender.st}
-            defenderAssists={blockChoice.defenderAssists}
-            diceCount={blockChoice.diceCount}
-            picker={blockChoice.picker}
-            resolution={blockBoardStates(attacker.skills, defender.skills)}
-            onAccept={() => {
-              const shouldIntroduceUniverses = guidanceEnabled
-                && conceptIsAvailable('parallel-universes')
-                && (replayLearnedConcepts || !tutorialConceptProgress?.['parallel-universes'])
-                && !dismissedTutorialConcepts.has('parallel-universes');
-              updateTutorialConcepts(
-                shouldIntroduceUniverses ? ['blocks-blitzes'] : ['blocks-blitzes', 'parallel-universes'],
-                'used',
-              );
-              if (shouldIntroduceUniverses) setParallelUniversesIntroOpen(true);
-              branchedBoards.handleResolveBlock();
-            }}
-            onReject={handleCancelSelection}
-          />
-        );
-      })()}
-
-      {/* Follow-up is chosen only after every link in a possible chain push. */}
-      {pendingPushSquare && (
-        <ConfirmDialog
-          title="Follow up?"
-          message="Move into the square the defender vacated?"
-          confirmLabel="Follow Up"
-          cancelLabel="Stay"
-          onConfirm={() => {
-            handlePushChoice(pendingPushSquare.col, pendingPushSquare.row, true);
-            setPendingPushSquare(null);
-          }}
-          onCancel={() => {
-            handlePushChoice(pendingPushSquare.col, pendingPushSquare.row, false);
-            setPendingPushSquare(null);
-          }}
-        />
-      )}
       {tutorialConceptGuideOpen && activeScenario && (
         <TutorialConceptGuideDialog
           drillTitle={tutorialLessonFor(activeScenario.id)?.title ?? activeScenario.name}

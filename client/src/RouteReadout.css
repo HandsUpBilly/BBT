@@ -1,0 +1,94 @@
+.action-dock .route-readout {
+  display: grid;
+  grid-template-rows: 1.5rem 1.5rem;
+  align-items: center;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  font-size: .8rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: #cfe2d9;
+  border-top: 1px solid #49685b;
+  container-type: inline-size;
+}
+.route-readout > * { overflow: auto; scrollbar-width: thin; }
+.route-readout strong { color: #ffdf9f; }
+.route-readout__odds { display: flex; gap: .5rem; justify-content: space-between; white-space: nowrap; }
+.route-readout__odds b { color: white; }
+.route-readout__odds span:last-child b { color: #80dcff; }
+.route-readout__rolls { white-space: nowrap; }
+@container (max-width: 315px) {
+  .route-readout__odds { font-size: .73rem; gap: .25rem; }
+}
+.route-readout > span, .route-readout > strong { white-space: nowrap; }
+@container (max-width: 262px) {
+  .route-readout__odds { line-height: 1; }
+  .route-readout__odds b { display: block; }
+}
+
+/* Keep decisions in the existing rail. Only the result list scrolls. */
+.action-dock:has(> .modal-backdrop) > :not(.modal-backdrop) { display: none; }
+.app .action-dock > .modal-backdrop {
+  position: static;
+  display: block;
+  background: transparent;
+  padding: 0;
+}
+.app .action-dock > .modal-backdrop > .modal {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  max-height: min(284px, calc(48dvh - 22px));
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  gap: 8px;
+  align-items: stretch;
+}
+.action-dock > .modal-backdrop > .modal > * { flex-shrink: 0; }
+.app .action-dock .modal .submit-modal__actions {
+  width: 100%;
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin: 0;
+  background: var(--color-surface-2, #102722);
+  display: flex;
+  gap: 6px;
+}
+.app .action-dock .submit-modal__actions button { min-width: 0; flex: 1; padding-inline: 4px; }
+@media (orientation: landscape) and (max-height: 600px) {
+  .app .action-dock > .modal-backdrop > .modal { max-height: calc(100dvh - 110px); }
+}
+/* A decision blocks play until its existing focus trap is dismissed. */
+.app--game:has(.action-dock > .modal-backdrop) { pointer-events: none; }
+.app--game .action-dock > .modal-backdrop { pointer-events: auto; }
+.app--game .action-dock .modal .submit-modal__actions { padding-block: 4px; }
+.app--game .action-dock .modal .submit-modal__actions button { font-size: .9rem; }
+.app.app--game .action-dock .modal .submit-modal__actions {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  padding: 4px 0;
+  bottom: 0;
+  background: #151f1c;
+}
+.app.app--game .action-dock .modal .submit-modal__actions > button {
+  width: auto;
+  flex: 1 1 0;
+}
+
+/* A landscape phone can have a 150px rail. Expand only the pending
+   decision over its inner edge, leaving the board grid unchanged. */
+@media (orientation: landscape) and (max-height: 600px) {
+  .app.app--compact .action-dock > .modal-backdrop {
+    position: fixed;
+    inset: auto 6px 6px auto;
+    width: min(320px, calc(100vw - 12px));
+    height: auto;
+    z-index: 50;
+  }
+  .app.app--compact .action-dock > .modal-backdrop > .modal {
+    max-height: calc(100dvh - 12px);
+  }
+}
