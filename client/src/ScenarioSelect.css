@@ -767,27 +767,16 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Account and navigation controls stay in place from the first frame. */
+  /* The artwork can fade in without moving any of the controls. */
   .scenario-select__header,
-  .play-switch,
   .play-section {
-    animation: scenario-enter 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: scenario-enter 320ms ease-out;
   }
-
-  .play-switch { animation-delay: 80ms; }
-  .play-section { animation-delay: 140ms; }
 }
 
 @keyframes scenario-enter {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: .65; }
+  to { opacity: 1; }
 }
 
 @media (max-width: 480px) {
