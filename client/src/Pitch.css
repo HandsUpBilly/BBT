@@ -586,6 +586,69 @@
   box-shadow: inset 0 0 0 2px rgba(160, 128, 196, 0.9);
 }
 
+/* Blue centres record movement. Hollow centres are still provisional.
+   A roll keeps the centre of its cell, with a small mark in the corner. */
+.route-dot {
+  --route-colour: #57caff;
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  width: 28%;
+  min-width: 5px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--route-colour);
+  box-shadow: 0 0 0 1px #082338, 0 1px 3px #0009;
+  pointer-events: none;
+}
+
+.route-dot--history { opacity: .45; }
+.route-dot--preview,
+.route-dot--destination {
+  background: #08233899;
+  border: 2px solid var(--route-colour);
+}
+
+.route-dot--destination {
+  width: 90%;
+  background: transparent;
+}
+
+.route-dot--offset {
+  top: 16%;
+  left: 16%;
+  width: 20%;
+  border-width: 1px;
+}
+
+.route-dot--rush { --route-colour: #ffcb55; }
+.route-dot--dodge { box-shadow: 0 0 0 1px #431611, 0 0 0 2px #ff7568; }
+
+.route-dot--waypoint:not(.route-dot--offset) {
+  width: 52%;
+  min-width: 12px;
+}
+
+.route-dot--waypoint:not(.route-dot--offset) + .step-num {
+  bottom: 50%;
+  right: 50%;
+  transform: translate(50%, 50%);
+  color: #082338;
+  font: 800 0.58rem/1 system-ui, sans-serif;
+  text-shadow: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pitch:not([data-motion='off']) .route-dot--destination { animation: route-focus 900ms ease-in-out 2; }
+}
+
+@keyframes route-focus {
+  50% { opacity: .55; }
+}
+
 .square__path-trail {
   position: absolute;
   inset: 0;
@@ -1253,3 +1316,24 @@
   user-select: none;
   z-index: 4;
 }
+
+/* A pending push has no board mutation until its final link. */
+.push-plan {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+  pointer-events: none;
+  fill: none;
+  stroke: #fff1c9;
+  stroke-width: .085;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 1px #171008);
+}
+
+.push-plan__active { stroke: #ffbd43; stroke-width: .07; }
+.push-plan__option circle { fill: #fff1c922; stroke-width: .035; stroke-dasharray: .08 .1; }
+.push-plan__link circle { fill: #fff1c945; stroke-width: .045; }
+.push-plan__link path { stroke-width: .115; }

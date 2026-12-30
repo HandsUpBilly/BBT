@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { boxOf, hasHorizontalOverflow, isCompact, startScenario } from './helpers';
+import { boxOf, dismissUniverseIntroduction, hasHorizontalOverflow, isCompact, startScenario } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   test.skip(!(await isCompact(page)), 'mobile control surface applies to compact layouts');
@@ -87,8 +87,7 @@ test('keeps Parallel Universe selectors below the HUD and within the screen', as
   await expect.poll(() => blockDice.first().evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
 
   await page.getByRole('button', { name: /Progress|Play outcomes/i }).click();
-  await page.getByRole('button', { name: /show the universe strip/i }).click();
-  await page.locator('.branch-strip').getByRole('button', { name: 'Dismiss' }).click();
+  await dismissUniverseIntroduction(page, true);
 
   const strip = page.locator('.branch-strip');
   await expect(strip).toBeVisible();

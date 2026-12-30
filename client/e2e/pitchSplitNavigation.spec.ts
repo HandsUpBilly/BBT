@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { hasHorizontalOverflow, startScenario, boxOf, isCompact } from './helpers';
+import { dismissUniverseIntroduction, hasHorizontalOverflow, startScenario, boxOf, isCompact } from './helpers';
 
 test.setTimeout(120_000);
 
@@ -27,13 +27,15 @@ test('game tree switches universes without overlaying sibling boards', async ({ 
   await page.locator('.block-split').waitFor({ state: 'visible', timeout: 30_000 });
   await page.locator('.block-split').getByRole('button', { name: 'Progress' }).click({ force: true });
 
-  const introContinue = page.getByRole('button', { name: 'Show the universe strip' });
-  if (await introContinue.isVisible()) await introContinue.click();
-  const dismiss = page.locator('.branch-strip').getByRole('button', { name: 'Dismiss' });
-  if (await dismiss.isVisible()) await dismiss.click();
+  await dismissUniverseIntroduction(page, !!test.info().project.use.hasTouch);
 
   // Complete one outcome so the universes have observably different boards.
-  await page.locator('.square--push-target').first().press('Enter');
+  // Select an empty legal destination explicitly. DOM order can put an occupied
+  // chain link first on a compact WebKit viewport.
+  const push = page.locator('.square--push-target').filter({ hasNot: page.locator('.piece') }).first();
+  await expect(push).toBeVisible();
+  await push.press('Enter');
+  await expect(page.getByRole('button', { name: 'Follow Up', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Follow Up', exact: true }).click();
 
   const cards = page.locator('button.branch-chip');
