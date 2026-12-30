@@ -59,7 +59,7 @@ export function useModalFocus<T extends HTMLElement>(onClose?: () => void) {
       document.removeEventListener('keydown', onKeyDown, true);
       // Return focus to the launcher so keyboard users don't land at the top
       // of the document after closing.
-      previouslyFocused?.focus?.();
+      previouslyFocused?.focus?.({ preventScroll: true });
     };
   }, [onClose]);
 

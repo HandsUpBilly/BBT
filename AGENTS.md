@@ -55,7 +55,7 @@ editor accepted drafts the server then rejected).
 | `scoreValidation.js` | both leaderboard implementations, `netlify/functions/progress.js` |
 | `playerProfile.js` | public profile/avatar validation in Express and Netlify Functions |
 | `rankingReset.js` | destructive ranking-reset target validation in Express and Netlify Functions |
-| `rateLimit.js` | Netlify: `analytics.js`, `contact.js`, `identity-auth.js`, `leaderboard.js`, `logins.js`, `profile.js`, `progress.js`, `reports.js`, `series-leaderboard.js`; Express: `analytics.js`, `identityRoutes.js`, `index.js`, `profiles.js` |
+| `rateLimit.js` | Netlify: `editor-content-sync.js`, `editor-content-history.js`, `editor-content-publish.js`, `analytics.js`, `contact.js`, `identity-auth.js`, `leaderboard.js`, `logins.js`, `profile.js`, `progress.js`, `reports.js`, `series-leaderboard.js`; Express: `analytics.js`, `identityRoutes.js`, `index.js`, `profiles.js` |
 | `statistics.js` | `server/index.js`, `editor-statistics.js` |
 | `loginTracking.js` | `server/index.js`, `netlify/functions/logins.js`, client `AdminLogins`/statistics |
 | `loginAdminControl.js` | `server/index.js`, `editor-logins.js` — promote/demote from the login table |
@@ -131,7 +131,7 @@ Individually:
 
 ```bash
 npm run lint             # ESLint over client/
-npm test                 # node --test over shared/ and netlify/tests/, then vitest over client/
+npm test                 # node --test over shared/, netlify/tests/, and server/, then vitest over client/
 npm run build            # regenerates the scenario seed, then tsc -b && vite build
 npm run check:functions  # bundles the Netlify functions as the deploy does
 ```
@@ -272,7 +272,6 @@ Before broad source inspection, read the smallest matching doc in
 | Puzzle editor Save Draft/Publish Draft CAS, GitHub content sync, revision history | `content-sync.md` |
 | Netlify build, redirects, production functions | `netlify-deploy.md` |
 | Verification commands, tests, PR conflicts | `testing-and-pr-workflow.md` |
-| Editor ↔ GitHub content sync, v3 catalogue, Save Draft/Publish Draft | `content-sync.md` |
 
 Keep durable shipped behavior in these docs. Keep plans in `spec.md` — every
 section there carries a **Status** line, so check it before treating a section
@@ -375,9 +374,25 @@ Don't reintroduce a screen-specific title override map — a prior `CHALLENGE_CO
 override caused the two screens to show different names for the same puzzle and
 was removed for this reason.
 
+## Staging and production releases
+
+- Start feature, content, bug fix and maintenance PRs from and against
+  `staging`. Use the PR's Netlify Deploy Preview to review each change and
+  `https://staging--turn-16.netlify.app` to review the combined game.
+- Only a release PR from this repository's `staging` branch should target
+  `main`. Reuse the existing release PR for the batch. Keep it in draft
+  until Oliver approves the combined changes. Check for any production-only
+  commits and integrate them into staging before qualifying the batch.
+- Follow `docs/browser-ci.md` for qualification. Verify the current staging
+  revision, the release PR checks and its preview. Recheck if either revision
+  changes. Do not bypass failed or pending checks or enable auto-merge.
+- Merge once per approved release, preserving staging history. Verify the
+  live `/build-info.json` commit and smoke test the game before reporting
+  a release. Publishing puzzles in the editor remains a separate operation.
+
 ## Git Workflow Gotchas Seen in This Repo
 
-- When rebasing a long-lived feature branch onto `main` after other PRs merged,
+- When rebasing a long-lived feature branch onto `staging` after other PRs merged,
   conflicts in `App.tsx` are common (many features touch the same top-level
   component) — usually just import-line or hook-dependency-array merges; run
   `npm run verify` after resolving.

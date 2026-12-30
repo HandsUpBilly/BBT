@@ -1,8 +1,13 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { BranchRunSummary } from './BranchRunSummary';
+import { SubmitModal } from './SubmitModal';
+import { navigate } from './runNavigation';
 import {
   branchStrip,
+  selectBranch,
+  resetBranchToPoint,
+  concedeBranch,
+  updateViewedState,
   chooseBlockTarget,
   choosePush,
   clickSquare,
@@ -102,10 +107,19 @@ function baseProps() {
   };
 }
 
+function BranchRunSummary(props: ReturnType<typeof baseProps>) {
+  return <SubmitModal {...props} actionLog={[]} analysis={props} />;
+}
+
+function openGroups() {
+  fireEvent.click(screen.getByRole('button', { name: 'Game tree' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Group linked outcomes' }));
+}
+
 describe('BranchRunSummary branch list', () => {
   it('requires an explicit submission to publish a series result', () => {
     const props = baseProps();
-    render(<BranchRunSummary {...props} seriesMode signedInName="Coach" continueLabel="Submit & continue" />);
+    render(<SubmitModal {...props} actionLog={[]} analysis={props} seriesMode signedInName="Coach" continueLabel="Submit & continue" />);
     expect(screen.getByText(/Submit to public rankings as/)).toBeTruthy();
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(props.onDismiss).not.toHaveBeenCalled();
@@ -125,6 +139,7 @@ describe('BranchRunSummary branch list', () => {
   it('shows the completed game as a branch graphic', () => {
     const { container } = render(<BranchRunSummary {...baseProps()} />);
 
+    openGroups();
     expect(screen.getByRole('img', {
       name: 'Game branch tree with 1 block and 1 distinct ending universe',
     })).toBeTruthy();
@@ -150,6 +165,7 @@ describe('BranchRunSummary branch list', () => {
       />,
     );
 
+    openGroups();
     expect(screen.getByRole('img', {
       name: 'Game branch tree with 2 blocks and 1 distinct ending universe',
     })).toBeTruthy();
@@ -163,31 +179,24 @@ describe('BranchRunSummary branch list', () => {
   it('opens a branch\'s own action summary and play diagram on click', () => {
     const { container } = render(<BranchRunSummary {...baseProps()} />);
 
+    openGroups();
     // A merged card opens its complete group for drill-down.
     fireEvent.click(screen.getByRole('button', {
       name: 'View merged outcomes: Defender Stumbles, Defender Down, Both Down, Push Back',
     }));
 
-    // Detail view: the visual heading stays short while its accessible name
-    // retains the full branch path. The summary body is gone, and the play
-    // diagram + move table (ActionLogDetail) are in its place — this branch's
-    // own block, resolved as a Push Back, shows up as a row.
-    const detailTitle = screen.getByRole('heading', {
-      name: 'Merged outcomes: Aldric Swiftfoot ⚔ Grukk Ironjaw: Defender Stumbles, Defender Down, Both Down, Push Back',
-    });
-    expect(detailTitle.textContent).toBe('Merged outcomes — Aldric Swiftfoot ⚔ Grukk Ironjaw: Defender Stumbles, Defender Down, Both Down, Push Back');
-    expect(detailTitle.getAttribute('title')).toBe('Aldric Swiftfoot ⚔ Grukk Ironjaw: Defender Stumbles, Defender Down, Both Down, Push Back');
-    expect(screen.getByText('Universe review')).toBeTruthy();
+    expect(screen.getByText(/3 linked routes highlighted/)).toBeTruthy();
+    expect(screen.getByRole('combobox', { name: 'Universe' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Decision log' })).toBeTruthy();
-    expect(screen.queryByText(/run complete/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Submit Score' })).toBeTruthy();
     expect(screen.getByText(/Block →/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Back to summary/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Overview' })).toBeTruthy();
     expect(screen.getByRole('img', { name: /Completed play/ })).toBeTruthy();
     expect(screen.getByRole('img', {
       name: 'Game branch tree with 1 block and 3 ending universes; 3 reviewed routes highlighted',
     })).toBeTruthy();
-    expect(screen.getByTestId('branch-detail-scroll')).toBeTruthy();
-    expect(container.querySelectorAll('.action-log-detail__diagrams--paired > figure')).toHaveLength(2);
+    expect(container.querySelector('.result-body')).toBeTruthy();
+    expect(container.querySelector('.action-log-detail__diagrams--paired')).toBeTruthy();
     expect(container.querySelectorAll('.branch-review__node--selected')).toHaveLength(3);
     expect(container.querySelectorAll('.branch-review__node--highlighted')).toHaveLength(3);
     // Every represented result is selected and carries its die result.
@@ -219,10 +228,59 @@ describe('BranchRunSummary branch list', () => {
     render(<BranchRunSummary {...props} />);
 
     fireEvent.click(screen.getAllByRole('button', { name: /^View / })[0]);
-    fireEvent.click(screen.getByRole('button', { name: /Back to summary/ }));
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
 
-    expect(screen.getByText(/run complete/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Overview' }).getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByRole('button', { name: 'Submit Score' })).toBeTruthy();
     expect(props.onSubmit).not.toHaveBeenCalled();
+  });
+});
+
+describe('Universe navigation', () => {
+  function partPlayed() {
+    const run = scoredRun();
+    const [a, b] = branchStrip(run);
+    const reset = resetBranchToPoint(resetBranchToPoint(run, b.id), a.id);
+    return { run: reset, a, b, scored: run.lines[a.id].state };
+  }
+
+  it('advances on score, preserves the destination and allows a deliberate return', () => {
+    const { run, a, b, scored } = partPlayed();
+    const next = navigate({ run }, prev => updateViewedState(prev, () => scored));
+    expect(next.run.viewedId).toBe(b.id);
+    expect(next.run.lines[b.id].state).toBe(run.lines[b.id].state);
+    expect(next.notice?.id).toBe(a.id);
+    expect(next.notice!.after).toBeGreaterThan(next.notice!.before);
+    const review = navigate(next, prev => selectBranch(prev, a.id));
+    expect(review.run.viewedId).toBe(a.id);
+    expect(review.run.lines[a.id].state).toBe(scored);
+    expect(review.notice).toEqual(next.notice);
+    expect(navigate(review, prev => resetBranchToPoint(prev, a.id)).notice).toBeUndefined();
+    const finish = navigate(next, prev => concedeBranch(prev, b.id));
+    expect(finish.notice).toBeUndefined();
+  });
+
+  it('does not submit on Escape from a series result or from the tree', () => {
+    const props = baseProps();
+    render(<SubmitModal {...props} seriesMode actionLog={[]} analysis={props} onDismiss={props.onSubmit} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Game tree' }));
+    expect(screen.getAllByRole('button', { name: /^Universe / })).toHaveLength(3);
+    expect(screen.queryByRole('button', { name: /Reset Universe/ })).toBeNull();
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(props.onSubmit).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Overview' }).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('offers restart and exit when every outcome is given up', () => {
+    const props = baseProps();
+    const run = props.branches.reduce((run, b) => concedeBranch(run, b.id), props.run);
+    const restart = vi.fn();
+    render(<SubmitModal {...props} actionLog={[]} onTryAnotherRoute={restart}
+      analysis={{ run, summary: runSummary(run), branches: branchStrip(run) }} />);
+    expect(screen.queryByRole('button', { name: 'Submit Score' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Restart puzzle' }));
+    expect(restart).toHaveBeenCalledOnce();
+    expect(screen.getByRole('button', { name: 'Exit puzzle' })).toBeTruthy();
   });
 });

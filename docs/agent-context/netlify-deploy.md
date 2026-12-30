@@ -78,6 +78,9 @@ All configured in `netlify.toml`, in this order:
 | `/api/editor/series-assignment` | `editor-series` (`/assignment`) | **Admin only** |
 | `/api/editor/series` | `editor-series` | **Admin only** |
 | `/api/editor/series/*` | `editor-series` | **Admin only** |
+| `/api/editor/content-publish` | `editor-content-publish` | Verified administrator, publish a saved revision |
+| `/api/editor/content-history` | `editor-content-history` | Verified administrator, inspect or restore a revision |
+| `/api/editor/content-sync` | `editor-content-sync` | Verified administrator, preview or export selected items |
 | `/api/editor/publish` | `editor-publish` | **Admin only** (legacy no-op) |
 | `/api/scenarios` | `scenarios` | Public (enabled saved state only) |
 | `/*` | SPA fallback | — |
@@ -205,6 +208,9 @@ Required to gate the puzzle editor:
 
 Required for player-created GitHub issues:
 
+- `GITHUB_CONTENT_SYNC_TOKEN` for GitHub export only. Keep it server-side.
+  Scope it to Contents and Pull requests read/write for `HandsUpBilly/BBT`.
+  See `docs/agent-context/content-sync.md` for the staging workflow.
 - `GITHUB_ISSUES_TOKEN` — fine-grained token scoped to `HandsUpBilly/BBT` with
   **Issues: Read and write**. Configure as a Netlify secret; never expose it as
   a `VITE_` variable.
