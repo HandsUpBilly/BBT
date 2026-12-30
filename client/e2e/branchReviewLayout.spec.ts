@@ -2,7 +2,8 @@ import { test, expect } from '@playwright/test';
 
 test('a long branch review keeps its action log reachable inside the viewport', async ({ page }) => {
   await page.goto('/?view=stadium');
-  await expect(page.locator('.view-switch')).toBeVisible();
+  await expect(page.locator('.identity-gate__login')).toBeVisible();
+  await expect(page.locator('.view-switch')).toHaveCount(0);
   await page.evaluate(async () => {
     document.getElementById('root')!.style.display = 'none';
     const fixture = '/src/test/stadiumResultFixture.tsx';
