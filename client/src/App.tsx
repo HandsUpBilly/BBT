@@ -88,10 +88,10 @@ import {
   trackAnalytics,
 } from './analytics';
 import './App.css';
+import { DriveStrip } from './DriveStrip';
 import { RouteReadout } from './RouteReadout';
 import './PlaybookTheme.css';
 import { usePresentation, type Presentation } from './stadium/usePresentation';
-import { ViewSwitch } from './stadium/ViewSwitch';
 import { StadiumArt } from './stadium/StadiumHome';
 import { Touchline } from './stadium/Touchline';
 import './stadium/Stadium.css';
@@ -223,7 +223,6 @@ function IdentityGate({
 
   return (
     <div className="identity-gate">
-      <ViewSwitch display={display} />
       <div className="identity-gate__shell">
         {display.stadium && <StadiumArt />}
         <h1 className="identity-gate__title">Turn 16</h1>
@@ -273,7 +272,7 @@ export default function App() {
     'data-lights': display.lights ? 'on' : 'off',
     'data-zoom': display.zoom ?? 1,
     'data-motion': display.motion ? 'on' : 'off',
-  } : {};
+  } : { 'data-motion': display.motion ? 'on' : 'off' };
   useEffect(() => initializeAnalytics(), []);
   const {
     currentUser, idToken, sessionExpired, providers, mountSignInButton,
@@ -1670,6 +1669,7 @@ export default function App() {
       <div className="app app--home app--archive app--playbook" {...presentation}>
         {archiveControls}
         <SettingsScreen
+          display={display}
           identityName={identityName}
           isGuest={!currentUser}
           onRename={currentUser ? setGoogleAlias : setGuestAlias}
@@ -1951,6 +1951,13 @@ export default function App() {
         }}
       />
   );
+  const cameraDisplay = {
+    ...display,
+    change: (patch: Parameters<Presentation['change']>[0]) => {
+      if ('zoom' in patch) setFollowPlay(false);
+      display.change(patch);
+    },
+  };
   const gameControls = (
     <section className="action-dock" aria-label="Game controls" data-piece-menu-companion="true">
         {compact && !pieceMenu && (
@@ -1977,41 +1984,8 @@ export default function App() {
           if (position) hookSquareClick(position.col, position.row);
         }}>Choose receiver</button>}
         <RouteReadout state={state} transfer={activeTransfer} />
-        {/* Declare-time block preview. Progressing creates Parallel Universes for
-            every live board the dice can leave behind. */}
-        {state.blockChoice && state.selectedPieceId && (() => {
-          const { blockChoice } = state;
-          const attacker = state.pieces.find(p => p.id === state.selectedPieceId);
-          const defender = state.pieces.find(p => p.id === blockChoice.defenderId);
-          if (!attacker || !defender) return null;
-          return (
-            <BlockSplitPanel
-              attackerName={attacker.name}
-              defenderName={defender.name}
-              attackerStrength={attacker.st}
-              attackerAssists={blockChoice.attackerAssists}
-              defenderStrength={defender.st}
-              defenderAssists={blockChoice.defenderAssists}
-              diceCount={blockChoice.diceCount}
-              picker={blockChoice.picker}
-              resolution={blockBoardStates(attacker.skills, defender.skills)}
-              onAccept={() => {
-                const shouldIntroduceUniverses = guidanceEnabled
-                  && conceptIsAvailable('parallel-universes')
-                  && (replayLearnedConcepts || !tutorialConceptProgress?.['parallel-universes'])
-                  && !dismissedTutorialConcepts.has('parallel-universes');
-                updateTutorialConcepts(
-                  shouldIntroduceUniverses ? ['blocks-blitzes'] : ['blocks-blitzes', 'parallel-universes'],
-                  'used',
-                );
-                if (shouldIntroduceUniverses) setParallelUniversesIntroOpen(true);
-                branchedBoards.handleResolveBlock();
-              }}
-              onReject={handleCancelSelection}
-            />
-          );
-        })()}
-
+        {!display.stadium && <button type="button" aria-pressed={followPlay}
+          onClick={() => setFollowPlay(!followPlay)}>{followPlay ? 'Stop following' : 'Follow play'}</button>}
         {/* Follow-up is chosen only after every link in a possible chain push. */}
         {pendingPushSquare && (
           <ConfirmDialog
@@ -2062,7 +2036,7 @@ export default function App() {
 
         {compact ? (
           <GameToolsMenu
-            display={display}
+            display={cameraDisplay}
             onTutorialGuide={
               tutorialGuidanceAvailable
                 ? showCurrentTutorialGuidance
@@ -2105,6 +2079,8 @@ export default function App() {
 
       </header>
 
+      <DriveStrip state={state} transfer={activeTransfer} motion={display.motion}
+        tutorial={!!seriesRun && isTutorialSeries} />
       {compact && universeNavigation}
 
       <div className="game-area">
@@ -2115,7 +2091,7 @@ export default function App() {
           onWheel={followPlay ? () => setFollowPlay(false) : undefined}
           className={`pitch-wrapper${(!display.stadium || display.zoom == null) && (prefs.boardSize ?? 'medium') !== 'medium' ? ` pitch-wrapper--${prefs.boardSize}` : ''}`}>
           <Pitch
-            followPlay={compact && followPlay}
+            followPlay={followPlay}
             pendingPushSquare={pendingPushSquare ?? pushPreview}
             display={display}
             viewedBranchId={viewedBranchId}
@@ -2177,10 +2153,10 @@ export default function App() {
         {compact && display.stadium && (
           <div className="stadium-thumbs" role="group" aria-label="Pitch shortcuts">
             <button type="button" onClick={() => { setFollowPlay(false); display.change({ zoom: 1 }); }}>Fit pitch</button>
-            <button type="button" aria-pressed={display.zoom === 2} onClick={() => { setFollowPlay(false); display.change({ zoom: 2 }); }}>Zoom 2×</button>
-            <button type="button" aria-pressed={followPlay && display.zoom === 2}
+            <button type="button" aria-pressed={!followPlay && display.zoom === 2} onClick={() => { setFollowPlay(false); display.change({ zoom: 2 }); }}>Zoom 2×</button>
+            <button type="button" aria-pressed={followPlay}
               onClick={() => {
-                const enable = !followPlay || display.zoom !== 2;
+                const enable = !followPlay;
                 if (enable) display.change({ zoom: 2 });
                 setFollowPlay(enable);
               }}>Follow</button>
@@ -2201,7 +2177,7 @@ export default function App() {
           {!compact && universeNavigation}
           {!compact && gameControls}
           {display.stadium && !compact && (
-            <Touchline display={display} name={activeScenario?.name} state={state}
+            <Touchline display={cameraDisplay} following={followPlay} onFollow={() => setFollowPlay(!followPlay)} name={activeScenario?.name} state={state}
               committed={lastCommittedProb} projected={liveProbPct}
               onReplan={allowReplan ? replan : undefined} />
           )}
@@ -2226,6 +2202,41 @@ export default function App() {
       </div>
 
       {compact && gameControls}
+
+      {/* Declare-time block preview. Progressing creates Parallel Universes for
+          every live board the dice can leave behind. */}
+      {state.blockChoice && state.selectedPieceId && (() => {
+        const { blockChoice } = state;
+        const attacker = state.pieces.find(p => p.id === state.selectedPieceId);
+        const defender = state.pieces.find(p => p.id === blockChoice.defenderId);
+        if (!attacker || !defender) return null;
+        return (
+          <BlockSplitPanel
+            attackerName={attacker.name}
+            defenderName={defender.name}
+            attackerStrength={attacker.st}
+            attackerAssists={blockChoice.attackerAssists}
+            defenderStrength={defender.st}
+            defenderAssists={blockChoice.defenderAssists}
+            diceCount={blockChoice.diceCount}
+            picker={blockChoice.picker}
+            resolution={blockBoardStates(attacker.skills, defender.skills)}
+            onAccept={() => {
+              const shouldIntroduceUniverses = guidanceEnabled
+                && conceptIsAvailable('parallel-universes')
+                && (replayLearnedConcepts || !tutorialConceptProgress?.['parallel-universes'])
+                && !dismissedTutorialConcepts.has('parallel-universes');
+              updateTutorialConcepts(
+                shouldIntroduceUniverses ? ['blocks-blitzes'] : ['blocks-blitzes', 'parallel-universes'],
+                'used',
+              );
+              if (shouldIntroduceUniverses) setParallelUniversesIntroOpen(true);
+              branchedBoards.handleResolveBlock();
+            }}
+            onReject={handleCancelSelection}
+          />
+        );
+      })()}
 
       {/* Touchdown — show summary and submit score */}
       {!branchedBoards.hasSplit && branchedBoards.complete && effectiveAppMode === 'series-puzzle' && seriesRun && activeScenario && !reviewingCompletedBoard && (

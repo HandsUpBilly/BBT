@@ -1,3 +1,5 @@
+import { ViewSwitch } from './stadium/ViewSwitch';
+import type { Presentation } from './stadium/usePresentation';
 import { useRef, useState } from 'react';
 import { ConfirmDialog } from './ConfirmDialog';
 import { PlayerAvatar } from './PlayerAvatar';
@@ -9,6 +11,7 @@ import plainPitchPreview from './assets/token-style-previews/plain.webp';
 import './SettingsScreen.css';
 
 interface Props {
+  display?: Presentation;
   identityName: string;
   isGuest: boolean;
   onRename: (name: string) => void;
@@ -36,7 +39,7 @@ interface Props {
 const AVATAR_ACCEPT = AVATAR_ALLOWED_TYPES.join(',');
 
 export function SettingsScreen({
-  identityName, isGuest, onRename,
+  display, identityName, isGuest, onRename,
   avatar, avatarIsLocalOnly, googleAvatarAvailable,
   onAvatarUpload, onUseGoogleAvatar, onRemoveAvatar,
   country, onCountryChange,
@@ -141,6 +144,23 @@ export function SettingsScreen({
           <p className="settings-screen__subtitle">Profile, pitch, and Tutorial rules</p>
         </div>
       </div>
+
+      {display && (
+        <section className="settings-screen__section settings-display">
+          <h3 className="settings-screen__section-title">Display</h3>
+          <ViewSwitch display={display} />
+          <label className="settings-screen__coordinate-toggle">
+            <span><strong>Floodlights</strong><small>Light the pitch in Stadium view.</small></span>
+            <input type="checkbox" checked={display.lights}
+              onChange={event => display.change({ lights: event.target.checked })} />
+          </label>
+          <label className="settings-screen__coordinate-toggle">
+            <span><strong>Animations</strong><small>Animate movement, dice and camera transitions.</small></span>
+            <input type="checkbox" checked={display.motion}
+              onChange={event => display.change({ motion: event.target.checked })} />
+          </label>
+        </section>
+      )}
 
       <section className="settings-screen__section settings-screen__section--profile">
         <div className="settings-screen__section-heading">

@@ -513,7 +513,7 @@ export function Pitch({
     viewport.scrollLeft += point.left + point.width/2 - bounds.left - bounds.width/2;
     viewport.scrollTop += point.top + point.height/2 - bounds.top - bounds.height/2;
   }, [zoom, reverse, portrait, state.scenarioId]);
-  useFollowPlay(board, state, !!followPlay && zoom > 1, display?.motion ?? true, portrait, reverse, viewedBranchId);
+  useFollowPlay(board, state, !!followPlay, display?.motion ?? true, portrait, reverse, viewedBranchId);
   const stateTeams = Array.from(new Set(state.pieces.map(piece => piece.team)));
   const endZoneTeams = resolveEndZoneTeams(teams ?? stateTeams);
 

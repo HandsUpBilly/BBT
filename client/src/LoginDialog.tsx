@@ -45,10 +45,20 @@ export function LoginDialog({
     const container = googleButtonRef.current;
     if (!providers.google || !container || signedIn || guestMode || emailMode || pendingMagicLink) return;
     let cancelled = false;
-    void mountGoogleSignInButton(container).catch(() => {
+    let width = Math.floor(container.getBoundingClientRect().width);
+    const renderButton = () => mountGoogleSignInButton(container).catch(() => {
       if (!cancelled) setGoogleSignInFailed(true);
     });
+    void renderButton();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
+      const next = Math.floor(container.getBoundingClientRect().width);
+      if (cancelled || !next || next === width) return;
+      width = next;
+      void renderButton();
+    });
+    observer?.observe(container);
     return () => {
+      observer?.disconnect();
       cancelled = true;
       container.replaceChildren();
     };

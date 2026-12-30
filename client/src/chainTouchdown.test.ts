@@ -1,35 +1,20 @@
 import { expect, it } from 'vitest';
 import { applyBlockAction, applyBlockTarget, applyClick, applyPushChoice, makeScenarioState } from './useGameState';
 import { splitOnBlock, startRun } from './branchRun';
-import type { Scenario, ScenarioPieceDef } from './types';
+import { scenarios } from './scenarios';
+import { allSeries, resolveSeriesScenarios } from './series';
 
-// Unpublished design fixtures for #455. The carrier starts one square
-// beyond maximum range. Each extra rank adds an occupied link.
-function challenge(ranks: number): Scenario {
-  const pieces: ScenarioPieceDef[] = [];
-  function add(id: string, col: number, row: number) {
-    pieces.push({
-      id, name: id, team: id === 'Defender' ? 'orc' : 'human', position: { col, row },
-      ma: 6, st: 3, ag: 3, pa: 4, av: 9, skills: [], hasBall: id === 'Runner',
-    });
-  }
-  add('Blocker', 7, 10 + ranks);
-  add('Defender', 7, 9 + ranks);
-  for (let i = 0; i < ranks; i++) {
-    add('Left ' + i, 6, 9 + i);
-    add(i === 0 ? 'Runner' : 'Link ' + i, 7, 9 + i);
-    add('Right ' + i, 8, 9 + i);
-  }
-  return {
-    id: 'chain-' + ranks, name: 'One square short ' + ranks, activeTeam: 'human',
-    description: 'Push the carrier into scoring range.', pieces, objective: 'touchdown',
-    enabledActions: ['move', 'block'],
-  };
-}
+const series = allSeries.find(s => s.id === 'chain-reaction')!;
+const challenges = resolveSeriesScenarios(series, scenarios);
+
+it('publishes three ordered puzzles in Chain Reaction', () => {
+  expect(series.published).toBe(true);
+  expect(challenges.map(c => c.id)).toEqual(['scenario-chain-1', 'scenario-chain-2', 'scenario-chain-3']);
+});
 
 it.each([1, 2, 3])('verifies a touchdown through %i occupied ranks on both push outcomes', ranks => {
   const pos = (row: number) => ({ col: 7, row });
-  const initial = makeScenarioState(challenge(ranks));
+  const initial = makeScenarioState(challenges[ranks - 1]);
   expect(applyClick(initial, pos(9)).reachableKeys.has('7,0')).toBe(false);
   const declared = applyBlockTarget(applyBlockAction(initial, 'Blocker', false), pos(9 + ranks));
   const run = splitOnBlock(startRun(declared));

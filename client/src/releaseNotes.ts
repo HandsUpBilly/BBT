@@ -1,13 +1,7 @@
 /**
- * Weekly release notes, written to `docs/release-notes/YYYY-MM-DD.md` by a
- * scheduled routine and bundled at build time — see ReleaseNotesDialog.tsx
- * for the "under the version in About" entry point.
- *
- * Parsing is deliberately lenient (the routine is a fresh AI session each
- * week, not a schema-checked form): any `## Heading` becomes a category, any
- * `- ` line under it becomes an item, and headings with no items are
- * dropped. Expected categories are New, Improved, Fixed and Breaking, in
- * that order; anything else sorts after them in the order first seen.
+ * Player notes ship with the changes they describe. Vite collects the dated
+ * Markdown files during the build. Multiple changes can share a date.
+ * Each second-level heading introduces a list of changes.
  */
 
 export interface ReleaseNoteCategory {

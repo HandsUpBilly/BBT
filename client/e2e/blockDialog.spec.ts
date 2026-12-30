@@ -20,6 +20,9 @@ test.beforeEach(async ({ page }) => {
 
 test('explains the dice and fits every supported viewport', async ({ page }) => {
   const dialog = page.locator('.block-split');
+  await expect(page.locator('.action-dock .block-split')).toHaveCount(0);
+  await expect(page.locator('.app--game > .modal-backdrop .block-split')).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeInViewport({ ratio: .99 });
   await expect(dialog.getByText('Possible outcomes')).toBeVisible();
   await expect(dialog.getByText(/ST \d+ \+ \d+ assists? = \d+/).first()).toBeVisible();
   await expect(dialog.getByText(/\d dice?, (even strength|uphill|downhill)/)).toBeVisible();

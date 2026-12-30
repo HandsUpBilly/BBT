@@ -1,0 +1,45 @@
+.drive-strip {
+  display: flex; align-items: center; flex: none; gap: clamp(4px, 1vw, 14px);
+  min-width: 0; height: 32px; padding: 0 8px;
+  background: #102723; color: #f7f4dc; border-block: 1px solid #38534b;
+  font: 700 13px/1.1 var(--font-body); font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.drive-lesson { color: #0d211c; background: #ffda80; padding: 4px 7px; border-radius: 3px; text-transform: uppercase; letter-spacing: .05em; }
+.drive-action { text-transform: uppercase; letter-spacing: .04em; }
+.drive-track {
+  display: flex; flex: 1; min-width: 0; gap: 4px; align-items: center; overflow: hidden;
+  background: linear-gradient(#48665e,#48665e) center / 100% 1px no-repeat;
+}
+.drive-track > span { width: 10px; height: 10px; border-radius: 6px; background: #84d8ff; }
+.drive-track > [data-risk="true"] { background: #fbd184; }
+.drive-track > [data-kind="block"] { border-radius: 1px; }
+.drive-track > :last-child { background: white; }
+.drive-gauge { display: flex; gap: 5px; align-items: center; color: #99b5ac; }
+.drive-gauge svg { width: 32px; }
+.drive-gauge[data-level="high"] { color: #ff9383; }
+.drive-gauge[data-level="medium"] { color: #ffda80; }
+.drive-gauge[data-level="low"] { color: #86ebc9; }
+@media (prefers-reduced-motion: no-preference) {
+  .drive-strip:not([data-motion="off"]) path { transition: stroke-dashoffset .32s ease-out, transform .32s ease-out, color .25s; }
+}
+@media (max-width: 480px) {
+  .drive-strip { font-size: 11px; padding: 0 3px; gap: 4px; }
+  .drive-action, .drive-lesson { letter-spacing: 0; }
+  .drive-lesson { padding-inline: 4px; }
+  .drive-gauge { gap: 2px; }
+  .drive-gauge svg { width: 22px; }
+  .drive-track { gap: 2px; }
+}
+@media (max-width: 360px) {
+  .drive-strip { font-size: 10px; }
+  .drive-gauge span { width: 5em; white-space: normal; text-align: center; }
+}
+@media (max-width: 1024px) and (orientation: landscape) and (max-height: 600px) {
+  .app.app--game:has(.drive-strip) {
+    grid-template-rows: auto auto auto auto minmax(0, 1fr);
+    grid-template-areas: "hud hud" "drive drive" "branches branches" "board status" "board sheet";
+  }
+  .drive-strip { grid-area: drive; height: 26px; font-size: 11px; }
+  .app.app--compact.app--game:has(.drive-strip) .action-dock { grid-row: 4 / span 2; max-height: calc(100dvh - 100px); }
+}

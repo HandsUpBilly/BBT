@@ -843,3 +843,26 @@
     transform: none;
   }
 }
+
+.app .series-row[data-tutorial] {
+  border-color: #f3cd76;
+  box-shadow: inset 4px 0 #f3cd76;
+}
+.app .series-row[data-tutorial] .series-row__eyebrow > span:first-child {
+  font-weight: 900;
+  font-size: .95rem;
+  color: #ffe19e;
+}
+.app .series-row .learn-banner, .app .tutorial-chooser .learn-banner {
+  display: inline-block;
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px 9px;
+  background: #ffe09b;
+  color: #122922;
+  border-radius: 4px;
+  font: 800 .88rem/1.32 var(--font-body);
+  letter-spacing: .02em;
+  margin: 0;
+}
