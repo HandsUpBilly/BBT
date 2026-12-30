@@ -67,7 +67,7 @@ describe('Stadium presentation', () => {
     const onPlay = vi.fn();
     render(<ScenarioSelect display={display} series={series} scenarios={[board]}
       onStartSeries={vi.fn()} onPlay={onPlay} onLeaderboard={vi.fn()} onSeriesLeaderboard={vi.fn()}
-      onAdmin={vi.fn()} onHelp={vi.fn()} onSettings={vi.fn()} onAbout={vi.fn()} userMenu={null}
+      onAdmin={vi.fn()} onHelp={vi.fn()} userMenu={null}
       isAdmin={false} progress={{ series: [], scenarios: { [board.id]: [{
         id: 'another-device', name: 'Another guest', scenarioId: board.id, probability: .75,
         diceCount: 1, date: '2026-01-01', moves: [],

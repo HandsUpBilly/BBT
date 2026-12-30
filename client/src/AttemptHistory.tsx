@@ -1,3 +1,4 @@
+import { rankPercentage as pct } from './rankPercentage';
 import { useCallback, useState } from 'react';
 import { ConfirmDialog } from './ConfirmDialog';
 import {
@@ -10,10 +11,6 @@ import './AttemptHistory.css';
 
 interface Props {
   scenarioId: string;
-}
-
-function pct(p: number): string {
-  return `${Math.round(p * 100)}%`;
 }
 
 function when(iso: string): string {

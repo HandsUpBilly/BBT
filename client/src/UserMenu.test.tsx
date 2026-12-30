@@ -107,6 +107,17 @@ describe('UserMenu', () => {
     );
   });
 
+  it('supports arrow navigation and returns focus to the trigger on Escape', () => {
+    render(<UserMenu name="Coach" onSettings={vi.fn()} onAbout={vi.fn()} />);
+    const trigger = screen.getByRole('button', { name: /Player menu for/ });
+    fireEvent.click(trigger);
+    expect(document.activeElement).toBe(screen.getByRole('menuitem', { name: 'Settings' }));
+    fireEvent.keyDown(window, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(screen.getByRole('menuitem', { name: 'About' }));
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(document.activeElement).toBe(trigger);
+  });
+
   it('still offers Log Out alongside Settings and About', () => {
     const onSignOut = vi.fn();
     render(

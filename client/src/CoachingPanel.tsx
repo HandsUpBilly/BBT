@@ -9,12 +9,11 @@ interface Props {
   routeArmed: boolean;
   transferReady: boolean;
   handoffLesson?: boolean;
-  onRestart: () => void;
   onSkip: () => void;
 }
 
 /** Teaching follows actual game state, so legal alternative routes remain valid. */
-export function CoachingPanel({ state, choosingAction, previewReady, routeArmed, transferReady, handoffLesson, onRestart, onSkip }: Props) {
+export function CoachingPanel({ state, choosingAction, previewReady, routeArmed, transferReady, handoffLesson, onSkip }: Props) {
   const [demo, setDemo] = useState(false);
   const [replay, setReplay] = useState(0);
   const step = transferReady ? 'Confirm the receiver below.'
@@ -23,8 +22,8 @@ export function CoachingPanel({ state, choosingAction, previewReady, routeArmed,
     : state.isPassTargeting ? 'Tap a highlighted receiver, then confirm the pass.'
     : state.isBlockTargeting ? 'Tap a highlighted opponent to preview the block.'
     : state.pendingBlockResolution ? 'Choose a highlighted push square.'
-    : previewReady ? 'Review the route and its rolls. Confirm move commits it; Edit route lets you change it.'
-    : routeArmed ? 'Preview only. Tap the same destination again to add this segment to your route.'
+    : previewReady ? 'Check the rolls, then confirm or edit your route.'
+    : routeArmed ? 'Preview only. Tap the destination again to accept it.'
     : state.pendingHandoff ? (transferGuidance(state) ? 'Move with the ball beside a standing teammate, then choose receiver below. Pan the pitch to find them.' : 'You are beside a receiver. Choose receiver below, then tap the highlighted teammate.')
     : state.pendingPass ? (transferGuidance(state) ?? 'Move if needed, or choose receiver below to pass from here.')
     : state.committedPath.length ? 'Tap another destination to extend the route, or tap its end to review and confirm.'
@@ -36,7 +35,6 @@ export function CoachingPanel({ state, choosingAction, previewReady, routeArmed,
     <div className="coaching-panel__tools">
       <button onClick={() => { setDemo(!demo); setReplay(value => value + 1); }}>{demo ? 'Hide example' : 'Show example'}</button>
       {demo && <button onClick={() => setReplay(value => value + 1)}>Replay demonstration</button>}
-      <button onClick={onRestart}>Restart drill</button>
       <button onClick={onSkip}>Skip coaching</button>
     </div>
     {demo && <figure className="coach-demo" key={replay}>

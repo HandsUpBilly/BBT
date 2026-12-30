@@ -20,8 +20,6 @@ describe('ScenarioSelect Free Play', () => {
         onSeriesLeaderboard={vi.fn()}
         onAdmin={vi.fn()}
         onHelp={vi.fn()}
-        onSettings={vi.fn()}
-        onAbout={vi.fn()}
         isAdmin={false}
         userMenu={<span />}
       />,
@@ -48,8 +46,6 @@ describe('ScenarioSelect Free Play', () => {
         onSeriesLeaderboard={vi.fn()}
         onAdmin={vi.fn()}
         onHelp={vi.fn()}
-        onSettings={vi.fn()}
-        onAbout={vi.fn()}
         isAdmin={false}
         userMenu={<span />}
       />,
@@ -80,8 +76,6 @@ describe('ScenarioSelect Free Play', () => {
         onSeriesLeaderboard={vi.fn()}
         onAdmin={vi.fn()}
         onHelp={vi.fn()}
-        onSettings={vi.fn()}
-        onAbout={vi.fn()}
         isAdmin
         userMenu={<span />}
       />,
@@ -105,8 +99,6 @@ describe('ScenarioSelect Free Play', () => {
         onSeriesLeaderboard={vi.fn()}
         onAdmin={vi.fn()}
         onHelp={vi.fn()}
-        onSettings={vi.fn()}
-        onAbout={vi.fn()}
         isAdmin={false}
         userMenu={<span />}
       />,
@@ -135,8 +127,6 @@ describe('ScenarioSelect Free Play', () => {
         onSeriesLeaderboard={vi.fn()}
         onAdmin={vi.fn()}
         onHelp={vi.fn()}
-        onSettings={vi.fn()}
-        onAbout={vi.fn()}
         isAdmin={false}
         userMenu={<span />}
       />,
@@ -176,8 +166,6 @@ describe('ScenarioSelect Free Play', () => {
         onSeriesLeaderboard={vi.fn()}
         onAdmin={vi.fn()}
         onHelp={vi.fn()}
-        onSettings={vi.fn()}
-        onAbout={vi.fn()}
         isAdmin={false}
         userMenu={<span />}
       />,
@@ -205,8 +193,6 @@ describe('ScenarioSelect Free Play', () => {
         onSeriesLeaderboard={vi.fn()}
         onAdmin={vi.fn()}
         onHelp={vi.fn()}
-        onSettings={vi.fn()}
-        onAbout={vi.fn()}
         isAdmin={false}
         userMenu={<span />}
       />,
@@ -214,15 +200,15 @@ describe('ScenarioSelect Free Play', () => {
 
     fireEvent.click(screen.getByRole('tab', { name: 'Free Play' }));
     expect(screen.getByText('From Bromley Blood Bowl League')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Specials' })).toBeNull();
     expect(screen.queryByText('From the tutorial')).toBeNull();
     expect(screen.queryByText('The final puzzle from the tutorial, with every action available.')).toBeNull();
   });
 
-  it('keeps utility actions in the top bar and play modes in the bottom bar', () => {
+  it('offers the combined ranking once, leaving the player menu to handle account actions', () => {
     const onAdmin = vi.fn();
     const onHelp = vi.fn();
-    const onSettings = vi.fn();
-    const onAbout = vi.fn();
+    const onRankings = vi.fn();
 
     const { container } = render(
       <ScenarioSelect
@@ -231,11 +217,9 @@ describe('ScenarioSelect Free Play', () => {
         onPlay={vi.fn()}
         onLeaderboard={vi.fn()}
         onStartSeries={vi.fn()}
-        onSeriesLeaderboard={vi.fn()}
+        onSeriesLeaderboard={onRankings}
         onAdmin={onAdmin}
         onHelp={onHelp}
-        onSettings={onSettings}
-        onAbout={onAbout}
         isAdmin
         userMenu={<span />}
       />,
@@ -243,14 +227,11 @@ describe('ScenarioSelect Free Play', () => {
 
     const utilityNav = within(container).getByRole('navigation', { name: 'Site controls' });
     fireEvent.click(within(utilityNav).getByRole('button', { name: 'Admin' }));
-    fireEvent.click(within(utilityNav).getByRole('button', { name: 'Help' }));
-    fireEvent.click(within(utilityNav).getByRole('button', { name: 'Settings' }));
-    fireEvent.click(within(utilityNav).getByRole('button', { name: 'About' }));
-
+    fireEvent.click(within(utilityNav).getByRole('button', { name: 'Series rankings' }));
     expect(onAdmin).toHaveBeenCalledOnce();
-    expect(onHelp).toHaveBeenCalledOnce();
-    expect(onSettings).toHaveBeenCalledOnce();
-    expect(onAbout).toHaveBeenCalledOnce();
+    expect(onRankings).toHaveBeenCalledOnce();
+    expect(screen.getAllByRole('button', { name: /rankings/i })).toHaveLength(1);
+    expect(within(utilityNav).queryByRole('button', { name: /help|settings|about/i })).toBeNull();
     expect(within(container).queryByRole('button', { name: 'Report a problem' })).toBeNull();
     expect(within(container).getAllByRole('tab')).toHaveLength(2);
   });

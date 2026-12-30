@@ -1,5 +1,10 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { hasHorizontalOverflow, signInAsGuest } from './helpers';
+import { isolatedSuite } from './isolatedSuite';
+
+const test = isolatedSuite('tutorialGuide');
+const magnified = isolatedSuite('tutorialMagnification');
+const restartTest = isolatedSuite('tutorialRestart');
 
 async function openTutorialChooser(page: import('@playwright/test').Page) {
   await page.goto('/');
@@ -73,8 +78,8 @@ test('movement help follows selection and the guide reveals a diagram and sugges
   expect(await hasHorizontalOverflow(page)).toBe(false);
 });
 
-test('guide actions remain reachable in a narrow, magnified viewport', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== 'iphone-se', 'Narrow phone coverage');
+magnified('guide actions remain reachable in a narrow, magnified viewport', async ({ page }, testInfo) => {
+  magnified.skip(testInfo.project.name !== 'iphone-se', 'Narrow phone coverage');
   await page.setViewportSize({ width: 320, height: 568 });
   await startFirstGuidedAttempt(page);
   const guide = await openGuide(page);
@@ -87,8 +92,8 @@ test('guide actions remain reachable in a narrow, magnified viewport', async ({ 
   await expect(guide).toBeHidden();
 });
 
-test('skipping coaching is local to this attempt and the guidance setting survives restart', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== 'iphone-se', 'Compact Game Tools coverage');
+restartTest('skipping coaching is local to this attempt and the guidance setting survives restart', async ({ page }, testInfo) => {
+  restartTest.skip(testInfo.project.name !== 'iphone-se', 'Compact Game Tools coverage');
   await startFirstGuidedAttempt(page);
   const objective = page.getByRole('region', { name: 'Interactive coach' });
   const restart = async () => {

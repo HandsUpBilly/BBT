@@ -25,7 +25,8 @@ it('tracks the viewed log and shows only outstanding rush risk, including after 
   ui.rerender(<DriveStrip state={start} tutorial={false} />);
   expect(ui.queryByText('Tutorial')).toBeNull();
   expect(ui.queryAllByRole('listitem')).toHaveLength(0);
-  expect(ui.getByText('Ready · 0')).toBeTruthy();
+  expect(ui.getByText('Ready')).toBeTruthy();
+  expect(ui.queryByText(/Turnover/)).toBeNull();
 });
 
 it('shows each target and only the recorded skill contribution without sampling dice', () => {

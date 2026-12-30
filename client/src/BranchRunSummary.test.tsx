@@ -117,6 +117,17 @@ function openGroups() {
 }
 
 describe('BranchRunSummary branch list', () => {
+  it('requires an explicit submission to publish a series result', () => {
+    const props = baseProps();
+    render(<SubmitModal {...props} actionLog={[]} analysis={props} seriesMode signedInName="Coach" continueLabel="Submit & continue" />);
+    expect(screen.getByText(/Submit to public rankings as/)).toBeTruthy();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(props.onDismiss).not.toHaveBeenCalled();
+    expect(props.onSubmit).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Submit & continue' }));
+    expect(props.onSubmit).toHaveBeenCalledExactlyOnceWith('Coach');
+  });
+
   it('collapses outcomes that remained in lockstep into one distinct universe', () => {
     render(<BranchRunSummary {...baseProps()} />);
 

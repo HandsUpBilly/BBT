@@ -1,6 +1,7 @@
+import { rankPercentage as pct } from './rankPercentage';
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import type { ProgressData } from './api';
-import type { LeaderboardEntry, Scenario, SeriesDefinition, SeriesLeaderboardEntry } from './types';
+import type { LeaderboardEntry, Scenario, SeriesDefinition } from './types';
 import { BrandLogo } from './BrandLogo';
 import { seriesLogoSource } from './seriesLogo';
 import { teamAccentRgb, teamPluralLabel } from './teamPresentation';
@@ -11,7 +12,6 @@ import { Formation, StadiumHero } from './stadium/StadiumHome';
 import './ScenarioSelect.css';
 
 const LOCAL_SCORE_KEY = 'bbt.localScores.v1';
-const SERIES_SCORE_KEY = 'series';
 
 type LocalScoreMap = Record<string, string[]>;
 type PlayView = 'series' | 'individual';
@@ -48,20 +48,14 @@ interface Props {
   onPlay: (scenario: Scenario) => void;
   onLeaderboard: (scenario: Scenario) => void;
   onStartSeries: (series: SeriesDefinition) => void;
-  onSeriesLeaderboard: (series: SeriesDefinition) => void;
+  onSeriesLeaderboard: () => void;
   onAdmin: () => void;
   onHelp: () => void;
-  onSettings: () => void;
-  onAbout: () => void;
   /** Fetched once by App in a single request; undefined while it is in flight. */
   progress?: ProgressData;
   userId?: string;
   isAdmin: boolean;
   userMenu: ReactNode;
-}
-
-function pct(value: number): string {
-  return `${Math.round(value * 100)}%`;
 }
 
 function readLocalScores(): LocalScoreMap {
@@ -76,7 +70,7 @@ function readLocalScores(): LocalScoreMap {
 }
 
 function progressFromEntries(
-  entries: LeaderboardEntry[] | SeriesLeaderboardEntry[],
+  entries: LeaderboardEntry[],
   localIds: string[] = [],
   userId?: string,
 ): ScenarioProgress {
@@ -127,8 +121,6 @@ export function ScenarioSelect({
   onSeriesLeaderboard,
   onAdmin,
   onHelp,
-  onSettings,
-  onAbout,
   progress,
   userId,
   isAdmin,
@@ -153,18 +145,15 @@ export function ScenarioSelect({
     ) as Record<string, ScenarioProgress>;
   }, [scenarios, progress, localScores, userId]);
 
-  const seriesProgress = useMemo(() => {
-    const seriesLeaderboard: SeriesLeaderboardEntry[] = progress?.series ?? [];
-    return progressFromEntries(seriesLeaderboard, localScores[SERIES_SCORE_KEY], userId);
-  }, [progress, localScores, userId]);
-
   const freePlayScenarios = useMemo(
     () => scenarios.filter(scenario => scenario.freePlay),
     [scenarios],
   );
 
   const seriesScenarioIds = useMemo(() => new Set(seriesList.flatMap(item => item.scenarioIds)), [seriesList]);
-  const visibleFreePlayScenarios = freePlayScenarios.filter(scenario => freePlayFilter === 'all'
+  const hasFilters = freePlayScenarios.some(s => seriesScenarioIds.has(s.id))
+    && freePlayScenarios.some(s => !seriesScenarioIds.has(s.id));
+  const visibleFreePlayScenarios = freePlayScenarios.filter(scenario => !hasFilters || freePlayFilter === 'all'
     || (freePlayFilter === 'series' && seriesScenarioIds.has(scenario.id))
     || (freePlayFilter === 'specials' && !seriesScenarioIds.has(scenario.id)));
 
@@ -176,9 +165,7 @@ export function ScenarioSelect({
           {isAdmin && (
             <button type="button" onClick={onAdmin}>{UI_COPY.landing.puzzleCreatorTab}</button>
           )}
-          <button type="button" onClick={onHelp}>{UI_COPY.landing.help}</button>
-          <button type="button" onClick={onSettings}>{UI_COPY.landing.settings}</button>
-          <button type="button" onClick={onAbout}>{UI_COPY.landing.about}</button>
+          <button type="button" onClick={onSeriesLeaderboard}>{UI_COPY.landing.seriesRankings}</button>
         </nav>
         <div className="scenario-select__controls">
           {userMenu}
@@ -257,18 +244,13 @@ export function ScenarioSelect({
                   <h2 className="series-row__title">{item.name}</h2>
                   <p className="series-row__desc">{item.description}</p>
                   <div className="series-row__matchup">{(item.teams ?? ['human', 'orc']).map(teamPluralLabel).join(' vs ')}</div>
-                  <div className="series-row__meta">{display?.stadium
-                    ? progress
-                      ? item.scenarioIds.filter(id => scenarioProgress[id]?.played).length + ' / ' + item.scenarioIds.length + ' played'
-                      : UI_COPY.landing.checkingHistory
-                    : formatProgress(seriesProgress)}</div>
+                  <div className="series-row__meta">{progress
+                    ? item.scenarioIds.filter(id => scenarioProgress[id]?.played).length + ' / ' + item.scenarioIds.length + ' played'
+                    : UI_COPY.landing.checkingHistory}</div>
                 </div>
                 <div className="series-row__actions">
                   <button className="btn btn--primary" aria-description={item.name} onClick={() => onStartSeries(item)}>
                     {UI_COPY.landing.play}
-                  </button>
-                  <button className="btn btn--secondary" aria-description={item.name} onClick={() => onSeriesLeaderboard(item)}>
-                    {UI_COPY.landing.rankings}
                   </button>
                 </div>
               </div>
@@ -289,7 +271,7 @@ export function ScenarioSelect({
             )}
           </div>
 
-          <div
+          {hasFilters && <div
             className="challenge-filter"
             role="group"
             aria-label={UI_COPY.landing.freePlayFilterLabel}
@@ -305,7 +287,7 @@ export function ScenarioSelect({
                 {filter.label}
               </button>
             ))}
-          </div>
+          </div>}
 
           <div className="challenge-tile-grid">
             {visibleFreePlayScenarios.map((s, index) => {
@@ -347,7 +329,7 @@ export function ScenarioSelect({
             })}
             {visibleFreePlayScenarios.length === 0 && (
               <div className="challenge-empty" role="status">
-                {UI_COPY.landing.noSpecials}
+                {UI_COPY.landing.noMatches}
               </div>
             )}
           </div>

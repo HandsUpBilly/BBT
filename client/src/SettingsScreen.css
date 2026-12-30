@@ -21,10 +21,31 @@
   margin-bottom: 4px;
 }
 
-.settings-screen__subtitle {
-  font-size: 0.82rem;
-  color: var(--color-text-muted);
+.settings-screen__switch {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-sunken);
 }
+.settings-screen__switch button {
+  flex: 1;
+  min-height: 44px;
+  color: var(--color-text);
+  font: 600 1rem var(--font-display);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: var(--radius-button);
+  background: transparent;
+}
+.settings-screen__switch button[aria-pressed="true"] {
+  color: var(--color-text-strong);
+  border-color: var(--color-accent);
+  background: var(--color-surface-2);
+}
+.settings-screen__switch button:hover { border-color: var(--color-border-strong); }
 
 .settings-screen__section {
   display: flex;

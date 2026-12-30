@@ -69,7 +69,7 @@ export function SubmitModal({
     if (submitting || failed || (!seriesMode && !submitName)) return;
     setSubmitting(true);
     try {
-      await onSubmit(seriesMode ? '' : submitName);
+      await onSubmit(submitName);
     } finally {
       setSubmitting(false);
     }
@@ -172,6 +172,9 @@ export function SubmitModal({
         </div>
         <footer className="result-footer">
           {error && <p className="submit-modal__error" role="alert">{error}</p>}
+          {seriesMode && !failed && signedInName && (
+            <span className="submit-modal__prompt">Submit to public rankings as <b>{signedInName}</b></span>
+          )}
           {!seriesMode && !failed && (signedInName ? <small>Submit as <b>{signedInName}</b></small> : (
             <label>Leaderboard alias
               <input className="submit-modal__input" maxLength={32} placeholder="Your public alias"

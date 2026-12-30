@@ -42,8 +42,8 @@ the saved board size until the next size change or reload. Reversal changes
 the display order of both axes and the direction of trajectory artwork.
 Keyboard and pointer handlers still receive canonical state coordinates.
 Clear route uses the normal movement rewind with targeting and resolved
-blocks excluded. On phones the shortcuts sit below the portrait pitch.
-The desktop rail shows both committed and projected line probabilities.
+blocks excluded. Compact Stadium shows pitch shortcuts in both orientations.
+The action dock groups committed, next-action and projected odds. The main HUD shows the committed chance outside previews.
 
 Stadium replays open on Routes. Frame 1 shows the starting formation
 with the entire play drawn. Subsequent frames mark the current action
@@ -138,9 +138,7 @@ dialog used by the dedicated gameplay and Admin Console launchers. Help is a
 full archive-style screen with Getting started, Actions, and Parallel Universes
 tabs. Its code-native diagrams explain confirmation controls,
 hierarchical universe numbers, branch strips, and lockstep replay without
-depending on a particular puzzle screenshot. Like Settings, `App.tsx` records
-`helpReturnMode`, so opening Help from the game HUD preserves the puzzle and
-returns to it unchanged.
+depending on a particular puzzle screenshot. Help and Settings share a short return history. Returning to an open screen unwinds the history so Back always reaches the original screen with the play preserved.
 
 The landing screen, Getting started help, and every Tutorial briefing share the
 same objective framing: find the sequence of moves with the highest probability
@@ -148,6 +146,8 @@ of meeting the puzzle's stated objective. Current shipped puzzles end in a
 touchdown, but the player-facing rule deliberately does not make touchdown the
 only possible objective; later one-turn puzzles can target outcomes such as a
 successful foul or crowd surf.
+
+One Series rankings button opens the shared board of each player’s best average across all series. Puzzle rankings stay on individual cards. The displayed route can be one branch of a ranked run, so its chance is labelled separately when it differs from the ranked score. The shared results screen requires an explicit submission for a completed series puzzle and shows the public alias before continuing.
 
 Starting the Tutorial opens its drill chooser. Each drill card offers both its
 play/replay action and its individual Rankings; returning from those Rankings
@@ -171,7 +171,7 @@ style; see spec.md "Player Config Screen" for the Phase 2 plan (server-side,
 public avatars).
 
 - **Returns to whichever screen opened it, not always home.** `App.tsx` tracks
-  `settingsReturnMode` alongside `appMode`, set by `openSettings()` when the
+  `utilityHistory` alongside `appMode`, set by `openUtility()` when the
   menu item is clicked. Opening Settings from the game HUD must come back to
   the puzzle in progress — safe because `useGameState` is instantiated once at
   the top of `App.tsx`, independent of `appMode`, so switching to `'settings'`
@@ -182,7 +182,7 @@ public avatars).
   uses the fixed key `GUEST_PREFS_KEY` (`'guest'`) rather than being keyed by
   name, because name is itself editable on this same screen and keying by it
   would strand every existing preference on the next rename.
-- **Settings uses three task-focused groups.** Profile keeps the avatar beside
+- **Settings has Game and Profile sections.** Game groups Display, Pitch & players and Tutorial. Stadium effects include per-visit sound and saved floodlights. Profile keeps the avatar beside
   the display-name field; Pitch & players keeps token detail, surface, board
   size, and coordinates together; Tutorial contains the guidance preference.
   These are presentation groups only and do not change how preferences persist.

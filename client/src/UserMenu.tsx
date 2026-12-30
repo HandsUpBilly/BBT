@@ -1,11 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PlayerAvatar } from './PlayerAvatar';
-import type { Presentation } from './stadium/usePresentation';
-import { unlockSound } from './stadium/sound';
 import './UserMenu.css';
 
 interface Props {
-  display?: Presentation;
   name: string;
   /** Public avatar URL, with a legacy local data URL used only until migrated. */
   avatar?: string;
@@ -24,7 +21,7 @@ function Avatar({ name, avatar, large }: { name: string; avatar?: string; large?
   return <PlayerAvatar name={name} src={avatar} className={className} fallbackClassName="user-menu__avatar--fallback" />;
 }
 
-export function UserMenu({ display, name, avatar, country, onHelp, onSettings, onAbout, onContact, onReport, onSignOut }: Props) {
+export function UserMenu({ name, avatar, country, onHelp, onSettings, onAbout, onContact, onReport, onSignOut }: Props) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -36,19 +33,33 @@ export function UserMenu({ display, name, avatar, country, onHelp, onSettings, o
     function onPointerDown(e: PointerEvent) {
       if (rootRef.current && !rootRef.current.contains(e.target as Node)) close();
     }
+    const items = Array.from(rootRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? []);
+    items[0]?.focus({ preventScroll: true });
     function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') close();
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        close();
+        triggerRef.current?.focus({ preventScroll: true });
+      } else if (items.length && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
+        e.preventDefault();
+        const i = items.findIndex(item => item === document.activeElement);
+        const next = e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1
+          : (i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+        items[next].focus();
+      }
     }
     window.addEventListener('pointerdown', onPointerDown);
-    window.addEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKey, true);
     return () => {
       window.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keydown', onKey, true);
     };
   }, [open, close]);
 
   return (
-    <div className="user-menu" ref={rootRef}>
+    <div className="user-menu" ref={rootRef} onBlur={event => {
+      if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) close();
+    }}>
       <button
         ref={triggerRef}
         className="user-menu__trigger"
@@ -72,15 +83,6 @@ export function UserMenu({ display, name, avatar, country, onHelp, onSettings, o
               {country && <span className="user-menu__dropdown-country">{country}</span>}
             </span>
           </div>
-          {display?.stadium && (
-              <button type="button" className="user-menu__item" role="menuitemcheckbox"
-                aria-checked={display.sound} onClick={() => {
-                  if (!display.sound) unlockSound();
-                  display.change({ sound: !display.sound });
-                }}>
-                Sound {display.sound ? 'on' : 'off'}
-              </button>
-          )}
           {onHelp && (
             <button
               className="user-menu__item"

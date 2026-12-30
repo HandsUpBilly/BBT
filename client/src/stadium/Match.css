@@ -229,7 +229,7 @@
   border-color: #7fbdab;
 }
 .app[data-stadium] .touchline__summary { padding: 12px; }
-.app[data-stadium] .touchline__summary h2 { font-size: 1.28rem; margin-bottom: 10px; }
+.app[data-stadium] .touchline__summary h2 { font-size: 1.28rem; margin-bottom: 0; }
 @media (pointer: coarse) { .stadium-lens button, .stadium-replan { min-height: 44px; } }
 @media (max-width: 370px) {
   .app .scenario-select__controls .view-switch button { font-size: .735rem; padding-inline: 4px; }
@@ -265,9 +265,6 @@
   .app[data-stadium] .touchline { gap: 5px; }
   .app[data-stadium] .touchline__summary { padding: 8px 10px; }
   .app[data-stadium] .touchline__summary h2 { font-size: 1.12rem; margin: 4px 0; }
-  .app[data-stadium] .touchline__summary dl > div { display: flex; align-items: baseline; gap: 5px; }
-  .app[data-stadium] .touchline__summary dd { font-size: 1.25rem; }
-  .app[data-stadium] .touchline__summary dt { font-size: .78rem; }
 }
 
 /* Post-play film. All controls live outside the camera transform. */
@@ -406,8 +403,6 @@
   padding: 2px 3px;
   font: inherit;
 }
-.stadium-thumbs output { color: #ffcc72; min-width: 36px; text-align: center; }
-.stadium-route button:disabled, .stadium-thumbs button:disabled { opacity: .55; cursor: default; }
 .stadium-thumbs button[aria-pressed=true] { background: #b0e7d5; color: #081d18; }
 @media (orientation: portrait) {
   .app.app--compact.app--game[data-stadium] .game-area { min-height: min(575px, calc(151vw + 50px)); }
