@@ -32,6 +32,8 @@ describe('SubmitModal series board review', () => {
     expect(screen.getByRole('dialog', { name: 'Touchdown!' })).toBeTruthy();
     expect(container.querySelector('.submit-modal__masthead-art')).toBeTruthy();
     expect(container.querySelector('.submit-modal__td-ball')).toBeNull();
+    expect(screen.getByText('100.0%', { selector: 'strong' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Replay' }));
     expect(container.querySelector('.action-log-detail--review')).toBeTruthy();
   });
 

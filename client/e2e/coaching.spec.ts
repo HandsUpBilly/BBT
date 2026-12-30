@@ -76,6 +76,7 @@ test('movement drill teaches preview and confirmation, explains the result and p
   await expect(page.locator('.action-dock__decision')).toContainText('Confirm move');
   await confirm.click();
   await expect(page.getByRole('dialog')).toContainText('Your route required');
+  await page.getByRole('group', { name: 'Result views' }).getByRole('button', { name: 'Replay' }).click();
   await expect(page.getByRole('region', { name: 'Review your play' })).toBeVisible();
   await page.getByRole('button', { name: 'Try another route', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Interactive coach' })).toContainText('Tap an available player');

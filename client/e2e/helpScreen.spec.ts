@@ -16,8 +16,8 @@ test('Help & rules illustrates Parallel Universes without overflowing the phone'
 
   const help = page.locator('.help-screen');
   await expect(help.getByRole('heading', { name: 'Parallel Universes' })).toBeVisible();
-  await expect(help.getByRole('heading', { name: 'Branch strips' })).toBeVisible();
-  await expect(help.getByRole('heading', { name: 'Lockstep' })).toBeVisible();
+  await expect(help.getByRole('heading', { name: 'Game tree' })).toBeVisible();
+  await expect(help.getByRole('heading', { name: 'Linked moves' })).toBeVisible();
   await expect(help.getByRole('img', { name: /splitting one root play/i })).toBeVisible();
   await expect(help.getByRole('img', { name: /three universe cards/i })).toBeVisible();
   await expect(help.getByRole('img', { name: /same safe movement copied/i })).toBeVisible();

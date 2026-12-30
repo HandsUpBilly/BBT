@@ -7,6 +7,7 @@ Primary files:
 - `client/src/*.test.ts`, `client/src/test/gameState.ts`
 - `shared/*.test.js`
 - `netlify/tests/*.test.js`
+- `server/*.test.js`
 - `client/playwright.config.ts`, `client/e2e/`
 - `AGENTS.md`
 
@@ -36,8 +37,9 @@ Individually:
 npm run lint             # eslint over client/
 npm run test:shared      # shared node:test suites only
 npm run test:functions   # Netlify node:test suites only
+npm run test:server      # server (Express) node:test suites only
 npm run test:client      # client vitest suites only
-npm test                 # all three groups above
+npm test                 # all four groups above
 npm run build            # regenerates the scenario seed, then tsc -b && vite build
 npm run check:functions  # bundles the Netlify functions as the deploy does
 ```
@@ -150,7 +152,7 @@ Notes:
 ### Scheduled/release matrix
 
 `playwright.full.config.ts` selects eleven browser/device projects with focused
-coverage on boundary devices. CI shards this into 26 jobs and requires
+coverage on boundary devices. CI shards this into 31 jobs and requires
 three consecutive full rounds, with no retries. See `docs/browser-ci.md`.
 The reviewed discovery and runtime skip inventory lives in
 `client/ci/browser-inventory.json`; CI never silently updates its expectations.

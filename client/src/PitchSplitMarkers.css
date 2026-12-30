@@ -20,7 +20,7 @@
   height: 26px;
   padding: 2px 5px;
   border: 1px solid #f1cb81;
-  border-radius: 6px;
+  border-radius: var(--radius-button);
   color: #1b170f;
   background: #eec477;
   box-shadow: 0 2px 6px #000b, 0 0 0 2px #18120b;
@@ -78,7 +78,7 @@
   gap: 8px;
   padding: 6px;
   border: 1px solid #3d4540;
-  border-radius: 6px;
+  border-radius: var(--radius-button);
   color: inherit;
   background: #252d2a;
   text-align: left;

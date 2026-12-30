@@ -4,7 +4,7 @@ import { expect, type Page, type Locator } from '@playwright/test';
 export async function dismissUniverseIntroduction(page: Page, touch: boolean): Promise<void> {
   const activate = (button: Locator) => touch ? button.tap() : button.click();
   const intro = page.getByRole('dialog').filter({ has: page.getByRole('heading', { name: /parallel universes/i }) });
-  await activate(intro.getByRole('button', { name: /show the universe strip/i }));
+  await activate(intro.getByRole('button', { name: /^show game tree$/i }));
   await expect(intro).toBeHidden();
 
   // The push squares exist behind the dialog. Wait for the strip handoff
