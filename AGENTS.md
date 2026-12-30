@@ -374,9 +374,25 @@ Don't reintroduce a screen-specific title override map — a prior `CHALLENGE_CO
 override caused the two screens to show different names for the same puzzle and
 was removed for this reason.
 
+## Staging and production releases
+
+- Start feature, content, bug fix and maintenance PRs from and against
+  `staging`. Use the PR's Netlify Deploy Preview to review each change and
+  `https://staging--turn-16.netlify.app` to review the combined game.
+- Only a release PR from this repository's `staging` branch should target
+  `main`. Reuse the existing release PR for the batch. Keep it in draft
+  until Oliver approves the combined changes. Check for any production-only
+  commits and integrate them into staging before qualifying the batch.
+- Follow `docs/browser-ci.md` for qualification. Verify the current staging
+  revision, the release PR checks and its preview. Recheck if either revision
+  changes. Do not bypass failed or pending checks or enable auto-merge.
+- Merge once per approved release, preserving staging history. Verify the
+  live `/build-info.json` commit and smoke test the game before reporting
+  a release. Publishing puzzles in the editor remains a separate operation.
+
 ## Git Workflow Gotchas Seen in This Repo
 
-- When rebasing a long-lived feature branch onto `main` after other PRs merged,
+- When rebasing a long-lived feature branch onto `staging` after other PRs merged,
   conflicts in `App.tsx` are common (many features touch the same top-level
   component) — usually just import-line or hook-dependency-array merges; run
   `npm run verify` after resolving.
