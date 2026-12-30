@@ -1,7 +1,7 @@
 {
   "id": "scenario-chain-2",
-  "name": "The Relay",
-  "description": "OBJECTIVE: Score a touchdown in one turn. Two ranks stand between the Orc and open turf. A push into an occupied square displaces the next player.",
+  "name": "Nine Against Three",
+  "description": "OBJECTIVE: Score a touchdown in one turn. Swiftfoot has the ball in the backfield. Quickhand, your MA 8 catcher, is on the line. You have one blitz and one hand-off.",
   "activeTeam": "human",
   "teams": [
     "human",
@@ -10,7 +10,9 @@
   "objective": "touchdown",
   "enabledActions": [
     "move",
-    "block"
+    "handoff",
+    "block",
+    "blitz"
   ],
   "freePlay": false,
   "published": true,
@@ -28,8 +30,8 @@
       "av": 9,
       "skills": [],
       "position": {
-        "col": 7,
-        "row": 12
+        "col": 2,
+        "row": 13
       },
       "hasBall": false
     },
@@ -45,8 +47,8 @@
       "av": 9,
       "skills": [],
       "position": {
-        "col": 7,
-        "row": 11
+        "col": 5,
+        "row": 12
       },
       "hasBall": false
     },
@@ -62,27 +64,30 @@
       "av": 9,
       "skills": [],
       "position": {
-        "col": 6,
-        "row": 9
+        "col": 5,
+        "row": 13
       },
       "hasBall": false
     },
     {
       "id": "Runner",
       "team": "human",
-      "role": "lineman",
-      "name": "Swiftfoot",
-      "ma": 6,
-      "st": 3,
+      "role": "catcher",
+      "name": "Quickhand",
+      "ma": 8,
+      "st": 2,
       "ag": 3,
-      "pa": 4,
-      "av": 9,
-      "skills": [],
+      "pa": 5,
+      "av": 8,
+      "skills": [
+        "Catch",
+        "Dodge"
+      ],
       "position": {
         "col": 7,
-        "row": 9
+        "row": 13
       },
-      "hasBall": true
+      "hasBall": false
     },
     {
       "id": "east-0",
@@ -97,7 +102,7 @@
       "skills": [],
       "position": {
         "col": 8,
-        "row": 9
+        "row": 13
       },
       "hasBall": false
     },
@@ -114,7 +119,7 @@
       "skills": [],
       "position": {
         "col": 6,
-        "row": 10
+        "row": 14
       },
       "hasBall": false
     },
@@ -130,8 +135,8 @@
       "av": 9,
       "skills": [],
       "position": {
-        "col": 7,
-        "row": 10
+        "col": 6,
+        "row": 13
       },
       "hasBall": false
     },
@@ -148,9 +153,80 @@
       "skills": [],
       "position": {
         "col": 8,
-        "row": 10
+        "row": 14
       },
       "hasBall": false
+    },
+    {
+      "id": "Ironjaw",
+      "team": "orc",
+      "role": "lineman",
+      "name": "Ironjaw",
+      "ma": 6,
+      "st": 3,
+      "ag": 3,
+      "pa": 4,
+      "av": 9,
+      "skills": [],
+      "position": {
+        "col": 6,
+        "row": 12
+      },
+      "hasBall": false
+    },
+    {
+      "id": "Gorbad",
+      "team": "orc",
+      "role": "lineman",
+      "name": "Gorbad",
+      "ma": 6,
+      "st": 3,
+      "ag": 3,
+      "pa": 4,
+      "av": 9,
+      "skills": [],
+      "position": {
+        "col": 7,
+        "row": 12
+      },
+      "hasBall": false
+    },
+    {
+      "id": "link-2",
+      "team": "human",
+      "role": "lineman",
+      "name": "Bruno",
+      "ma": 6,
+      "st": 3,
+      "ag": 3,
+      "pa": 4,
+      "av": 9,
+      "skills": [],
+      "position": {
+        "col": 7,
+        "row": 14
+      },
+      "hasBall": false
+    },
+    {
+      "id": "Thrower",
+      "team": "human",
+      "role": "thrower",
+      "name": "Swiftfoot",
+      "ma": 6,
+      "st": 3,
+      "ag": 3,
+      "pa": 3,
+      "av": 9,
+      "skills": [
+        "Pass",
+        "Sure Hands"
+      ],
+      "position": {
+        "col": 8,
+        "row": 17
+      },
+      "hasBall": true
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "id": "scenario-chain-1",
-  "name": "One Square Short",
-  "description": "OBJECTIVE: Score a touchdown in one turn. Even with two rushes, the runner starts one square short. The Orc can still mark the runner after a push.",
+  "name": "Down to Seven",
+  "description": "OBJECTIVE: Score a touchdown in one turn. Seven Humans remain. Fleetstep, a veteran catcher with MA 9, has the ball at halfway. Even with two rushes he needs two extra squares.",
   "activeTeam": "human",
   "teams": [
     "human",
@@ -10,7 +10,8 @@
   "objective": "touchdown",
   "enabledActions": [
     "move",
-    "block"
+    "block",
+    "blitz"
   ],
   "freePlay": false,
   "published": true,
@@ -28,8 +29,8 @@
       "av": 9,
       "skills": [],
       "position": {
-        "col": 7,
-        "row": 11
+        "col": 4,
+        "row": 13
       },
       "hasBall": false
     },
@@ -45,8 +46,8 @@
       "av": 9,
       "skills": [],
       "position": {
-        "col": 7,
-        "row": 10
+        "col": 6,
+        "row": 12
       },
       "hasBall": false
     },
@@ -63,24 +64,27 @@
       "skills": [],
       "position": {
         "col": 6,
-        "row": 9
+        "row": 13
       },
       "hasBall": false
     },
     {
       "id": "Runner",
       "team": "human",
-      "role": "lineman",
-      "name": "Swiftfoot",
-      "ma": 6,
-      "st": 3,
+      "role": "catcher",
+      "name": "Fleetstep",
+      "ma": 9,
+      "st": 2,
       "ag": 3,
-      "pa": 4,
-      "av": 9,
-      "skills": [],
+      "pa": 5,
+      "av": 8,
+      "skills": [
+        "Catch",
+        "Dodge"
+      ],
       "position": {
-        "col": 7,
-        "row": 9
+        "col": 8,
+        "row": 13
       },
       "hasBall": true
     },
@@ -96,8 +100,110 @@
       "av": 9,
       "skills": [],
       "position": {
+        "col": 11,
+        "row": 13
+      },
+      "hasBall": false
+    },
+    {
+      "id": "west-1",
+      "team": "human",
+      "role": "lineman",
+      "name": "Kurt",
+      "ma": 6,
+      "st": 3,
+      "ag": 3,
+      "pa": 4,
+      "av": 9,
+      "skills": [],
+      "position": {
+        "col": 7,
+        "row": 14
+      },
+      "hasBall": false
+    },
+    {
+      "id": "link-1",
+      "team": "human",
+      "role": "lineman",
+      "name": "Leo",
+      "ma": 6,
+      "st": 3,
+      "ag": 3,
+      "pa": 4,
+      "av": 9,
+      "skills": [],
+      "position": {
+        "col": 7,
+        "row": 13
+      },
+      "hasBall": false
+    },
+    {
+      "id": "east-1",
+      "team": "human",
+      "role": "lineman",
+      "name": "Rolf",
+      "ma": 6,
+      "st": 3,
+      "ag": 3,
+      "pa": 4,
+      "av": 9,
+      "skills": [],
+      "position": {
         "col": 8,
-        "row": 9
+        "row": 14
+      },
+      "hasBall": false
+    },
+    {
+      "id": "Ironjaw",
+      "team": "orc",
+      "role": "lineman",
+      "name": "Ironjaw",
+      "ma": 6,
+      "st": 3,
+      "ag": 3,
+      "pa": 4,
+      "av": 9,
+      "skills": [],
+      "position": {
+        "col": 7,
+        "row": 12
+      },
+      "hasBall": false
+    },
+    {
+      "id": "Gorbad",
+      "team": "orc",
+      "role": "lineman",
+      "name": "Gorbad",
+      "ma": 6,
+      "st": 3,
+      "ag": 3,
+      "pa": 4,
+      "av": 9,
+      "skills": [],
+      "position": {
+        "col": 10,
+        "row": 12
+      },
+      "hasBall": false
+    },
+    {
+      "id": "Zog",
+      "team": "orc",
+      "role": "lineman",
+      "name": "Zog",
+      "ma": 6,
+      "st": 3,
+      "ag": 3,
+      "pa": 4,
+      "av": 9,
+      "skills": [],
+      "position": {
+        "col": 10,
+        "row": 11
       },
       "hasBall": false
     }

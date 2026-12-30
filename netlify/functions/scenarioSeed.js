@@ -1,7 +1,7 @@
 // GENERATED FILE — do not edit.
 // Produced by scripts/generate-scenario-seed.mjs from:
-//   client/src/scenarios/*.json  (23 files)
-//   client/src/series/*.json  (3 files)
+//   client/src/scenarios/*.json  (27 files)
+//   client/src/series/*.json  (4 files)
 // Regenerate with: npm run generate:seed
 
 export const STATIC_SCENARIOS = [
@@ -6432,6 +6432,1206 @@ export const STATIC_SCENARIOS = [
         "hasBall": false
       }
     ]
+  },
+  {
+    "id": "scenario-chain-1",
+    "name": "Down to Seven",
+    "description": "OBJECTIVE: Score a touchdown in one turn. Seven Humans remain. Fleetstep, a veteran catcher with MA 9, has the ball at halfway. Even with two rushes he needs two extra squares.",
+    "activeTeam": "human",
+    "teams": [
+      "human",
+      "orc"
+    ],
+    "objective": "touchdown",
+    "enabledActions": [
+      "move",
+      "block",
+      "blitz"
+    ],
+    "freePlay": false,
+    "published": true,
+    "ballPosition": null,
+    "pieces": [
+      {
+        "id": "Blocker",
+        "team": "human",
+        "role": "lineman",
+        "name": "Hart",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 4,
+          "row": 13
+        },
+        "hasBall": false
+      },
+      {
+        "id": "Defender",
+        "team": "orc",
+        "role": "lineman",
+        "name": "Grukk",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 6,
+          "row": 12
+        },
+        "hasBall": false
+      },
+      {
+        "id": "west-0",
+        "team": "human",
+        "role": "lineman",
+        "name": "Otto",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 6,
+          "row": 13
+        },
+        "hasBall": false
+      },
+      {
+        "id": "Runner",
+        "team": "human",
+        "role": "catcher",
+        "name": "Fleetstep",
+        "ma": 9,
+        "st": 2,
+        "ag": 3,
+        "pa": 5,
+        "av": 8,
+        "skills": [
+          "Catch",
+          "Dodge"
+        ],
+        "position": {
+          "col": 8,
+          "row": 13
+        },
+        "hasBall": true
+      },
+      {
+        "id": "east-0",
+        "team": "human",
+        "role": "lineman",
+        "name": "Axel",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 11,
+          "row": 13
+        },
+        "hasBall": false
+      },
+      {
+        "id": "west-1",
+        "team": "human",
+        "role": "lineman",
+        "name": "Kurt",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 7,
+          "row": 14
+        },
+        "hasBall": false
+      },
+      {
+        "id": "link-1",
+        "team": "human",
+        "role": "lineman",
+        "name": "Leo",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 7,
+          "row": 13
+        },
+        "hasBall": false
+      },
+      {
+        "id": "east-1",
+        "team": "human",
+        "role": "lineman",
+        "name": "Rolf",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 8,
+          "row": 14
+        },
+        "hasBall": false
+      },
+      {
+        "id": "Ironjaw",
+        "team": "orc",
+        "role": "lineman",
+        "name": "Ironjaw",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 7,
+          "row": 12
+        },
+        "hasBall": false
+      },
+      {
+        "id": "Gorbad",
+        "team": "orc",
+        "role": "lineman",
+        "name": "Gorbad",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 10,
+          "row": 12
+        },
+        "hasBall": false
+      },
+      {
+        "id": "Zog",
+        "team": "orc",
+        "role": "lineman",
+        "name": "Zog",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 10,
+          "row": 11
+        },
+        "hasBall": false
+      }
+    ]
+  },
+  {
+    "id": "scenario-chain-2",
+    "name": "Nine Against Three",
+    "description": "OBJECTIVE: Score a touchdown in one turn. Swiftfoot has the ball in the backfield. Quickhand, your MA 8 catcher, is on the line. You have one blitz and one hand-off.",
+    "activeTeam": "human",
+    "teams": [
+      "human",
+      "orc"
+    ],
+    "objective": "touchdown",
+    "enabledActions": [
+      "move",
+      "handoff",
+      "block",
+      "blitz"
+    ],
+    "freePlay": false,
+    "published": true,
+    "ballPosition": null,
+    "pieces": [
+      {
+        "id": "Blocker",
+        "team": "human",
+        "role": "lineman",
+        "name": "Hart",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 2,
+          "row": 13
+        },
+        "hasBall": false
+      },
+      {
+        "id": "Defender",
+        "team": "orc",
+        "role": "lineman",
+        "name": "Grukk",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 5,
+          "row": 12
+        },
+        "hasBall": false
+      },
+      {
+        "id": "west-0",
+        "team": "human",
+        "role": "lineman",
+        "name": "Otto",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 5,
+          "row": 13
+        },
+        "hasBall": false
+      },
+      {
+        "id": "Runner",
+        "team": "human",
+        "role": "catcher",
+        "name": "Quickhand",
+        "ma": 8,
+        "st": 2,
+        "ag": 3,
+        "pa": 5,
+        "av": 8,
+        "skills": [
+          "Catch",
+          "Dodge"
+        ],
+        "position": {
+          "col": 7,
+          "row": 13
+        },
+        "hasBall": false
+      },
+      {
+        "id": "east-0",
+        "team": "human",
+        "role": "lineman",
+        "name": "Axel",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 8,
+          "row": 13
+        },
+        "hasBall": false
+      },
+      {
+        "id": "west-1",
+        "team": "human",
+        "role": "lineman",
+        "name": "Kurt",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 6,
+          "row": 14
+        },
+        "hasBall": false
+      },
+      {
+        "id": "link-1",
+        "team": "human",
+        "role": "lineman",
+        "name": "Leo",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 6,
+          "row": 13
+        },
+        "hasBall": false
+      },
+      {
+        "id": "east-1",
+        "team": "human",
+        "role": "lineman",
+        "name": "Rolf",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 8,
+          "row": 14
+        },
+        "hasBall": false
+      },
+      {
+        "id": "Ironjaw",
+        "team": "orc",
+        "role": "lineman",
+        "name": "Ironjaw",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 6,
+          "row": 12
+        },
+        "hasBall": false
+      },
+      {
+        "id": "Gorbad",
+        "team": "orc",
+        "role": "lineman",
+        "name": "Gorbad",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 7,
+          "row": 12
+        },
+        "hasBall": false
+      },
+      {
+        "id": "link-2",
+        "team": "human",
+        "role": "lineman",
+        "name": "Bruno",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 7,
+          "row": 14
+        },
+        "hasBall": false
+      },
+      {
+        "id": "Thrower",
+        "team": "human",
+        "role": "thrower",
+        "name": "Swiftfoot",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 3,
+        "av": 9,
+        "skills": [
+          "Pass",
+          "Sure Hands"
+        ],
+        "position": {
+          "col": 8,
+          "row": 17
+        },
+        "hasBall": true
+      }
+    ]
+  },
+  {
+    "id": "scenario-chain-3",
+    "name": "Without a Blitz",
+    "description": "OBJECTIVE: Score a touchdown in one turn. Quickhand has MA 8 and the ball. Four Orcs hold the line with two more just behind. Only moves and standing blocks are available.",
+    "activeTeam": "human",
+    "teams": [
+      "human",
+      "orc"
+    ],
+    "objective": "touchdown",
+    "enabledActions": [
+      "move",
+      "block"
+    ],
+    "freePlay": false,
+    "published": true,
+    "ballPosition": null,
+    "pieces": [
+      {
+        "id": "Blocker",
+        "team": "human",
+        "role": "lineman",
+        "name": "Hart",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 4,
+          "row": 13
+        },
+        "hasBall": false
+      },
+      {
+        "id": "Defender",
+        "team": "orc",
+        "role": "lineman",
+        "name": "Grukk",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 5,
+          "row": 12
+        },
+        "hasBall": false
+      },
+      {
+        "id": "west-0",
+        "team": "human",
+        "role": "lineman",
+        "name": "Otto",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 6,
+          "row": 13
+        },
+        "hasBall": false
+      },
+      {
+        "id": "Runner",
+        "team": "human",
+        "role": "catcher",
+        "name": "Quickhand",
+        "ma": 8,
+        "st": 2,
+        "ag": 3,
+        "pa": 5,
+        "av": 8,
+        "skills": [
+          "Catch",
+          "Dodge"
+        ],
+        "position": {
+          "col": 8,
+          "row": 13
+        },
+        "hasBall": true
+      },
+      {
+        "id": "east-0",
+        "team": "human",
+        "role": "lineman",
+        "name": "Axel",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 9,
+          "row": 13
+        },
+        "hasBall": false
+      },
+      {
+        "id": "west-1",
+        "team": "human",
+        "role": "lineman",
+        "name": "Kurt",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 7,
+          "row": 14
+        },
+        "hasBall": false
+      },
+      {
+        "id": "link-1",
+        "team": "human",
+        "role": "lineman",
+        "name": "Leo",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 7,
+          "row": 13
+        },
+        "hasBall": false
+      },
+      {
+        "id": "east-1",
+        "team": "human",
+        "role": "lineman",
+        "name": "Rolf",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 8,
+          "row": 14
+        },
+        "hasBall": false
+      },
+      {
+        "id": "Ironjaw",
+        "team": "orc",
+        "role": "lineman",
+        "name": "Ironjaw",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 6,
+          "row": 12
+        },
+        "hasBall": false
+      },
+      {
+        "id": "Gorbad",
+        "team": "orc",
+        "role": "lineman",
+        "name": "Gorbad",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 7,
+          "row": 12
+        },
+        "hasBall": false
+      },
+      {
+        "id": "Morg",
+        "team": "orc",
+        "role": "lineman",
+        "name": "Morg",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 8,
+          "row": 12
+        },
+        "hasBall": false
+      },
+      {
+        "id": "Zog",
+        "team": "orc",
+        "role": "lineman",
+        "name": "Zog",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 7,
+          "row": 11
+        },
+        "hasBall": false
+      },
+      {
+        "id": "Skar",
+        "team": "orc",
+        "role": "lineman",
+        "name": "Skar",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 8,
+          "row": 11
+        },
+        "hasBall": false
+      },
+      {
+        "id": "west-2",
+        "team": "human",
+        "role": "lineman",
+        "name": "Hans",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 2,
+          "row": 13
+        },
+        "hasBall": false
+      },
+      {
+        "id": "east-2",
+        "team": "human",
+        "role": "lineman",
+        "name": "Lukas",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 11,
+          "row": 13
+        },
+        "hasBall": false
+      },
+      {
+        "id": "link-2",
+        "team": "human",
+        "role": "lineman",
+        "name": "Bruno",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 9,
+        "skills": [],
+        "position": {
+          "col": 3,
+          "row": 13
+        },
+        "hasBall": false
+      }
+    ]
+  },
+  {
+    "id": "scenario-chain-4",
+    "name": "The Switchback",
+    "description": "OBJECTIVE: Score a touchdown in one turn. Lukas has MA 7 and the ball. The Imperial Nobility face a deep screen of Black Orcs and Goblins. The blitz is still available.",
+    "activeTeam": "imperial-nobility",
+    "teams": [
+      "imperial-nobility",
+      "black-orc"
+    ],
+    "objective": "touchdown",
+    "enabledActions": [
+      "move",
+      "block",
+      "blitz"
+    ],
+    "freePlay": false,
+    "published": true,
+    "ballPosition": null,
+    "pieces": [
+      {
+        "id": "Blocker",
+        "team": "imperial-nobility",
+        "role": "retainer",
+        "name": "Konrad",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 7,
+        "skills": [
+          "Fend"
+        ],
+        "position": {
+          "col": 10,
+          "row": 13
+        },
+        "hasBall": false
+      },
+      {
+        "id": "Defender",
+        "team": "black-orc",
+        "role": "goblin",
+        "name": "Krib",
+        "ma": 6,
+        "st": 2,
+        "ag": 3,
+        "pa": 4,
+        "av": 7,
+        "skills": [
+          "Dodge",
+          "Right Stuff",
+          "Stunty",
+          "Thick Skull"
+        ],
+        "position": {
+          "col": 9,
+          "row": 12
+        },
+        "hasBall": false
+      },
+      {
+        "id": "west-0",
+        "team": "imperial-nobility",
+        "role": "retainer",
+        "name": "Rudolf",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 7,
+        "skills": [
+          "Fend"
+        ],
+        "position": {
+          "col": 5,
+          "row": 13
+        },
+        "hasBall": false
+      },
+      {
+        "id": "Runner",
+        "team": "imperial-nobility",
+        "role": "noble-blitzer",
+        "name": "Lukas",
+        "ma": 7,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 8,
+        "skills": [
+          "Block",
+          "Catch",
+          "Pro"
+        ],
+        "position": {
+          "col": 6,
+          "row": 13
+        },
+        "hasBall": true
+      },
+      {
+        "id": "east-0",
+        "team": "imperial-nobility",
+        "role": "retainer",
+        "name": "Otto",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 7,
+        "skills": [
+          "Fend"
+        ],
+        "position": {
+          "col": 3,
+          "row": 13
+        },
+        "hasBall": false
+      },
+      {
+        "id": "west-1",
+        "team": "imperial-nobility",
+        "role": "retainer",
+        "name": "Viktor",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 7,
+        "skills": [
+          "Fend"
+        ],
+        "position": {
+          "col": 7,
+          "row": 14
+        },
+        "hasBall": false
+      },
+      {
+        "id": "link-1",
+        "team": "imperial-nobility",
+        "role": "retainer",
+        "name": "Alaric",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 7,
+        "skills": [
+          "Fend"
+        ],
+        "position": {
+          "col": 7,
+          "row": 13
+        },
+        "hasBall": false
+      },
+      {
+        "id": "east-1",
+        "team": "imperial-nobility",
+        "role": "retainer",
+        "name": "Rolf",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 7,
+        "skills": [
+          "Fend"
+        ],
+        "position": {
+          "col": 6,
+          "row": 14
+        },
+        "hasBall": false
+      },
+      {
+        "id": "Ironjaw",
+        "team": "black-orc",
+        "role": "goblin",
+        "name": "Zag",
+        "ma": 6,
+        "st": 2,
+        "ag": 3,
+        "pa": 4,
+        "av": 7,
+        "skills": [
+          "Dodge",
+          "Right Stuff",
+          "Stunty",
+          "Thick Skull"
+        ],
+        "position": {
+          "col": 8,
+          "row": 12
+        },
+        "hasBall": false
+      },
+      {
+        "id": "Gorbad",
+        "team": "black-orc",
+        "role": "black-orc",
+        "name": "Gorbad",
+        "ma": 4,
+        "st": 4,
+        "ag": 2,
+        "pa": 5,
+        "av": 9,
+        "skills": [
+          "Brawler",
+          "Grab"
+        ],
+        "position": {
+          "col": 7,
+          "row": 12
+        },
+        "hasBall": false
+      },
+      {
+        "id": "Morg",
+        "team": "black-orc",
+        "role": "goblin",
+        "name": "Nizz",
+        "ma": 6,
+        "st": 2,
+        "ag": 3,
+        "pa": 4,
+        "av": 7,
+        "skills": [
+          "Dodge",
+          "Right Stuff",
+          "Stunty",
+          "Thick Skull"
+        ],
+        "position": {
+          "col": 6,
+          "row": 12
+        },
+        "hasBall": false
+      },
+      {
+        "id": "Zog",
+        "team": "black-orc",
+        "role": "black-orc",
+        "name": "Zog",
+        "ma": 4,
+        "st": 4,
+        "ag": 2,
+        "pa": 5,
+        "av": 9,
+        "skills": [
+          "Brawler",
+          "Grab"
+        ],
+        "position": {
+          "col": 7,
+          "row": 11
+        },
+        "hasBall": false
+      },
+      {
+        "id": "Skar",
+        "team": "black-orc",
+        "role": "black-orc",
+        "name": "Skar",
+        "ma": 4,
+        "st": 4,
+        "ag": 2,
+        "pa": 5,
+        "av": 9,
+        "skills": [
+          "Brawler",
+          "Grab"
+        ],
+        "position": {
+          "col": 5,
+          "row": 11
+        },
+        "hasBall": false
+      },
+      {
+        "id": "west-2",
+        "team": "imperial-nobility",
+        "role": "retainer",
+        "name": "Hans",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 7,
+        "skills": [
+          "Fend"
+        ],
+        "position": {
+          "col": 12,
+          "row": 13
+        },
+        "hasBall": false
+      },
+      {
+        "id": "east-2",
+        "team": "imperial-nobility",
+        "role": "retainer",
+        "name": "Matthias",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 7,
+        "skills": [
+          "Fend"
+        ],
+        "position": {
+          "col": 2,
+          "row": 13
+        },
+        "hasBall": false
+      },
+      {
+        "id": "link-2",
+        "team": "imperial-nobility",
+        "role": "retainer",
+        "name": "Bruno",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 7,
+        "skills": [
+          "Fend"
+        ],
+        "position": {
+          "col": 11,
+          "row": 13
+        },
+        "hasBall": false
+      },
+      {
+        "id": "Left",
+        "team": "black-orc",
+        "role": "goblin",
+        "name": "Ruk",
+        "ma": 6,
+        "st": 2,
+        "ag": 3,
+        "pa": 4,
+        "av": 7,
+        "skills": [
+          "Dodge",
+          "Right Stuff",
+          "Stunty",
+          "Thick Skull"
+        ],
+        "position": {
+          "col": 4,
+          "row": 12
+        },
+        "hasBall": false
+      },
+      {
+        "id": "Cover",
+        "team": "black-orc",
+        "role": "black-orc",
+        "name": "Grit",
+        "ma": 4,
+        "st": 4,
+        "ag": 2,
+        "pa": 5,
+        "av": 9,
+        "skills": [
+          "Brawler",
+          "Grab"
+        ],
+        "position": {
+          "col": 4,
+          "row": 11
+        },
+        "hasBall": false
+      },
+      {
+        "id": "Back",
+        "team": "black-orc",
+        "role": "goblin",
+        "name": "Snik",
+        "ma": 6,
+        "st": 2,
+        "ag": 3,
+        "pa": 4,
+        "av": 7,
+        "skills": [
+          "Dodge",
+          "Right Stuff",
+          "Stunty",
+          "Thick Skull"
+        ],
+        "position": {
+          "col": 4,
+          "row": 10
+        },
+        "hasBall": false
+      },
+      {
+        "id": "End",
+        "team": "black-orc",
+        "role": "black-orc",
+        "name": "Bor",
+        "ma": 4,
+        "st": 4,
+        "ag": 2,
+        "pa": 5,
+        "av": 9,
+        "skills": [
+          "Brawler",
+          "Grab"
+        ],
+        "position": {
+          "col": 5,
+          "row": 9
+        },
+        "hasBall": false
+      },
+      {
+        "id": "Wide",
+        "team": "black-orc",
+        "role": "black-orc",
+        "name": "Uzg",
+        "ma": 4,
+        "st": 4,
+        "ag": 2,
+        "pa": 5,
+        "av": 9,
+        "skills": [
+          "Brawler",
+          "Grab"
+        ],
+        "position": {
+          "col": 4,
+          "row": 9
+        },
+        "hasBall": false
+      },
+      {
+        "id": "Sweep",
+        "team": "imperial-nobility",
+        "role": "retainer",
+        "name": "Ludwig",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "pa": 4,
+        "av": 7,
+        "skills": [
+          "Fend"
+        ],
+        "position": {
+          "col": 4,
+          "row": 15
+        },
+        "hasBall": false
+      }
+    ]
   }
 ];
 
@@ -6458,6 +7658,24 @@ export const STATIC_SERIES = [
     ],
     "order": 2,
     "logo": "blood-feud"
+  },
+  {
+    "id": "chain-reaction",
+    "name": "One Turn Touchdowns",
+    "label": "Chain pushes",
+    "description": "Thirteen squares to the end zone. Build a chain of blocks from the line of scrimmage and give your runner a chance to score.",
+    "scenarioIds": [
+      "scenario-chain-1",
+      "scenario-chain-2",
+      "scenario-chain-3",
+      "scenario-chain-4"
+    ],
+    "teams": [
+      "human",
+      "orc"
+    ],
+    "published": true,
+    "order": 10
   },
   {
     "id": "default",
