@@ -1,5 +1,8 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { hasHorizontalOverflow, signInAsGuest } from './helpers';
+import { isolatedSuite } from './isolatedSuite';
+
+const test = isolatedSuite('tutorialGuide');
 
 async function openTutorialChooser(page: import('@playwright/test').Page) {
   await page.goto('/');

@@ -47,7 +47,10 @@ single worker. The 24 WebKit shards exercise all six WebKit projects.
 Long phone sessions have stalled while waiting for a frame during login and
 Settings interactions. The iPhone SE suite uses 12 groups, the large iPhone
 uses five and the landscape iPhone uses three. Each group starts with a
-fresh WebKit process. Desktop WebKit uses two groups. All 31 reports must
+fresh WebKit process. The Stadium and tutorial guide specs also use distinct
+worker fixtures so they start in fresh browsers when a group includes earlier
+pitch or touch tests. The same worker limit, actions and timeouts apply.
+Desktop WebKit uses two groups. All 31 reports must
 be present before the same 513-case inventory is checked.
 
 GitHub abandoned macOS jobs before setup on both macOS 15 and 26. Reducing

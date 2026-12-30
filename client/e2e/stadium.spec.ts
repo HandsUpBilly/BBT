@@ -1,5 +1,8 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { boxOf, isTouch, canHover, clippedSquares, hasHorizontalOverflow, signInAsGuest, startScenario } from './helpers';
+import { isolatedSuite } from './isolatedSuite';
+
+const test = isolatedSuite('stadium');
 
 async function openDisplay(page: Page) {
   const touch = await isTouch(page);
