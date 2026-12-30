@@ -7,6 +7,7 @@ Primary files:
 - `client/src/*.test.ts`, `client/src/test/gameState.ts`
 - `shared/*.test.js`
 - `netlify/tests/*.test.js`
+- `server/*.test.js`
 - `client/playwright.config.ts`, `client/e2e/`
 - `AGENTS.md`
 
@@ -36,8 +37,9 @@ Individually:
 npm run lint             # eslint over client/
 npm run test:shared      # shared node:test suites only
 npm run test:functions   # Netlify node:test suites only
+npm run test:server      # server (Express) node:test suites only
 npm run test:client      # client vitest suites only
-npm test                 # all three groups above
+npm test                 # all four groups above
 npm run build            # regenerates the scenario seed, then tsc -b && vite build
 npm run check:functions  # bundles the Netlify functions as the deploy does
 ```

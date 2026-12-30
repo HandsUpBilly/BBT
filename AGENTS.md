@@ -131,7 +131,7 @@ Individually:
 
 ```bash
 npm run lint             # ESLint over client/
-npm test                 # node --test over shared/ and netlify/tests/, then vitest over client/
+npm test                 # node --test over shared/, netlify/tests/, and server/, then vitest over client/
 npm run build            # regenerates the scenario seed, then tsc -b && vite build
 npm run check:functions  # bundles the Netlify functions as the deploy does
 ```
