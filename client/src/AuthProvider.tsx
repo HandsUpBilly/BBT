@@ -164,7 +164,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!GOOGLE_CLIENT_ID || !providers.google) return;
     await loadGoogleScript();
     const googleId = window.google?.accounts?.id;
-    if (!googleId) return;
+    if (!googleId || !container.isConnected) return;
     googleId.initialize({
       client_id: GOOGLE_CLIENT_ID,
       callback: response => { void exchangeGoogleCredential(response.credential); },
@@ -174,7 +174,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     googleId.renderButton(container, {
       type: 'standard', theme: 'outline_dark', size: 'large', text: 'signin_with', shape: 'rectangular',
       logo_alignment: 'left',
-      width: Math.max(220, Math.floor(container.getBoundingClientRect().width)),
+      width: Math.min(400, Math.floor(container.getBoundingClientRect().width)),
     });
   }, [exchangeGoogleCredential, providers.google]);
 

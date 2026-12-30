@@ -155,3 +155,31 @@
   font-size: 0.75rem;
   color: var(--color-text-muted);
 }
+
+/* A full viewport decision with one scrolling surface and pinned controls. */
+.app.app--game > .modal-backdrop:has(.block-split) {
+  position: fixed; inset: 0; z-index: 240;
+  display: flex; align-items: center; justify-content: center;
+  padding: 10px;
+}
+.app.app--game > .modal-backdrop .modal.block-split {
+  box-sizing: border-box; width: min(600px, 100%); min-width: 0; max-width: none;
+  max-height: calc(100dvh - 20px);
+  padding: clamp(12px, 3vw, 22px) clamp(12px, 3vw, 22px) 0;
+  overflow: auto; overscroll-behavior: contain;
+}
+.app.app--game .modal.block-split > * { min-width: 0; flex-shrink: 0; }
+.app.app--game .modal.block-split .modal__title { overflow-wrap: anywhere; text-wrap: balance; }
+.app.app--game .modal.block-split .submit-modal__actions {
+  position: sticky; bottom: 0; display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 8px; width: 100%; background: var(--color-surface-2, #10211f);
+  z-index: 2; padding: 10px 0;
+}
+.app.app--game .modal.block-split .submit-modal__actions button {
+  width: 100%; min-width: 0; min-height: 44px; padding-inline: 6px; white-space: normal;
+}
+@media (max-width: 480px) {
+  .app.app--game[data-stadium] .modal.block-split .modal__title { grid-column: 1 / -1; }
+  .app.app--game[data-stadium] .modal.block-split .block-split__dice-graphic { grid-row: 1; }
+}

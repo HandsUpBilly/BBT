@@ -1,3 +1,4 @@
+import { ReplayDice } from './ReplayDice';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { BranchRun, BranchStripEntry } from './branchRun';
 import { neighbours, rangeModifier } from './bfs';
@@ -130,6 +131,7 @@ export function ActionTimeline({ scenario, run, branches }: TimelineSource) {
         ))}
         {frame.ball && onPitch(frame.ball) && <circle cx={x(frame.ball)+.22} cy={y(frame.ball)-.22} r=".21" fill="#fff0ab" stroke="#281902" strokeWidth=".07" />}
       </svg>
+      {!comparing && entry && <ReplayDice key={step} entry={entry} />}
       {comparing && !!movedFrom?.length && <small>Dashed rings show positions on your line.</small>}
       {comparing ? <div>Universe {branches.find(b => b.id === id)?.number} · {changes.map(p => p.name + (onPitch(p.position) ? '' : ' off pitch')).join(', ') || 'Same player positions'}</div>
         : <div>{entry ? entry.pieceName + ' · ' + describe(entry) + ' · ' + pct(entry.cumulativeProb) : 'Starting formation'}</div>}

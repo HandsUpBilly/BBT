@@ -1,0 +1,64 @@
+.drive-strip {
+  display: flex; align-items: center; flex: none; gap: clamp(4px, 1vw, 14px);
+  min-width: 0; height: 32px; padding: 0 8px;
+  background: #102723; color: #f7f4dc; border-block: 1px solid #38534b;
+  font: 700 13px/1.1 var(--font-body); font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.drive-lesson { color: #0d211c; background: #ffda80; padding: 4px 7px; border-radius: 3px; text-transform: uppercase; letter-spacing: .05em; }
+.drive-action { text-transform: uppercase; letter-spacing: .04em; }
+.drive-track {
+  display: flex; flex: 1; min-width: 0; gap: 4px; align-items: center; overflow: hidden;
+  background: linear-gradient(#48665e,#48665e) center / 100% 1px no-repeat;
+}
+.drive-track > span { width: 10px; height: 10px; border-radius: 6px; background: #84d8ff; }
+.drive-track > [data-risk="true"] { background: #fbd184; }
+.drive-track > [data-kind="block"] { border-radius: 1px; }
+.drive-track > :last-child { background: white; }
+.drive-gauge { display: flex; gap: 5px; align-items: center; color: #99b5ac; }
+.drive-gauge svg { width: 32px; }
+.drive-gauge[data-level="high"] { color: #ff9383; }
+.drive-gauge[data-level="medium"] { color: #ffda80; }
+.drive-gauge[data-level="low"] { color: #86ebc9; }
+@media (prefers-reduced-motion: no-preference) {
+  .drive-strip:not([data-motion="off"]) path { transition: stroke-dashoffset .32s ease-out, transform .32s ease-out, color .25s; }
+}
+@media (max-width: 480px) {
+  .drive-strip { font-size: 11px; padding: 0 3px; gap: 4px; }
+  .drive-action, .drive-lesson { letter-spacing: 0; }
+  .drive-lesson { padding-inline: 4px; }
+  .drive-gauge { gap: 2px; }
+  .drive-gauge svg { width: 22px; }
+  .drive-track { gap: 2px; }
+}
+@media (max-width: 360px) {
+  .drive-strip { font-size: 10px; }
+  .drive-gauge span { width: 5em; white-space: normal; text-align: center; }
+}
+/* Landscape phones have room next to the toolbar buttons. Keep the full
+   height for the pitch and the action menu alongside it. */
+.hud > .drive-strip {
+  flex: 1 1 0;
+  gap: 6px;
+  font-size: 12px;
+  border-radius: 4px;
+}
+@media (max-width: 680px) {
+  .hud > .drive-strip {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    height: 44px;
+    padding: 0 4px;
+    gap: 2px;
+    font-size: 11px;
+  }
+  .hud .drive-action { grid-area: 1 / 2; letter-spacing: 0; justify-self: end; }
+  .hud .drive-lesson { width: fit-content; padding: 3px; letter-spacing: 0; }
+  .hud .drive-track { grid-area: 2 / 1; gap: 2px; }
+  .hud .drive-gauge { grid-area: 2 / 2; justify-self: end; gap: 2px; }
+  .hud .drive-gauge svg { width: 22px; }
+}
+@media (max-width: 510px) {
+  .app--compact.app--game .hud:has(.drive-strip) { flex-wrap: wrap; }
+  .hud > .drive-strip { flex-basis: 100%; }
+}

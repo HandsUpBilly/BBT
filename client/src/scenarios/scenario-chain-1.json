@@ -1,0 +1,105 @@
+{
+  "id": "scenario-chain-1",
+  "name": "One Square Short",
+  "description": "OBJECTIVE: Score a touchdown in one turn. Even with two rushes, the runner starts one square short. The Orc can still mark the runner after a push.",
+  "activeTeam": "human",
+  "teams": [
+    "human",
+    "orc"
+  ],
+  "objective": "touchdown",
+  "enabledActions": [
+    "move",
+    "block"
+  ],
+  "freePlay": false,
+  "published": true,
+  "ballPosition": null,
+  "pieces": [
+    {
+      "id": "Blocker",
+      "team": "human",
+      "role": "lineman",
+      "name": "Hart",
+      "ma": 6,
+      "st": 3,
+      "ag": 3,
+      "pa": 4,
+      "av": 9,
+      "skills": [],
+      "position": {
+        "col": 7,
+        "row": 11
+      },
+      "hasBall": false
+    },
+    {
+      "id": "Defender",
+      "team": "orc",
+      "role": "lineman",
+      "name": "Grukk",
+      "ma": 6,
+      "st": 3,
+      "ag": 3,
+      "pa": 4,
+      "av": 9,
+      "skills": [],
+      "position": {
+        "col": 7,
+        "row": 10
+      },
+      "hasBall": false
+    },
+    {
+      "id": "west-0",
+      "team": "human",
+      "role": "lineman",
+      "name": "Otto",
+      "ma": 6,
+      "st": 3,
+      "ag": 3,
+      "pa": 4,
+      "av": 9,
+      "skills": [],
+      "position": {
+        "col": 6,
+        "row": 9
+      },
+      "hasBall": false
+    },
+    {
+      "id": "Runner",
+      "team": "human",
+      "role": "lineman",
+      "name": "Swiftfoot",
+      "ma": 6,
+      "st": 3,
+      "ag": 3,
+      "pa": 4,
+      "av": 9,
+      "skills": [],
+      "position": {
+        "col": 7,
+        "row": 9
+      },
+      "hasBall": true
+    },
+    {
+      "id": "east-0",
+      "team": "human",
+      "role": "lineman",
+      "name": "Axel",
+      "ma": 6,
+      "st": 3,
+      "ag": 3,
+      "pa": 4,
+      "av": 9,
+      "skills": [],
+      "position": {
+        "col": 8,
+        "row": 9
+      },
+      "hasBall": false
+    }
+  ]
+}

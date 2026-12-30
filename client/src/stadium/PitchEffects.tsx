@@ -1,3 +1,4 @@
+import { pitchCalls } from '../pitchCalls';
 import { useLayoutEffect, useRef } from 'react';
 import type { ActionLogEntry, GameState, PlayerPiece, Position } from '../types';
 import { cue } from './sound';
@@ -67,6 +68,41 @@ export function PitchEffects({ state, portrait, motion, sound, stadium = true, r
     const animations: Animation[] = [];
     const square = (p: Position) =>
       grid.querySelector<HTMLElement>('[data-col="' + p.col + '"][data-row="' + p.row + '"]');
+    // The grid owns the labels, so they follow zoom, reversal and pan
+    // without intercepting input. Never play old events on a branch switch.
+    const calls = pitchCalls(fresh);
+    if (old.pending && !pending && log.length >= old.log.length) {
+      const pushes = log.findLast(e => e.kind === 'block')?.pushes;
+      if (pushes?.length) calls.push({
+        label: pushes.length === 1 ? 'Push' : 'Push × ' + pushes.length,
+        at: pushes.at(-1)!.from,
+      });
+    }
+    const bounds = calls.length ? grid.getBoundingClientRect() : null;
+    const labels: HTMLElement[] = [];
+    calls.forEach(({ label, at }, index) => {
+      const cell = square(at);
+      if (!cell || !bounds || !bounds.width || !bounds.height) return;
+      const rect = cell.getBoundingClientRect();
+      const call = document.createElement('span');
+      call.className = 'pitch-call';
+      call.setAttribute('aria-hidden', 'true');
+      call.textContent = label;
+      const x = (rect.left + rect.width / 2 - bounds.left) / bounds.width;
+      const y = (rect.top + rect.height / 2 - bounds.top) / bounds.height;
+      call.style.left = 'clamp(44px, ' + x*100 + '%, 100% - 44px)';
+      call.style.top = (y < .18 ? y + .11 : y - .08) * 100 + '%';
+      grid.append(call);
+      labels.push(call);
+      const animation = call.animate([
+        { opacity: 0, transform: 'translate(-50%,0) scale(.7)' },
+        { opacity: 1, transform: 'translate(-50%,-50%) scale(1.1) rotate(-5deg)', offset: .19 },
+        { opacity: 1, offset: .68 },
+        { opacity: 0, transform: 'translate(-50%,-105%) rotate(-3deg)' },
+      ], { delay: index * Math.min(370, 1350/calls.length), duration: 620, fill: 'both' });
+      animation.onfinish = () => call.remove();
+      animations.push(animation);
+    });
     // Keep each reveal on the same clock as the corresponding token keyframe.
     // A plotted waypoint appends rolls without relocating the piece yet.
     const reveal = (steps: Position[], duration: number) => {
@@ -139,7 +175,10 @@ export function PitchEffects({ state, portrait, motion, sound, stadium = true, r
         ], 235));
       }
     }
-    return () => animations.forEach(animation => animation.cancel());
+    return () => {
+      animations.forEach(animation => animation.cancel());
+      labels.forEach(label => label.remove());
+    };
   }, [pieces, log, phase, pending, motion, sound, portrait, reverse, stadium]);
 
   return <span ref={ball} hidden={!stadium} className={stadium ? 'stadium-flight' : undefined} aria-hidden="true" />;

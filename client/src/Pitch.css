@@ -1337,3 +1337,34 @@
 .push-plan__option circle { fill: #fff1c922; stroke-width: .035; stroke-dasharray: .08 .1; }
 .push-plan__link circle { fill: #fff1c945; stroke-width: .045; }
 .push-plan__link path { stroke-width: .115; }
+
+.pitch__grid > .pitch-call {
+  position: absolute;
+  z-index: 16;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  padding: 3px 7px;
+  background: #092321f2;
+  color: #ffdf90;
+  border: 1px solid #ffdf90;
+  border-radius: 4px;
+  box-shadow: 0 3px 8px #0007;
+  font: 900 italic clamp(11px, 1.2vw, 17px)/1.08 var(--font-body);
+  text-transform: uppercase;
+}
+
+.app.app--game .pitch-wrapper:has(> .pitch[data-tracking]) {
+  overflow: auto;
+  align-items: flex-start;
+  justify-content: flex-start;
+  scrollbar-width: none;
+}
+.app.app--game .pitch-wrapper > .pitch[data-tracking="true"] {
+  --field-width: calc(min(100cqw - var(--pitch-gutter-w) - 4px,
+    (100cqh - var(--pitch-gutter-h) - 5px) * var(--pitch-aspect)) * var(--camera-zoom, 1));
+  transform: none;
+  margin: auto;
+  max-height: none;
+  transition: none;
+}
