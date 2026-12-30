@@ -2,7 +2,9 @@ import { editorStore, loadContent, readLegacyScenarios, readLegacySeries } from 
 import { contentVersions, ContentConflictError, writeContentItem } from './contentStore.js';
 import { normalizeScenario, normalizeSeries, validateScenario, seriesMembershipErrors } from '../../shared/scenarioValidation.js';
 import { AdminAuthError, authErrorResponse, requireAdminGoogleUser } from './auth.js';
+import { createEditorContentLimit } from '../../shared/rateLimit.js';
 
+const limitRequest = createEditorContentLimit({ reads: 60, writes: 20 });
 const json = (status, value) => new Response(JSON.stringify(value), {
   status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
 });
@@ -19,6 +21,8 @@ export default async function handler(req) {
   // Revision history contains unpublished content; no unauthenticated
   // bootstrap or open-local-editor fallback may read or restore it.
   if (!admin?.email) return json(403, { errors: ['A verified administrator is required for revision history.'] });
+  const throttled = limitRequest(req.method, admin);
+  if (throttled) return throttled;
   const store = editorStore();
   const catalog = await loadContent(store);
   if (req.method === 'GET') {

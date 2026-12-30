@@ -394,6 +394,12 @@ export async function publishContentItem(store, readLegacy, {
       if (errors.length) throw new ContentConflictError(`Cannot publish invalid puzzle: ${errors.join('; ')}`);
     }
     if (kind === 'series' && next) {
+      // Draft membership may already have moved while the live series still owns the puzzle.
+      for (const puzzle of next.scenarioIds) {
+        const owner = catalog.publishedSeries.find(item => item.id !== id && item.scenarioIds.includes(puzzle));
+        if (owner) throw new ContentConflictError(
+          `${puzzle} is still published in ${owner.name}. Remove it there and publish that series before publishing ${next.name}.`);
+      }
       const errors = seriesMembershipErrors(next, catalog.publishedSeries, catalog.publishedScenarios);
       if (errors.length) throw new ContentConflictError(`Cannot publish invalid series: ${errors.join('; ')}`);
       const liveIds = new Set(catalog.publishedScenarios.map(item => item.id));
@@ -425,9 +431,10 @@ export async function publishContentItem(store, readLegacy, {
 }
 
 export function contentPublicView(catalog) {
-  const scenarios = catalog.publishedScenarios.map(normalizeScenario);
+  const scenarios = catalog.publishedScenarios.filter(item => item.published !== false).map(normalizeScenario);
   const published = new Set(scenarios.map(item => item.id));
   const series = normalizeSeriesCollection(catalog.publishedSeries)
+    .filter(item => item.published !== false)
     .map(item => ({ ...item, scenarioIds: item.scenarioIds.filter(id => published.has(id)) }));
   return { scenarios, series };
 }

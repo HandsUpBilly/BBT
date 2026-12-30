@@ -15,6 +15,7 @@
  */
 
 import { useCallback, useMemo, useState } from 'react';
+import { navigate, type Navigation, type Transition } from './runNavigation';
 import type { GameState } from './types';
 import { applySquareHover, applySquareLeave } from './useGameState';
 import {
@@ -43,13 +44,15 @@ import {
   startRun,
   updateViewedState,
   viewedLine,
-  type BranchRun,
 } from './branchRun';
 
 type StateUpdate = GameState | ((prev: GameState) => GameState);
 
 export function useBranchRun(initialState: GameState) {
-  const [run, setRun] = useState<BranchRun>(() => startRun(initialState));
+  const [{ run, notice }, setNavigation] = useState<Navigation>(() => ({ run: startRun(initialState) }));
+  const setRun = useCallback((change: Transition) => {
+    setNavigation(previous => navigate(previous, change));
+  }, []);
 
   const viewed = viewedLine(run);
 
@@ -71,7 +74,7 @@ export function useBranchRun(initialState: GameState) {
     setRun(prev => (typeof next === 'function'
       ? updateViewedState(prev, next as (prev: GameState) => GameState)
       : startRun(next)));
-  }, []);
+  }, [setRun]);
 
   return {
     // ── useGameState-compatible surface ──
@@ -79,46 +82,48 @@ export function useBranchRun(initialState: GameState) {
     setState,
     handleSquareClick: useCallback((col: number, row: number) => {
       setRun(prev => clickSquare(prev, { col, row }));
-    }, []),
+    }, [setRun]),
     // Hover is preview-only, so update only the viewed universe.
     handleSquareHover: useCallback((col: number, row: number) => {
       setRun(prev => updateViewedState(prev, state => applySquareHover(state, { col, row })));
-    }, []),
+    }, [setRun]),
     handleSquareLeave: useCallback(() => {
       setRun(prev => updateViewedState(prev, applySquareLeave));
-    }, []),
-    handleCancelSelection: useCallback(() => setRun(cancelActivation), []),
-    handleResetMovement: useCallback(() => setRun(resetMovement), []),
+    }, [setRun]),
+    handleCancelSelection: useCallback(() => setRun(cancelActivation), [setRun]),
+    handleResetMovement: useCallback(() => setRun(resetMovement), [setRun]),
     handleHandoffAction: useCallback((pieceId: string) => {
       setRun(prev => declareHandoff(prev, pieceId));
-    }, []),
+    }, [setRun]),
     handleHandoffTarget: useCallback((col: number, row: number) => {
       setRun(prev => chooseHandoffTarget(prev, { col, row }));
-    }, []),
+    }, [setRun]),
     handlePassAction: useCallback((pieceId: string) => {
       setRun(prev => declarePass(prev, pieceId));
-    }, []),
+    }, [setRun]),
     handlePassTarget: useCallback((col: number, row: number) => {
       setRun(prev => choosePassTarget(prev, { col, row }));
-    }, []),
+    }, [setRun]),
     handleFoulAction: useCallback((pieceId: string) => {
       setRun(prev => declareFoul(prev, pieceId));
-    }, []),
+    }, [setRun]),
     handleFoulTarget: useCallback((col: number, row: number) => {
       setRun(prev => chooseFoulTarget(prev, { col, row }));
-    }, []),
+    }, [setRun]),
     handleBlockAction: useCallback((pieceId: string, isBlitz: boolean) => {
       setRun(prev => declareBlock(prev, pieceId, isBlitz));
-    }, []),
+    }, [setRun]),
     handleBlockTarget: useCallback((col: number, row: number) => {
       setRun(prev => chooseBlockTarget(prev, { col, row }));
-    }, []),
+    }, [setRun]),
     handlePushChoice: useCallback((col: number, row: number, followUp?: boolean) => {
       setRun(prev => choosePush(prev, { col, row }, followUp));
-    }, []),
+    }, [setRun]),
 
     // ── branch-only surface ──
     run,
+    notice,
+    dismissNotice: useCallback(() => setNavigation(({ run }) => ({ run })), []),
     summary,
     strip,
     tree,
@@ -127,18 +132,18 @@ export function useBranchRun(initialState: GameState) {
     /** A block has been targeted and is waiting for splitOnBlock — see blockPending. */
     blockPending: isBlockPending(run),
     /** Roll the declared block: splits the viewed branch's group into its board states. */
-    handleResolveBlock: useCallback(() => setRun(splitOnBlock), []),
+    handleResolveBlock: useCallback(() => setRun(splitOnBlock), [setRun]),
     handleSelectBranch: useCallback((id: string) => {
       setRun(prev => selectBranch(prev, id));
-    }, []),
+    }, [setRun]),
     handleConcedeBranch: useCallback((id: string) => {
       setRun(prev => concedeBranch(prev, id));
-    }, []),
+    }, [setRun]),
     handleResetBranch: useCallback((id: string) => {
       setRun(prev => resetBranchActivation(prev, id));
-    }, []),
+    }, [setRun]),
     handleResetBranchToPoint: useCallback((id: string) => {
       setRun(prev => resetBranchToPoint(prev, id));
-    }, []),
+    }, [setRun]),
   };
 }
