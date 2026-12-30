@@ -1079,7 +1079,7 @@
 
 .app--playbook .user-menu__item {
   color: var(--color-text-muted);
-  border-radius: 2px;
+  border-radius: var(--radius-button);
   transition: background var(--transition-fast), color var(--transition-fast);
 }
 

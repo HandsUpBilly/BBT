@@ -20,6 +20,8 @@ import { BallIcon as GrittyBallIcon } from './BallIcon';
 import { resolveEndZoneTeams, teamLabel } from './teamPresentation';
 import type { Presentation } from './stadium/usePresentation';
 import { PitchEffects } from './stadium/PitchEffects';
+import { useFollowPlay } from './useFollowPlay';
+import { PushPlan } from './PushPlan';
 import './Pitch.css';
 
 function BallIcon({ ghost, loose }: { ghost?: boolean; loose?: boolean }) {
@@ -263,6 +265,7 @@ interface SquareProps {
   actionLabel: string | null;
   displayStep: number | null;
   stepIsPreview: boolean;
+  routeMark: string;
   pathTrails: PathTrail[];
   dice: DiceInfo | null;
   blockDice: ResolvedBlockDice | null;
@@ -286,7 +289,7 @@ interface SquareProps {
  */
 const Square = memo(function Square({
   pCol, pRow, name, portrait, classes, label, pieceTeam, pieceRole, pieceSkills, pieceClasses, pieceHasBall,
-  looseBall, inTackleZone, actionLabel, displayStep, stepIsPreview, pathTrails, dice, blockDice, trailStart, ghost,
+  looseBall, inTackleZone, actionLabel, displayStep, stepIsPreview, routeMark, pathTrails, dice, blockDice, trailStart, ghost,
   branchGhosts, focusable,
   onSquareClick, onPieceClick, onSquareHover, onSquareLeave,
 }: SquareProps) {
@@ -364,6 +367,7 @@ const Square = memo(function Square({
       )}
       {actionLabel && <span className="piece__action-label">{actionLabel}</span>}
 
+      {routeMark && <span className={routeMark} aria-hidden="true" />}
       {displayStep !== null && (
         <span className={`step-num ${stepIsPreview ? 'step-num--preview' : 'step-num--committed'}`}>
           {displayStep}
@@ -419,6 +423,8 @@ const Square = memo(function Square({
 interface Props {
   display?: Presentation;
   viewedBranchId?: string;
+  pendingPushSquare?: Position | null;
+  followPlay?: boolean;
   state: GameState;
   onSquareClick: (col: number, row: number) => void;
   onPieceClick: (col: number, row: number, anchor: MenuAnchor) => void;
@@ -482,7 +488,7 @@ const NO_BRANCH_GHOSTS: readonly BranchGhostView[] = [];
 export function Pitch({
   state, onSquareClick, onPieceClick, onSquareHover, onSquareLeave,
   orientation = 'landscape', tokenStyle = 'portrait', pitchSurface = 'grass', showCoordinates = true,
-  teams, branchGhosts, branchTree, onSelectBranch, moveDecision, decisionDock, display, viewedBranchId,
+  teams, branchGhosts, branchTree, onSelectBranch, moveDecision, decisionDock, display, viewedBranchId, pendingPushSquare, followPlay,
 }: Props) {
   const portrait = orientation === 'portrait';
   const reverse = Boolean(display?.stadium && display.reverse);
@@ -507,6 +513,7 @@ export function Pitch({
     viewport.scrollLeft += point.left + point.width/2 - bounds.left - bounds.width/2;
     viewport.scrollTop += point.top + point.height/2 - bounds.top - bounds.height/2;
   }, [zoom, reverse, portrait, state.scenarioId]);
+  useFollowPlay(board, state, !!followPlay, display?.motion ?? true, portrait, reverse, viewedBranchId);
   const stateTeams = Array.from(new Set(state.pieces.map(piece => piece.team)));
   const endZoneTeams = resolveEndZoneTeams(teams ?? stateTeams);
 
@@ -560,6 +567,8 @@ export function Pitch({
     state.walkedSquares.forEach((pos, i) => map.set(key(pos), i + 1));
     return map;
   }, [state.walkedSquares]);
+
+  const waypointKeys = useMemo(() => new Set(state.committedPath.map(key)), [state.committedPath]);
 
   const movementTrailMap = useMemo(
     () => buildMovementTrailMap(state.actionLog),
@@ -884,6 +893,24 @@ export function Pitch({
         ? movementStartMap.get(k) ?? null
         : null;
 
+      // One mark per square, even at crossings. A preview temporarily takes
+      // precedence over history. Never cover dice, pieces or activation badges.
+      const routeState = isGhost ? 'destination'
+        : previewStep ? 'preview'
+        : isCommitted ? 'walked'
+        : pathTrails.length ? 'history' : null;
+      const waypoint = routeState === 'walked' && waypointKeys.has(k);
+      const routeMark = routeState && !piece && trailStartNumber === null && !blockFace
+        && !squareBranchGhosts.length && !isPushTarget && !isPushDestination && !isPushOrigin
+        ? [
+            'route-dot', `route-dot--${routeState}`,
+            displayedDice || isLooseBall ? 'route-dot--offset' : '',
+            displayedDice?.isGfi ? 'route-dot--rush' : '',
+            displayedDice?.dodgeTarget != null ? 'route-dot--dodge' : '',
+            waypoint ? 'route-dot--waypoint' : '',
+          ].filter(Boolean).join(' ')
+        : '';
+
       const targetDescription = isHandoffTarget ? 'hand-off target'
         : isPassReceiver ? 'pass target'
         : isBlockTarget ? (state.isFoulTargeting ? 'foul target' : 'block target')
@@ -916,6 +943,10 @@ export function Pitch({
           squareBranchGhosts.length > 0
             ? `occupied in other universes: ${squareBranchGhosts.flatMap(g => g.labels).join(', ')}`
             : '',
+          routeMark && routeState === 'destination' ? 'movement destination'
+            : routeMark && displayStep !== null
+              ? `${waypoint ? 'waypoint' : previewStep ? 'planned step' : 'walked step'} ${displayStep}`
+              : '',
           isPushOrigin ? 'pushed from here' : '',
           isPushDestination ? 'pushed to here' : '',
           endZoneTeam ? `${teamLabel(endZoneTeam)} end zone` : '',
@@ -937,6 +968,7 @@ export function Pitch({
           actionLabel={isSelected ? actionLabel : null}
           displayStep={displayStep}
           stepIsPreview={!!previewStep}
+          routeMark={routeMark}
           pathTrails={pathTrails}
           dice={displayedDice}
           blockDice={blockFace}
@@ -1069,7 +1101,7 @@ export function Pitch({
   } as CSSProperties;
 
   return (
-    <div ref={board} className={classes} style={pitchStyle}>
+    <div ref={board} data-motion={display?.motion === false ? 'off' : undefined} className={classes} style={pitchStyle}>
       {/* Column labels — top */}
       {showCoordinates && <div className="pitch__col-labels pitch__col-labels--top" style={colLabelsStyle} aria-hidden="true">
         <div className="pitch__corner" />
@@ -1115,10 +1147,8 @@ export function Pitch({
               </svg>
             </div>}
             {squares}
-            {display?.stadium && (
-              <PitchEffects key={viewedBranchId} state={state} portrait={portrait} reverse={reverse}
-                motion={display.motion} sound={display.sound} />
-            )}
+            <PitchEffects key={viewedBranchId} state={state} portrait={portrait} reverse={reverse}
+              stadium={!!display?.stadium} motion={display?.motion ?? true} sound={!!display?.stadium && display.sound} />
             {branchTree && onSelectBranch && (
               <PitchSplitMarkers
                 tree={branchTree}
@@ -1144,6 +1174,9 @@ export function Pitch({
                 <path key={trajectory.key} className="pitch__pass-trajectory" d={trajectory.path} />
               ))}
             </svg>
+          )}
+          {state.pendingBlockResolution && (
+            <PushPlan state={state} portrait={portrait} reverse={reverse} chosen={pendingPushSquare} />
           )}
           {pushIndicators.length > 0 && (
             <svg

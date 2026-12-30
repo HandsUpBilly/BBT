@@ -26,6 +26,7 @@
 .app--game:not(.app--compact) .desktop-sidebar {
   width: var(--rail);
   flex: 0 0 var(--rail);
+  contain: size;
   height: 100%;
   min-height: 0;
   overflow: auto;
@@ -37,6 +38,9 @@
   height: auto;
   min-height: 100%;
   max-height: none;
+  /* The outer sidebar owns size containment; this content must grow so its
+     scroll extent includes the complete comparison dossier. */
+  contain: none;
   overflow: visible;
 }
 .app--game:not(.app--compact) .side-col--right > * { flex-shrink: 0; }

@@ -11,7 +11,7 @@
   min-height: 32px;
   padding: 5px 12px;
   color: #c1c9c7;
-  border-radius: 3px;
+  border-radius: var(--radius-button);
   background: transparent;
   border: 0;
   cursor: pointer;
@@ -22,12 +22,6 @@
 .app .view-switch button:hover { color: white; }
 .app .view-switch [aria-pressed="true"] { background: #34403d; color: white; }
 .app .view-switch button:nth-child(2)[aria-pressed="true"] { background: #f4b455; color: #151915; }
-.identity-gate > .view-switch {
-  position: absolute;
-  z-index: 3;
-  top: max(36px, env(safe-area-inset-top));
-  right: max(36px, calc((100% - 1360px) / 2));
-}
 .app .user-menu__dropdown { max-height: calc(100dvh - 96px); overflow-y: auto; }
 @media (pointer: coarse) {
   .app .view-switch button { min-height: 44px; }
@@ -42,7 +36,6 @@
   .app .view-switch button { padding-inline: 6px; font-size: .79rem; }
   .app .scenario-select__topbar { column-gap: 4px; }
   .app .scenario-select__controls { gap: 4px; }
-  .identity-gate > .view-switch { right: 16px; top: max(16px, env(safe-area-inset-top)); }
 }
 
 /* Stadium tokens are inherited by archives, dialogs and the editor. */
@@ -67,7 +60,6 @@
   --gradient-accent: linear-gradient(120deg, #a23e24, #732517);
   --radius-panel: 6px;
   --radius-card: 6px;
-  --radius-button: 4px;
   background: radial-gradient(ellipse at 65% 0, #18322f, transparent 70vh), var(--color-bg);
 }
 .app[data-stadium]::before, .app[data-stadium]::after { display: none; }
@@ -250,13 +242,35 @@
 .app[data-stadium] :is(.series-row, .challenge-tile):is(:hover,:focus-within) { border-color: #ac925d; }
 .app[data-stadium] .series-row::after { height: 3px; }
 .app[data-stadium] .series-row__logo {
-  position: absolute;
-  top: 14px;
-  left: 12px;
+  position: relative;
+  margin-inline: calc(-1 * var(--inset));
+  height: clamp(128px, 11vw, 172px);
   border: 0;
-  align-self: auto;
+  border-bottom: 1px solid #ffffff13;
+  background:
+    radial-gradient(ellipse at center, #fef6c717, transparent 60%),
+    linear-gradient(115deg, rgb(var(--series-team-a-rgb) / .23), transparent 56%, rgb(var(--series-team-b-rgb) / .18)),
+    #0d1a19;
 }
-.app[data-stadium] .series-row__crest { width: clamp(50px, 5vw, 85px); height: auto; aspect-ratio: 1; }
+.app[data-stadium] .series-row__crest {
+  height: 82%; width: auto; aspect-ratio: 1;
+  filter: drop-shadow(0 6px 8px #0007);
+}
+.app[data-stadium] .series-row__count {
+  position: absolute; right: var(--inset); bottom: 12px;
+  color: #f4e9cf; background: #0a1515dc; padding: 4px 8px;
+  border-radius: 4px; text-transform: uppercase; font: 600 .82rem var(--font-display);
+}
+.app[data-stadium] .series-row[data-tutorial] { border-color: #e9bd62; }
+@media (min-width: 1220px) {
+  .app[data-stadium] .play-section:has(> .series-row:nth-child(4):last-child) {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+  }
+}
+.app .settings-display .view-switch { align-self: flex-start; max-width: 100%; }
+.app .settings-display .view-switch button { min-height: 44px; min-width: 88px; }
+.app .touchline .stadium-lens { flex-wrap: wrap; }
+.app .touchline .stadium-lens button { min-height: 44px; min-width: 44px; }
 .app[data-stadium] .series-row__body { gap: 9px; flex: 1; }
 .app[data-stadium] :is(.series-row__title, .challenge-tile__name) {
   font: 600 clamp(1.7rem, 2.1vw, 2.3rem)/1 var(--font-display);
@@ -353,11 +367,6 @@
     min-height: 100dvh;
     margin: 0;
   }
-  .app[data-stadium] .identity-gate > .view-switch {
-    top: max(14px, env(safe-area-inset-top));
-    right: max(16px, env(safe-area-inset-right));
-    box-shadow: 0 3px 18px #02090980;
-  }
 }
 @media (max-width: 760px) and (orientation: portrait) {
   .app[data-stadium] .identity-gate__shell {
@@ -449,7 +458,7 @@
   flex: 1 0 auto;
   padding: 6px clamp(8px, 2vw, 20px);
   border: 1px solid transparent;
-  border-radius: 4px;
+  border-radius: var(--radius-button);
   background: transparent;
   font: 600 .94rem var(--font-display);
   color: #c1d2cb;

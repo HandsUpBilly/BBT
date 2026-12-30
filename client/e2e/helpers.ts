@@ -1,4 +1,18 @@
-import type { Page, Locator } from '@playwright/test';
+import { expect, type Page, type Locator } from '@playwright/test';
+
+/** A fresh guest sees both the introduction and the highlighted strip on the first split. */
+export async function dismissUniverseIntroduction(page: Page, touch: boolean): Promise<void> {
+  const activate = (button: Locator) => touch ? button.tap() : button.click();
+  const intro = page.getByRole('dialog').filter({ has: page.getByRole('heading', { name: /parallel universes/i }) });
+  await activate(intro.getByRole('button', { name: /^show game tree$/i }));
+  await expect(intro).toBeHidden();
+
+  // The push squares exist behind the dialog. Wait for the strip handoff
+  // before sending keyboard input to the pitch, including on slower WebKit.
+  const dismiss = page.locator('.branch-strip').getByRole('button', { name: 'Dismiss' });
+  await activate(dismiss);
+  await expect(dismiss).toBeHidden();
+}
 
 /** Apple's minimum is 44pt; Android's is 48dp. 44 is the value we hold to. */
 export const MIN_TAP_TARGET = 44;

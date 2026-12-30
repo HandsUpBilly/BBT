@@ -384,3 +384,12 @@ was removed for this reason.
 - Terminal has no `$EDITOR` configured — use `GIT_EDITOR=true git rebase --continue`
   (or `-m`/`-F`) instead of relying on an interactive commit-message editor.
 - Use `git push --force-with-lease` (not plain `--force`) after a rebase.
+
+## Player release notes
+
+For player-facing changes, include a concise entry in the same PR under
+`docs/release-notes/YYYY-MM-DD.md`. Combine changes on the same date.
+Use a title and New, Improved or Fixed sections with bullets. Write for
+players, excluding internal details and work that is still on other branches.
+The build automatically collects the dated files. When promoting staging,
+check that the latest entry in About matches the release.

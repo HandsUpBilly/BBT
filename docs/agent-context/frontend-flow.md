@@ -12,20 +12,22 @@ Primary files:
 Both interfaces share one App, identity, controller, active branch and plotted
 route. Stadium is the default on a fresh visit or when saved data is missing,
 invalid or inaccessible. An explicit Classic selection still takes precedence.
-Switch at sign-in, in the home masthead,
-in the player menu or in Stadium's desktop rail. Explicit interface, light
+Switch in Settings under Display. Explicit interface, light
 and motion choices live in `bbt.presentation.v1` on this browser. A link with
 `?view=stadium` or `?view=classic` previews a view without changing the saved
 default. Old `?view=arena` links and Arena preferences open Stadium. The
 switch also works in memory when local storage is blocked.
 
-Stadium draws a formation preview from the visible scenarios. The flat
+Series cards show crests. Stadium previews formations on individual matches. The flat
 pitch uses the original player portraits, skill rings and markers. Tactical
 and Plain styles, surface, coordinates and board size still work. Both views
 share the same 390 keyboard-labelled squares, legal actions and confirmation
-controls. In the player menu, Floodlights toggles the stands and illumination
+controls. In Settings, Floodlights toggles the stands and illumination
 independently of Animations. Sound is opt-in per visit. The OS reduced-motion
 setting takes priority. Animation completion never dispatches a game action.
+
+The block preview opens in a centred dialog outside the action dock. Its
+bars use the same probabilities as the displayed percentages.
 
 The game tree opens over the pitch from a fixed-height bar in both views.
 After a scoring move, `runNavigation.ts` opens the first unfinished board
@@ -55,6 +57,14 @@ probability against a whole-policy score.
 
 Test with `cd client && npx playwright test e2e/stadium.spec.ts
 --project=desktop --project=iphone-se`.
+
+## Button shapes
+
+Text action controls use the shared `--radius-button` token (5px) in Classic
+and Stadium, including universe filters, replay, help tabs, dialogs and admin
+controls. Joined universe actions keep square internal seams and use the same
+radius on their outer corners. Keep circular icon-only pitch controls, player
+tokens and avatars separate from this button treatment.
 
 ## Desktop workspace
 
@@ -864,3 +874,11 @@ When changing app modes or navigation:
 `PieceMenu.tsx` renders actions in a two-column grid. It measures and clamps
 its fixed position to an 8px viewport inset, and keeps its header and Confirm
 button visible while only the action grid scrolls on very short screens.
+
+## Drive strip and camera
+
+The strip follows the viewed action log. The turnover gauge covers the proposed
+leg or transfer and uses the same rerolls and pure reducers as confirmation.
+It never treats a branch weight as a failure rate. Replay dice represent target
+numbers or a recorded block face. No rolls are sampled.
+Follow frames committed play in either view. A manual pan or zoom disengages it.

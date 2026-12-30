@@ -94,3 +94,11 @@
     flex: 0 0 auto;
   }
 }
+
+/* Leave space for both the pitch and its shortcut row when the coach opens.
+   The game scrolls on small phones before the dock can cover a shortcut. */
+@media (orientation: portrait) {
+  .app--compact.app--game[data-stadium] .game-area {
+    min-height: min-content !important;
+  }
+}

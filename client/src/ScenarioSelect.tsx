@@ -7,7 +7,6 @@ import { teamAccentRgb, teamPluralLabel } from './teamPresentation';
 import { matchDescription, puzzleObjectiveText } from './objectiveCopy';
 import { UI_COPY } from './uiCopy';
 import type { Presentation } from './stadium/usePresentation';
-import { ViewSwitch } from './stadium/ViewSwitch';
 import { Formation, StadiumHero } from './stadium/StadiumHome';
 import './ScenarioSelect.css';
 
@@ -182,7 +181,6 @@ export function ScenarioSelect({
           <button type="button" onClick={onAbout}>{UI_COPY.landing.about}</button>
         </nav>
         <div className="scenario-select__controls">
-          {display && <ViewSwitch display={display} />}
           {userMenu}
         </div>
       </header>
@@ -227,28 +225,35 @@ export function ScenarioSelect({
         <section className="play-section">
           {seriesList.map((item, index) => {
             const logoSource = seriesLogoSource(item.logo);
+            const tutorial = item.label?.trim().toLowerCase() === 'tutorial';
             const [firstTeam, secondTeam] = item.teams ?? ['human', 'orc'];
             const seriesColourStyle = {
               '--series-team-a-rgb': teamAccentRgb(firstTeam),
               '--series-team-b-rgb': teamAccentRgb(secondTeam),
             } as CSSProperties;
             return (
-              <div className="series-row" key={item.id} style={seriesColourStyle}>
-                {display?.stadium && (
-                  <Formation scenario={scenarios.find(s => s.id === item.scenarioIds[0])} count={item.scenarioIds.length} />
-                )}
+              <div className="series-row" data-tutorial={tutorial || undefined} key={item.id} style={seriesColourStyle}>
                 <div className="series-row__logo">
-                  {logoSource ? (
-                    <span className="series-row__crest">
-                      <img src={logoSource} alt={`${item.name} logo`} />
-                    </span>
-                  ) : null}
+                  <span className="series-row__crest">
+                    {logoSource ? <img src={logoSource} alt={item.name + ' logo'} /> : (
+                      <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
+                        <path d="M50 5 89 19V51Q87 78 50 95Q13 78 11 51V19Z" fill="#163736" stroke="#eabd6c" strokeWidth="4"/>
+                        <path d="M35 32H22Q22 52 40 52M65 32H78Q78 52 60 52M50 56V71M37 72H63" fill="none" stroke="#ebbf70" strokeWidth="5"/>
+                        <path d="M31 25H69Q69 58 50 61Q31 58 31 25" fill="#f2cb80"/>
+                        <path d="M50 31V55Q62 51 63 31" fill="#af743b"/>
+                      </svg>
+                    )}
+                  </span>
+                  {display?.stadium && <span className="series-row__count">
+                    {item.scenarioIds.length} {tutorial ? 'drills' : item.scenarioIds.length === 1 ? 'puzzle' : 'puzzles'}
+                  </span>}
                 </div>
                 <div className="series-row__body">
                   <div className="series-row__eyebrow">
                     <span>{String(index + 1).padStart(2, '0')} {item.label ?? 'Series'}</span>
                     {isAdmin && isAdminOnly(item) ? <span className="scenario-select__admin-only-tag">Admin only</span> : null}
                   </div>
+                  {tutorial && <strong className="learn-banner">Start here · Learn to play</strong>}
                   <h2 className="series-row__title">{item.name}</h2>
                   <p className="series-row__desc">{item.description}</p>
                   <div className="series-row__matchup">{(item.teams ?? ['human', 'orc']).map(teamPluralLabel).join(' vs ')}</div>

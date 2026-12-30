@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { hasHorizontalOverflow, startScenario, boxOf, isCompact } from './helpers';
+import { dismissUniverseIntroduction, hasHorizontalOverflow, startScenario, boxOf, isCompact } from './helpers';
 
 test.setTimeout(120_000);
 
@@ -27,13 +27,15 @@ test('game tree switches universes without overlaying sibling boards', async ({ 
   await page.locator('.block-split').waitFor({ state: 'visible', timeout: 30_000 });
   await page.locator('.block-split').getByRole('button', { name: 'Progress' }).click({ force: true });
 
-  const introContinue = page.getByRole('button', { name: 'Show game tree' });
-  if (await introContinue.isVisible()) await introContinue.click();
-  const dismiss = page.locator('.branch-strip').getByRole('button', { name: 'Dismiss' });
-  if (await dismiss.isVisible()) await dismiss.click();
+  await dismissUniverseIntroduction(page, !!test.info().project.use.hasTouch);
 
   // Complete one outcome so the universes have observably different boards.
-  await page.locator('.square--push-target').first().press('Enter');
+  // Select an empty legal destination explicitly. DOM order can put an occupied
+  // chain link first on a compact WebKit viewport.
+  const push = page.locator('.square--push-target').filter({ hasNot: page.locator('.piece') }).first();
+  await expect(push).toBeVisible();
+  await push.press('Enter');
+  await expect(page.getByRole('button', { name: 'Follow Up', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Follow Up', exact: true }).click();
 
   const cards = page.locator('button.branch-chip');
@@ -42,10 +44,17 @@ test('game tree switches universes without overlaying sibling boards', async ({ 
   const indicator = page.locator('.universe-current strong');
   const open = page.getByRole('button', { name: 'Game tree' });
   const pitch = page.locator('.pitch__grid');
+  // A phone user must scroll to the launcher before tapping it. Include
+  // every pixel of movement after that tap, including document scrolling.
+  await open.scrollIntoViewIfNeeded();
+  await expect(open).toBeInViewport({ ratio: 0.99 });
+  const scrollY = await page.evaluate(() => window.scrollY);
   const baseline = await pitch.boundingBox();
+  expect(baseline).not.toBeNull();
   await open.click();
   await expect(page.getByRole('dialog', { name: 'Game tree' })).toBeVisible();
   expect(await pitch.boundingBox()).toEqual(baseline);
+  expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
   await expect(cards.nth(1)).toBeVisible();
   await expect(cards.first().locator('.branch-chip__dice')).toBeVisible();
   await expect(current).toHaveCount(1);
@@ -66,6 +75,7 @@ test('game tree switches universes without overlaying sibling boards', async ({ 
     await expect(open).toHaveAttribute('aria-expanded', 'false');
     await expect(indicator).toHaveText('Universe ' + number);
     expect(await pitch.boundingBox()).toEqual(baseline);
+    expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
     await open.click();
     await expect(card).toHaveAttribute('aria-current', 'true');
     await expect(current).toHaveCount(1);

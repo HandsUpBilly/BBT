@@ -43,7 +43,13 @@ export function storyboard(scenario: Scenario, log: readonly ActionLogEntry[]) {
         if (e.pushes?.length) {
           for (const push of e.pushes) {
             const displaced = players.find(p => p.id === push.pieceId);
-            if (displaced) displaced.position = push.to;
+            if (displaced) {
+              if (displaced.hasBall && !onPitch(push.to)) {
+                ball = push.from;
+                displaced.hasBall = false;
+              }
+              displaced.position = push.to;
+            }
           }
         } else if (e.pushTo) receiver.position = e.pushTo;
         for (const p of players) {

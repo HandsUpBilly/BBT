@@ -42,7 +42,15 @@ const BRANCH_TRACK_GAP = 6;
 function TreeOverlay({ children, onClose }: { children: ReactNode; onClose: () => void }) {
   const ref = useModalFocus<HTMLElement>(onClose);
   useEffect(() => {
-    ref.current?.querySelector('[aria-current="true"]')?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
+    // Scroll only the tree. Scrolling every ancestor also moves the phone pitch.
+    const list = ref.current?.querySelector<HTMLElement>('.branch-tree-nav__scroll');
+    const card = list?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (!list || !card) return;
+    const bounds = list.getBoundingClientRect();
+    const item = card.getBoundingClientRect();
+    list.scrollLeft += item.left - bounds.left - (list.clientWidth - item.width) / 2;
+    if (item.top < bounds.top) list.scrollTop += item.top - bounds.top;
+    else if (item.bottom > bounds.bottom) list.scrollTop += item.bottom - bounds.bottom;
   }, [ref]);
   return (
     <div className="modal-backdrop universe-overlay">
