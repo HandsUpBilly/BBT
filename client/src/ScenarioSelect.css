@@ -17,7 +17,7 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 30px;
-  padding: 0 18px;
+  padding: 0 16px;
   background:
     linear-gradient(90deg, rgba(196, 65, 38, 0.05), transparent 24%),
     rgba(10, 12, 11, 0.96);

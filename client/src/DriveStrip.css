@@ -36,10 +36,23 @@
   .drive-gauge span { width: 5em; white-space: normal; text-align: center; }
 }
 @media (max-width: 1024px) and (orientation: landscape) and (max-height: 600px) {
-  .app.app--game:has(.drive-strip) {
-    grid-template-rows: auto auto auto auto minmax(0, 1fr);
-    grid-template-areas: "hud hud" "drive drive" "branches branches" "board status" "board sheet";
+  /* Share the controls column so the pitch keeps its full height. */
+  .app.app--compact.app--game:has(.drive-strip) {
+    grid-template-areas: "hud hud" "branches branches" "board drive" "board sheet";
   }
-  .drive-strip { grid-area: drive; height: 26px; font-size: 11px; }
-  .app.app--compact.app--game:has(.drive-strip) .action-dock { grid-row: 4 / span 2; max-height: calc(100dvh - 100px); }
+  .drive-strip {
+    grid-area: drive;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    height: 48px;
+    padding: 2px 4px;
+    gap: 2px;
+    font-size: 11px;
+  }
+  .drive-action { grid-area: 1 / 2; letter-spacing: 0; justify-self: end; }
+  .drive-lesson { width: fit-content; padding: 3px; letter-spacing: 0; }
+  .drive-track { grid-area: 2 / 1; gap: 2px; }
+  .drive-gauge { grid-area: 2 / 2; justify-self: end; gap: 2px; }
+  .drive-gauge svg { width: 22px; }
+  .app.app--compact.app--game:has(.drive-strip) .action-dock { grid-row: 4; }
 }
