@@ -2,8 +2,6 @@ import { expect, type Page } from '@playwright/test';
 import { boxOf, isTouch, canHover, clippedSquares, hasHorizontalOverflow, signInAsGuest, startScenario } from './helpers';
 import { isolatedSuite } from './isolatedSuite';
 
-const test = isolatedSuite('stadium');
-
 async function openDisplay(page: Page) {
   const touch = await isTouch(page);
   const menu = page.getByRole('button', { name: /Player menu for/ });
@@ -30,7 +28,8 @@ async function toggle(page: Page, name: string) {
   await back(page);
 }
 
-test('Stadium fills a phone screen without pushing login below the fold', async ({ page }) => {
+const loginTest = isolatedSuite('stadium-login');
+loginTest('Stadium fills a phone screen without pushing login below the fold', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const hero = page.locator('[data-stadium] .identity-gate__shell');
   const login = page.getByRole('button', { name: 'Log in', exact: true });
@@ -53,7 +52,8 @@ test('Stadium fills a phone screen without pushing login below the fold', async 
   }
 });
 
-test('Stadium default, saved preference, temporary links and Free Play', async ({ page }) => {
+const preferencesTest = isolatedSuite('stadium-preferences');
+preferencesTest('Stadium default, saved preference, temporary links and Free Play', async ({ page }) => {
   await page.goto('/');
   await signInAsGuest(page, 'Stadium Tester');
   await expect(page.locator('.series-row .formation')).toHaveCount(0);
@@ -89,7 +89,8 @@ test('Stadium default, saved preference, temporary links and Free Play', async (
   await expect(page.locator('.challenge-tile').first()).toBeVisible();
 });
 
-test('returning from rankings keeps Free Play and leaving an empty series needs no warning', async ({ page }) => {
+const rankingsTest = isolatedSuite('stadium-rankings');
+rankingsTest('returning from rankings keeps Free Play and leaving an empty series needs no warning', async ({ page }) => {
   await page.route('**/api/leaderboard/*', route => route.fulfill({ json: [{
     id: 'example', name: 'A long name on a phone', scenarioId: 'scenario-008', probability: 0.84,
     diceCount: 3, moves: [], date: '2026-06-01T12:00:00.000Z',
@@ -123,7 +124,8 @@ test('returning from rankings keeps Free Play and leaving an empty series needs 
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
 });
 
-test('a plotted move survives floodlight and interface changes', async ({ page }) => {
+const moveTest = isolatedSuite('stadium-move');
+moveTest('a plotted move survives floodlight and interface changes', async ({ page }) => {
   await page.goto('/?view=stadium');
   await signInAsGuest(page, 'Pitch Tester');
   await page.getByRole('button', { name: 'Start tutorial' }).click();
@@ -196,8 +198,9 @@ test('a plotted move survives floodlight and interface changes', async ({ page }
   expect((await clippedSquares(page)).count).toBe(0);
 });
 
-test('an old Arena link opens Stadium with flat tokens, zoom and replay', async ({ page }) => {
-  test.setTimeout(120_000);
+const replayTest = isolatedSuite('stadium-replay');
+replayTest('an old Arena link opens Stadium with flat tokens, zoom and replay', async ({ page }) => {
+  replayTest.setTimeout(120_000);
   await page.goto('/?view=arena');
   await signInAsGuest(page, 'Replay Tester');
   await openDisplay(page);
@@ -325,7 +328,8 @@ test('an old Arena link opens Stadium with flat tokens, zoom and replay', async 
   await expect(route).toHaveAttribute('points', points!);
 });
 
-test('the scored universe card keeps its next action aligned, visible and focused', async ({ page }) => {
+const resultTest = isolatedSuite('stadium-result');
+resultTest('the scored universe card keeps its next action aligned, visible and focused', async ({ page }) => {
   await page.goto('/?view=stadium');
   await expect(page.locator('.identity-gate__login')).toBeVisible();
   await expect(page.locator('.view-switch')).toHaveCount(0);
@@ -361,8 +365,9 @@ test('the scored universe card keeps its next action aligned, visible and focuse
   await expect(page.getByRole('dialog', { name: 'Touchdown!' })).toBeVisible();
 });
 
-test('Stadium block preview keeps outcome odds and actions reachable', async ({ page }) => {
-  test.setTimeout(120_000);
+const blockTest = isolatedSuite('stadium-block');
+blockTest('Stadium block preview keeps outcome odds and actions reachable', async ({ page }) => {
+  blockTest.setTimeout(120_000);
   await startScenario(page, /Loose Ball on the Goal Line|Things are getting serious/, 'Preview Tester');
   await expect(page.locator('[data-stadium]')).toBeVisible();
   await page.locator('.square[data-square="7F"]').press('Enter');
@@ -521,8 +526,9 @@ test('Stadium block preview keeps outcome odds and actions reachable', async ({ 
   await expect(intro).toHaveCount(0);
 });
 
-test('compact player stats keep the inspected square under the pointer', async ({ page }) => {
-  test.setTimeout(90_000);
+const statsTest = isolatedSuite('stadium-stats');
+statsTest('compact player stats keep the inspected square under the pointer', async ({ page }) => {
+  statsTest.setTimeout(90_000);
   // Both layouts have room above the pitch minimum. A sheet that grows on
   // inspection would borrow height from the board on either one.
   const mouse = await canHover(page);
@@ -568,7 +574,8 @@ test('compact player stats keep the inspected square under the pointer', async (
   expect(await hasHorizontalOverflow(page)).toBe(false);
 });
 
-test('formation preview matches the card, closes and starts the chosen puzzle', async ({ page }) => {
+const formationTest = isolatedSuite('stadium-formation');
+formationTest('formation preview matches the card, closes and starts the chosen puzzle', async ({ page }) => {
   await page.goto('/');
   await signInAsGuest(page, 'Formation Tester');
   await page.getByRole('tab', { name: 'Free Play' }).click();
