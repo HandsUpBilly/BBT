@@ -2,11 +2,17 @@ import { expect, test, type Page } from '@playwright/test';
 import { boxOf, isTouch, canHover, clippedSquares, hasHorizontalOverflow, signInAsGuest, startScenario } from './helpers';
 
 async function openDisplay(page: Page) {
-  await page.getByRole('button', { name: /Player menu for/ }).click();
+  const touch = await isTouch(page);
+  const menu = page.getByRole('button', { name: /Player menu for/ });
+  if (touch) await menu.tap(); else await menu.click();
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
   await expect(page.getByRole('menuitem', { name: /Switch to/ })).toHaveCount(0);
   await expect(page.getByRole('menuitemcheckbox', { name: /Floodlights|Animations/ })).toHaveCount(0);
-  await page.getByRole('menuitem', { name: 'Settings', exact: true }).click();
-  await expect(page.getByRole('group', { name: 'Interface' })).toBeVisible();
+  const settings = page.getByRole('menuitem', { name: 'Settings', exact: true });
+  if (touch) await settings.tap(); else await settings.click();
+  const display = page.locator('.settings-display');
+  await expect(display.getByRole('heading', { name: 'Display', exact: true })).toBeVisible();
+  await expect(display.getByRole('group', { name: 'Interface' })).toBeVisible();
 }
 
 async function back(page: Page) {
