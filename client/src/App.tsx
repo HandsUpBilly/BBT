@@ -93,7 +93,7 @@ import { RouteReadout } from './RouteReadout';
 import './PlaybookTheme.css';
 import { usePresentation, type Presentation } from './stadium/usePresentation';
 import { StadiumArt } from './stadium/StadiumHome';
-import { Touchline } from './stadium/Touchline';
+import { PitchRibbon, Touchline } from './stadium/Touchline';
 import './stadium/Stadium.css';
 import './stadium/Table.css';
 import './stadium/Match.css';
@@ -2171,6 +2171,9 @@ export default function App() {
             } : undefined}
           />
         </main>
+        {!compact && display.stadium && (
+          <PitchRibbon display={cameraDisplay} following={followPlay} onFollow={() => setFollowPlay(!followPlay)} />
+        )}
         {compact && display.stadium && (
           <div className="stadium-thumbs" role="group" aria-label="Pitch shortcuts">
             <button type="button" onClick={() => { setFollowPlay(false); display.change({ zoom: 1 }); }}>Fit pitch</button>
@@ -2198,7 +2201,7 @@ export default function App() {
             {!compact && universeNavigation}
             {!compact && gameControls}
             {display.stadium && !compact && (
-              <Touchline display={cameraDisplay} following={followPlay} onFollow={() => setFollowPlay(!followPlay)} name={activeScenario?.name} state={state}
+              <Touchline name={activeScenario?.name} state={state}
                 committed={lastCommittedProb} projected={liveProbPct}
                 onReplan={allowReplan ? replan : undefined} />
             )}

@@ -210,8 +210,68 @@
 .pitch--portrait.pitch--reversed .square--endzone-human::before { bottom: auto; top: 0; }
 .pitch--portrait.pitch--reversed .square--endzone-orc::before { top: auto; bottom: 0; }
 
-.stadium-lens { display: flex; gap: 3px; }
-.stadium-lens button, .stadium-replan {
+/* Keep the view controls outside the scrolling camera. The sidebar spans
+   both rows so inspecting a player cannot move the pitch or the ribbon. */
+.app.app--game[data-stadium]:not(.app--compact) .game-area {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--rail);
+  grid-template-rows: minmax(0, 1fr) auto;
+  row-gap: 0;
+}
+.app--game[data-stadium]:not(.app--compact) .desktop-sidebar {
+  grid-column: 2;
+  grid-row: 1 / 3;
+}
+.app--game[data-stadium]:not(.app--compact) .game-area > .pitch-wrapper {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.stadium-lens {
+  position: relative;
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: linear-gradient(#142d28, #0b1c19);
+  border: 1px solid #415955;
+  border-top: 0;
+  border-radius: 0 0 7px 7px;
+}
+.stadium-lens button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 54px;
+  min-height: 34px;
+  padding: 3px 13px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: #dbe7dc;
+  font: 600 .95rem/1 var(--font-display);
+  cursor: pointer;
+}
+.stadium-lens svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.stadium-lens button:hover { background: #23473f; }
+.stadium-lens button[aria-pressed=true] {
+  background: #284d43;
+  color: #baffe9;
+  border-color: #6db69e;
+}
+.stadium-lens button:focus-visible { outline: 2px solid #ffcb77; outline-offset: 1px; }
+.stadium-replan {
   flex: 1;
   min-height: 38px;
   border-radius: var(--radius-button);
@@ -221,12 +281,6 @@
   cursor: pointer;
   padding: 4px;
   font: 600 .94rem var(--font-display);
-}
-.stadium-lens button:last-child { flex: 1.85; }
-.stadium-lens button[aria-pressed=true], .stadium-lens button:hover {
-  background: #21443d;
-  color: #beffe7;
-  border-color: #7fbdab;
 }
 .app[data-stadium] .touchline__summary { padding: 12px; }
 .app[data-stadium] .touchline__summary h2 { font-size: 1.28rem; margin-bottom: 10px; }

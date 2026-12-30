@@ -269,8 +269,6 @@
 }
 .app .settings-display .view-switch { align-self: flex-start; max-width: 100%; }
 .app .settings-display .view-switch button { min-height: 44px; min-width: 88px; }
-.app .touchline .stadium-lens { flex-wrap: wrap; }
-.app .touchline .stadium-lens button { min-height: 44px; min-width: 44px; }
 .app[data-stadium] .series-row__body { gap: 9px; flex: 1; }
 .app[data-stadium] :is(.series-row__title, .challenge-tile__name) {
   font: 600 clamp(1.7rem, 2.1vw, 2.3rem)/1 var(--font-display);
