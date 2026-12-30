@@ -35,24 +35,30 @@
   .drive-strip { font-size: 10px; }
   .drive-gauge span { width: 5em; white-space: normal; text-align: center; }
 }
-@media (max-width: 1024px) and (orientation: landscape) and (max-height: 600px) {
-  /* Share the controls column so the pitch keeps its full height. */
-  .app.app--compact.app--game:has(.drive-strip) {
-    grid-template-areas: "hud hud" "branches branches" "board drive" "board sheet";
-  }
-  .drive-strip {
-    grid-area: drive;
+/* Landscape phones have room next to the toolbar buttons. Keep the full
+   height for the pitch and the action menu alongside it. */
+.hud > .drive-strip {
+  flex: 1 1 0;
+  gap: 6px;
+  font-size: 12px;
+  border-radius: 4px;
+}
+@media (max-width: 680px) {
+  .hud > .drive-strip {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    height: 48px;
-    padding: 2px 4px;
+    height: 44px;
+    padding: 0 4px;
     gap: 2px;
     font-size: 11px;
   }
-  .drive-action { grid-area: 1 / 2; letter-spacing: 0; justify-self: end; }
-  .drive-lesson { width: fit-content; padding: 3px; letter-spacing: 0; }
-  .drive-track { grid-area: 2 / 1; gap: 2px; }
-  .drive-gauge { grid-area: 2 / 2; justify-self: end; gap: 2px; }
-  .drive-gauge svg { width: 22px; }
-  .app.app--compact.app--game:has(.drive-strip) .action-dock { grid-row: 4; }
+  .hud .drive-action { grid-area: 1 / 2; letter-spacing: 0; justify-self: end; }
+  .hud .drive-lesson { width: fit-content; padding: 3px; letter-spacing: 0; }
+  .hud .drive-track { grid-area: 2 / 1; gap: 2px; }
+  .hud .drive-gauge { grid-area: 2 / 2; justify-self: end; gap: 2px; }
+  .hud .drive-gauge svg { width: 22px; }
+}
+@media (max-width: 510px) {
+  .app--compact.app--game .hud:has(.drive-strip) { flex-wrap: wrap; }
+  .hud > .drive-strip { flex-basis: 100%; }
 }

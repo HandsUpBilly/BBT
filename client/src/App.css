@@ -1144,3 +1144,14 @@ body,
   }
 
 }
+
+@media (orientation: landscape) and (max-height: 335px) {
+  .app.app--compact.app--game {
+    padding-block: max(1px, env(safe-area-inset-top)) max(1px, env(safe-area-inset-bottom));
+    padding-inline: max(1px, env(safe-area-inset-left)) max(1px, env(safe-area-inset-right));
+    gap: 1px;
+  }
+  .app.app--compact.app--game:not([data-stadium]) .pitch-wrapper {
+    padding: 0;
+  }
+}

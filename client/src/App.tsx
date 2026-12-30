@@ -1951,6 +1951,11 @@ export default function App() {
         }}
       />
   );
+  const driveInHeader = compact && !portraitViewport;
+  const driveStrip = (
+    <DriveStrip state={state} transfer={activeTransfer} motion={display.motion}
+      tutorial={!!seriesRun && isTutorialSeries} />
+  );
   const cameraDisplay = {
     ...display,
     change: (patch: Parameters<Presentation['change']>[0]) => {
@@ -2077,10 +2082,10 @@ export default function App() {
           scenario: activeScenario, run: branchedBoards.run, branches: branchedBoards.strip,
         } : undefined} />
 
+        {driveInHeader && driveStrip}
       </header>
 
-      <DriveStrip state={state} transfer={activeTransfer} motion={display.motion}
-        tutorial={!!seriesRun && isTutorialSeries} />
+      {!driveInHeader && driveStrip}
       {compact && universeNavigation}
 
       <div className="game-area">
