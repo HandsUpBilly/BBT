@@ -165,7 +165,7 @@
 .growth [role="group"] { display: flex; gap: 3px; padding: 3px; background: #081414; border-radius: 8px; }
 .growth button {
   min-height: 44px; border: 0; background: transparent; color: #d3e5dd;
-  font: 600 .94rem var(--font-display); cursor: pointer; border-radius: 5px;
+  font: 600 .94rem var(--font-display); cursor: pointer; border-radius: var(--radius-button);
   padding: 6px clamp(8px, 2cqw, 18px);
 }
 .growth button[aria-pressed="true"] { background: var(--gold); color: #221708; }
