@@ -219,20 +219,15 @@ test('an old Arena link opens Stadium with flat tokens, zoom and replay', async 
   expect((await clippedSquares(page)).count).toBe(0);
   const compact = await page.getByRole('button', { name: 'Game tools' }).isVisible();
   async function lens(desktop: string, mobile = desktop) {
-    if (compact && await fitPitch.isVisible()) {
+    if (compact) {
       const shortcuts = page.getByRole('group', { name: 'Pitch shortcuts' });
-      const key = desktop === '2×' ? 'Zoom 2×' : mobile;
-      await shortcuts.getByRole('button', { name: key, exact: true }).tap();
-      const tools = page.getByRole('button', { name: 'Game tools' });
-      await tools.tap();
-      await expect(page.getByRole('menuitem', { name: /Fit pitch|Zoom in|Swap ends/ })).toHaveCount(0);
-      await tools.tap();
-      await expect(tools).toHaveAttribute('aria-expanded', 'false');
-    } else if (compact) {
+      await expect(fitPitch).toBeVisible();
+      await shortcuts.getByRole('button', { name: mobile, exact: true }).tap();
       const tools = page.getByRole('button', { name: 'Game tools' });
       await tools.tap();
       await expect(tools).toHaveAttribute('aria-expanded', 'true');
-      await page.getByRole('menuitem', { name: mobile, exact: true }).tap();
+      await expect(page.getByRole('menuitem', { name: /Fit pitch|Zoom|Follow|Swap ends/ })).toHaveCount(0);
+      await tools.tap();
       await expect(tools).toHaveAttribute('aria-expanded', 'false');
     } else {
       await page.getByRole('button', { name: desktop, exact: true }).click();
@@ -256,7 +251,7 @@ test('an old Arena link opens Stadium with flat tokens, zoom and replay', async 
   await lens('Swap ends');
   await expect(page.locator('.square').last()).toHaveAttribute('data-square', start!);
   await expect(waypoint).toHaveClass(/square--path/);
-  await lens('2×', 'Zoom in 2×');
+  await lens('2×', 'Zoom 2×');
   await expect.poll(async () => (await boxOf(carrier)).width).toBeGreaterThan(firstWidth * 1.6);
   await expect(carrier).toBeInViewport();
   await lens('Fit', 'Fit pitch');

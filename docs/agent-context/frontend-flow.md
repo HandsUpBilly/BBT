@@ -38,8 +38,8 @@ the saved board size until the next size change or reload. Reversal changes
 the display order of both axes and the direction of trajectory artwork.
 Keyboard and pointer handlers still receive canonical state coordinates.
 Clear route uses the normal movement rewind with targeting and resolved
-blocks excluded. On phones the shortcuts sit below the portrait pitch.
-The action dock groups committed, next-action and projected odds. The main HUD shows the committed chance outside previews. Compact landscape keeps camera controls in Game tools.
+blocks excluded. Compact Stadium shows pitch shortcuts in both orientations.
+The action dock groups committed, next-action and projected odds. The main HUD shows the committed chance outside previews.
 
 Stadium replays open on Routes. Frame 1 shows the starting formation
 with the entire play drawn. Subsequent frames mark the current action

@@ -1977,8 +1977,9 @@ export default function App() {
             onToggle={() => setMobileInfoOpen(value => !value)}
           />
         )}
-        {compact && showCoach && !state.selectedPieceId && !pieceMenu && <small>
-          {activeScenario && tutorialLessonFor(activeScenario.id)?.title} · {puzzleObjectiveText(state.objective)}{' '}{seriesCounter}
+        {showCoach && !state.selectedPieceId && !pieceMenu && <small>
+          {activeScenario && tutorialLessonFor(activeScenario.id)?.title}
+          {compact && <> · {puzzleObjectiveText(state.objective)}{' '}{seriesCounter}</>}
         </small>}
         {showCoach ? <CoachingPanel
           handoffLesson={activeScenario?.id === 'scenario-002'} state={state} choosingAction={!!pieceMenu} previewReady={!!finishedPreview} routeArmed={!!activeArmedMove}
@@ -2047,7 +2048,6 @@ export default function App() {
 
         {compact ? (
           <GameToolsMenu
-            display={portraitViewport ? undefined : cameraDisplay}
             onTutorialGuide={
               tutorialGuidanceAvailable
                 ? showCurrentTutorialGuidance
@@ -2161,9 +2161,9 @@ export default function App() {
             } : undefined}
           />
         </main>
-        {compact && portraitViewport && display.stadium && (
+        {compact && display.stadium && (
           <div className="stadium-thumbs" role="group" aria-label="Pitch shortcuts">
-            <button type="button" aria-pressed={!followPlay && display.zoom === 1} onClick={() => { setFollowPlay(false); display.change({ zoom: 1 }); }}>Fit pitch</button>
+            <button type="button" aria-pressed={!followPlay && (display.zoom ?? 1) === 1} onClick={() => { setFollowPlay(false); display.change({ zoom: 1 }); }}>Fit pitch</button>
             <button type="button" aria-pressed={!followPlay && display.zoom === 2} onClick={() => { setFollowPlay(false); display.change({ zoom: 2 }); }}>Zoom 2×</button>
             <button type="button" aria-pressed={followPlay}
               onClick={() => {
