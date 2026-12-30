@@ -46,7 +46,7 @@
   white-space: normal;
   font: 600 .99rem/1.15 var(--font-display);
   letter-spacing: .045em;
-  border-radius: 5px;
+  border-radius: var(--radius-button);
 }
 .app[data-stadium] :is(.modal__roll-btn,.piece-menu__confirm,.report-problem-modal__submit):not(:disabled) {
   color: #121c18;
@@ -257,7 +257,7 @@
   color: #ffce82;
   font: 600 1.06rem var(--font-display);
   border: 1px solid #806948;
-  border-radius: 5px;
+  border-radius: var(--radius-button);
   background: #1b2924;
 }
 .app[data-stadium] .identity-login__guest:hover { background: #2a3e32; }
@@ -470,12 +470,12 @@
 .app[data-stadium] .pitch-split-point__choice--current { border-color: var(--color-accent); background: #39321f; }
 .app[data-stadium] .pitch-split-point__choice-label strong { font-size: .85rem; }
 .app[data-stadium] .pitch-split-point__choice-label small { font-size: .73rem; color: #c1d2c7; }
-.app[data-stadium] .pitch-split-point__close { min-width: 34px; min-height: 34px; border-radius: 4px; background: #ffffff09; }
+.app[data-stadium] .pitch-split-point__close { min-width: 34px; min-height: 34px; border-radius: var(--radius-button); background: #ffffff09; }
 .app[data-stadium] .user-menu__dropdown { max-height: calc(100dvh - 88px); overflow-y: auto; }
 .app[data-stadium] :is(.user-menu__item,.game-tools-menu__dropdown button) {
   flex-shrink: 0;
   min-height: 42px;
-  border-radius: 5px;
+  border-radius: var(--radius-button);
 }
 .app[data-stadium] .user-menu__item[aria-checked="true"] { background: #ffcc770e; }
 .app[data-stadium] :is(.tutorial-context-caption,.tutorial-objective-card) { border-left: 3px solid var(--color-accent); }

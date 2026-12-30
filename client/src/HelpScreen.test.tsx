@@ -27,8 +27,8 @@ describe('HelpScreen', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Parallel Universes' }));
 
     expect(screen.getByRole('heading', { name: 'Parallel Universes' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Branch strips' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Lockstep' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Game tree' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Linked moves' })).toBeTruthy();
     expect(screen.getByRole('img', { name: /splitting one root play/i })).toBeTruthy();
     expect(screen.getByRole('img', { name: /three universe cards/i })).toBeTruthy();
     expect(screen.getByRole('img', { name: /same safe movement copied/i })).toBeTruthy();

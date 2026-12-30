@@ -17,26 +17,19 @@ describe('RunOutcomeDialog', () => {
     expect(onExit).toHaveBeenCalledOnce();
   });
 
-  it('explains a scored branch and continues to unfinished universes', () => {
-    const onContinue = vi.fn();
-    render(
-      <RunOutcomeDialog
-        variant="unfinished-branches"
-        remainingBranches={2}
-        onContinue={onContinue}
-      />,
-    );
-
-    expect(screen.getByRole('dialog', { name: 'Objective reached, but the run is not finished' })).toBeTruthy();
-    expect(screen.getByText(/2 universes remain unresolved/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Continue Remaining Branches' }));
-    expect(onContinue).toHaveBeenCalledOnce();
+  it('does not dismiss a stalled branch until it is given up explicitly', () => {
+    const onConcede = vi.fn();
+    render(<RunOutcomeDialog variant="failed-branch" remainingBranches={2} onConcede={onConcede} />);
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(onConcede).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Give Up This Universe' }));
+    expect(onConcede).toHaveBeenCalledOnce();
   });
 });
 
 describe('Stadium run results', () => {
   it('shows the real destination, last block face and a single focused action', () => {
-    const onContinue = vi.fn();
+    const onConcede = vi.fn();
     const next = {
       number: '1.2', label: 'Pushed',
       outcomes: [
@@ -44,17 +37,17 @@ describe('Stadium run results', () => {
         { faces: ['push' as const], favor: 'attacker' as const, label: 'Pushed', blockLabel: 'Second' },
       ],
     };
-    render(<RunOutcomeDialog variant="unfinished-branches" remainingBranches={1}
-      stadium={{ current: '1.1', next }} onContinue={onContinue} />);
-    const dialog = screen.getByRole('dialog', { name: 'Universe 1.1 scored' });
+    render(<RunOutcomeDialog variant="failed-branch" remainingBranches={1}
+      stadium={{ current: '1.1', next }} onConcede={onConcede} />);
+    const dialog = screen.getByRole('dialog', { name: 'Universe 1.1 stalled' });
     expect(screen.getByText(/One universe left/)).toBeTruthy();
     expect(screen.getByText('Pushed')).toBeTruthy();
     expect(dialog.querySelectorAll('.block-die-icon__art')).toHaveLength(1);
     expect(dialog.querySelector('.block-dice-graphic')?.getAttribute('data-favor')).toBe('attacker');
-    const action = screen.getByRole('button', { name: 'Play universe 1.2' });
+    const action = screen.getByRole('button', { name: 'Give up this universe' });
     expect(document.activeElement).toBe(action);
     fireEvent.click(action);
-    expect(onContinue).toHaveBeenCalledOnce();
+    expect(onConcede).toHaveBeenCalledOnce();
   });
 
   it('distinguishes the last stalled universe from a failed drive', () => {

@@ -63,7 +63,7 @@
   color: var(--color-text-strong);
   background: var(--color-surface-3);
   border: 1px solid var(--color-border);
-  border-radius: 5px;
+  border-radius: var(--radius-button);
   cursor: pointer;
 }
 
@@ -106,7 +106,7 @@
   color: var(--color-text-muted);
   background: var(--color-surface-2);
   border: 1px solid var(--color-border);
-  border-radius: 999px;
+  border-radius: var(--radius-button);
   cursor: pointer;
 }
 
@@ -284,8 +284,8 @@
   grid-template-columns: 90px minmax(0, 1fr);
   grid-template-areas:
     'dice weight'
-    'status status';
-  gap: 0 8px;
+    'number status';
+  gap: 2px 4px;
   flex: 0 0 auto;
   min-width: 190px;
   padding: 6px 10px;
@@ -293,7 +293,7 @@
   color: var(--color-text);
   background: var(--color-surface-2);
   border: 1px solid var(--color-border);
-  border-radius: 6px 0 0 6px;
+  border-radius: var(--radius-button) 0 0 var(--radius-button);
 }
 
 .branch-strip-state__actions > .branch-chip {
@@ -324,7 +324,9 @@ button.branch-chip:hover { background: var(--color-surface-hover); }
   height: 28px !important;
 }
 
-.branch-chip__number { display: none; }
+.branch-chip__number { grid-area: number; color: var(--color-text-strong); font-weight: 700; overflow-wrap: anywhere; }
+.branch-chip--linked .branch-chip__status { color: #92cafa; }
+.branch-chip--viewed { outline: 2px solid #f0bd69; outline-offset: -2px; }
 
 .branch-chip__weight {
   grid-area: weight;
@@ -363,7 +365,7 @@ button.branch-chip:hover { background: var(--color-surface-hover); }
   background: var(--color-surface-2);
   border: 1px solid var(--color-border);
   border-left: none;
-  border-radius: 0 6px 6px 0;
+  border-radius: 0 var(--radius-button) var(--radius-button) 0;
   cursor: pointer;
 }
 
@@ -396,12 +398,12 @@ button.branch-chip:hover { background: var(--color-surface-hover); }
   line-height: 1;
 }
 
-.branch-chip__reset:last-child { border-radius: 0 6px 6px 0; }
-.branch-chip__rewind:last-child { border-radius: 0 6px 6px 0; }
+.branch-chip__reset:last-child { border-radius: 0 var(--radius-button) var(--radius-button) 0; }
+.branch-chip__rewind:last-child { border-radius: 0 var(--radius-button) var(--radius-button) 0; }
 .branch-chip__reset:hover { color: var(--color-text-strong); background: var(--color-surface-hover); }
 .branch-chip__rewind:hover { color: var(--color-danger); background: var(--color-surface-hover); }
 .branch-chip__concede:hover { color: var(--color-danger); background: var(--color-surface-hover); }
-.branch-strip-state__actions > .branch-chip:only-child { border-radius: 6px; }
+.branch-strip-state__actions > .branch-chip:only-child { border-radius: var(--radius-button); }
 
 .branch-tree-nav__empty,
 .branch-strip__hint { margin: 0; color: var(--color-text-muted); font-size: 0.75rem; }
@@ -420,4 +422,102 @@ button.branch-chip:hover { background: var(--color-surface-hover); }
   .branch-chip__rewind,
   .branch-chip__concede { min-width: 44px; }
   .branch-strip__hint { display: none; }
+}
+
+.app--game > .branch-strip {
+  padding: 4px 8px;
+  width: 100%;
+  min-width: 0;
+}
+.app .universe-switch {
+  display: grid;
+  grid-template-columns: auto auto auto minmax(0,1fr) auto;
+  gap: 12px;
+  height: 44px;
+}
+.universe-progress b { display: block; font-variant-numeric: tabular-nums; color: #98e6c6; }
+.universe-current strong { color: #ffd189; }
+.app .universe-update {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.app .universe-update button {
+  color: #d1f2ff;
+  border: 1px solid #41615c;
+  background: #162b2b;
+  padding: 3px 8px;
+  line-height: 1.05;
+  min-height: 44px;
+}
+.app .universe-update button[aria-label="Dismiss score update"] {
+  padding-inline: 10px;
+  font-size: 1.35rem;
+}
+.app .universe-next { grid-column: 5; }
+.app .modal.universe-map {
+  align-items: stretch;
+  text-align: left;
+  gap: 10px;
+  width: min(1280px,calc(100vw - 24px));
+  max-width: none;
+  min-width: 0;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: clamp(10px,2vw,22px);
+}
+.universe-map__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.universe-map__heading h2 { font: 700 1.6rem/1 var(--font-display); margin: 0; }
+.universe-map__heading button {
+  min-height: 44px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text-strong);
+  background: var(--color-surface-2);
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.app .universe-map .branch-tree-nav__scroll,
+.app .universe-review .branch-tree-nav__scroll {
+  min-height: min(140px,35vh);
+  max-height: 65dvh;
+  flex: 1 1 auto;
+  overscroll-behavior: contain;
+}
+.universe-map .branch-strip__dead { color: #ffac99; }
+.universe-map .branch-tree-nav__toolbar,
+.universe-review .branch-tree-nav__toolbar { font-size: .9rem; flex-wrap: wrap; }
+.universe-review { display: grid; min-width: 0; gap: 10px; text-align: left; }
+.universe-review .branch-strip__header { display: none; }
+.universe-review .branch-chip { border-radius: var(--radius-button); }
+@media (max-width: 860px) {
+  .app .universe-switch {
+    grid-template-columns: auto minmax(0,1fr) minmax(0,1fr) auto;
+    grid-template-rows: 44px 44px;
+    height: 90px;
+    gap: 2px 5px;
+    font-size: .88rem;
+  }
+  .app .universe-switch div span { font-size: .76rem; line-height: 1.05; }
+  .app .universe-switch button { padding-inline: 6px; }
+  .app .universe-update { grid-row: 2; grid-column: 1/-1; }
+  .app .universe-next { grid-column: 4; }
+  .app .universe-current span, .app .universe-progress span { display: block; }
+}
+@media (max-width: 420px) {
+  .app .universe-switch { font-size: .81rem; gap: 2px 3px; }
+  .app .universe-switch div span { font-size: .69rem; }
+}
+
+.app .universe-progress { font-variant-numeric: tabular-nums; }
+.app .universe-update button { max-height: 44px; }
+.app .universe-update button[aria-label] { min-width: 44px; }
+.app .universe-map .branch-strip__alert { white-space: normal; }
+@media (min-width: 861px) {
+  .app .universe-current, .app .universe-progress { min-width: 130px; }
 }

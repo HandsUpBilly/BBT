@@ -132,7 +132,11 @@ export function PuzzleEditor({ onBack, onPlay, onReport, previewScenario, idToke
   const [showContentExport, setShowContentExport] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [syncConfigured, setSyncConfigured] = useState(false);
-  const [historyEntries, setHistoryEntries] = useState<ContentHistoryEntry[] | null>(null);
+  const [history, setHistory] = useState<{
+    id: string; revision: number; entries: ContentHistoryEntry[];
+  } | null>(null);
+  const draftRevision = originalId ? revisions[`scenarios/${originalId}`] ?? 0 : 0;
+  const [restoring, setRestoring] = useState(false);
   const [historyBusy, setHistoryBusy] = useState(false);
   const [puzzleQuery, setPuzzleQuery] = useState('');
   const [puzzleFilter, setPuzzleFilter] = useState<'all' | 'enabled' | 'disabled' | 'series'>('all');
@@ -145,7 +149,7 @@ export function PuzzleEditor({ onBack, onPlay, onReport, previewScenario, idToke
 
   const currentSyncConflict = originalId ? syncConflicts.scenarios[originalId] : undefined;
   const pendingSync = dirtyContent.scenarios.length + dirtyContent.series.length;
-  const load = useCallback(async () => {
+  const load = useCallback(async (restoredId?: string) => {
     try {
       const data = await fetchEditorData(idToken);
       setScenarios(data.scenarios);
@@ -157,14 +161,16 @@ export function PuzzleEditor({ onBack, onPlay, onReport, previewScenario, idToke
       setSyncConflicts(data.conflicts ?? { scenarios: {}, series: {} });
       setDirtyContent(data.dirty ?? { scenarios: [], series: [] });
       setSyncConfigured(data.syncConfigured === true);
-      const first = previewScenario ?? data.scenarios[0] ?? emptyScenario([]);
+      setHistory(null);
+      const first = data.scenarios.find(item => item.id === restoredId)
+        ?? (restoredId ? null : previewScenario) ?? data.scenarios[0] ?? emptyScenario([]);
       const clone = cloneScenario(first);
       setDraft(clone);
       setSavedDraft(data.scenarios.some(scenario => scenario.id === first.id) ? cloneScenario(first) : null);
       setOriginalId(data.scenarios.some(scenario => scenario.id === first.id) ? first.id : undefined);
       setSelectedPieceId(null);
       const count = Object.values(data.conflicts ?? {}).reduce((sum, group) => sum + Object.values(group).filter(paths => paths.length > 0).length, 0);
-      setStatus(count ? `Loaded with ${count} GitHub/editor content conflicts. Review before overwriting.` : 'Loaded editor data.');
+      setStatus(restoredId ? `Reloaded the draft after restoring ${restoredId}.` : count ? `Loaded with ${count} GitHub/editor content conflicts. Review before overwriting.` : 'Loaded editor data.');
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Failed to load editor data.');
     }
@@ -173,31 +179,34 @@ export function PuzzleEditor({ onBack, onPlay, onReport, previewScenario, idToke
   const requestGithubSync = () => setShowContentExport(true);
 
   const openHistory = useCallback(async () => {
-    if (!originalId) return;
+    if (!supportsPublish || !originalId) return;
     setHistoryBusy(true);
     try {
       const data = await fetchContentHistory('scenarios', originalId, idToken);
-      setHistoryEntries(data.changes.slice().reverse());
+      if (data.revision !== draftRevision) {
+        setHistory(null);
+        setStatus('This puzzle changed. Reload it before viewing history.');
+        return;
+      }
+      setHistory({ id: originalId, revision: data.revision, entries: data.changes.slice().reverse() });
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Could not read history.');
     } finally {
       setHistoryBusy(false);
     }
-  }, [originalId, idToken]);
+  }, [originalId, draftRevision, supportsPublish, idToken]);
 
   const restoreHistory = async (targetRevision: number) => {
-    if (!originalId) return;
-    setHistoryBusy(true);
+    if (!originalId || history?.id !== originalId || history.revision !== draftRevision) return;
+    setRestoring(true);
     try {
-      await restoreContentHistory('scenarios', originalId, targetRevision,
-        revisions[`scenarios/${originalId}`] ?? 0, idToken);
-      setHistoryEntries(null);
-      await load();
-      setStatus(`Restored saved revision ${targetRevision} of ${originalId}.`);
+      await restoreContentHistory('scenarios', originalId, targetRevision, draftRevision, idToken);
+      setHistory(null);
+      await load(originalId);
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Could not restore revision.');
     } finally {
-      setHistoryBusy(false);
+      setRestoring(false);
     }
   };
 
@@ -593,7 +602,7 @@ export function PuzzleEditor({ onBack, onPlay, onReport, previewScenario, idToke
   }
 
   return (
-    <div className="editor">
+    <div className="editor" aria-busy={restoring} inert={restoring}>
       <nav className="editor__sections" role="tablist" aria-label="Puzzle Creator sections">
         <button
           className={`editor__section-tab${adminSection === 'editor' ? ' editor__section-tab--active' : ''}`}
@@ -642,9 +651,12 @@ export function PuzzleEditor({ onBack, onPlay, onReport, previewScenario, idToke
           <header className="editor__header">
             <div className="editor__heading"><span className="editor__kicker">Campaign workshop</span><h1 className="editor__title">Series Creator</h1><p className="editor__subtitle">Create a series, set its identity and list position, then arrange its puzzle steps.</p></div>
             <div className="editor__header-actions">
-              <button className="btn btn--secondary" onClick={requestGithubSync} disabled={!syncConfigured} title={syncConfigured ? 'Open a reviewable GitHub PR' : 'GitHub content sync token is not configured'}>
-                Review Live Changes in GitHub
-              </button>
+              {supportsPublish && (
+                <button className="btn btn--secondary" onClick={requestGithubSync} disabled={!syncConfigured}
+                  title={syncConfigured ? 'Open a reviewable GitHub PR' : 'GitHub content sync token is not configured'}>
+                  Review Live Changes in GitHub
+                </button>
+              )}
               <button className="btn btn--secondary" onClick={onBack}>Back</button>
             </div>
           </header>
@@ -659,34 +671,13 @@ export function PuzzleEditor({ onBack, onPlay, onReport, previewScenario, idToke
             }}
             onDraftSaved={id => setPendingPublish(current => ({ ...current, series: [...new Set([...current.series, id])] }))}
             onChange={setSeries} onStatus={setStatus} />
-          {currentSyncConflict?.length ? (
-        <div className="editor__status" role="alert">
-          GitHub and live edits conflict on: {currentSyncConflict.join(', ')}. The live version is preserved; review before saving.
-        </div>
-      ) : null}
-      {historyEntries !== null ? (
-        <section className="editor__status" role="dialog" aria-modal="false" aria-label="Puzzle revision history">
-          <div><strong>Saved puzzle revisions</strong> (latest first)</div>
-          {historyEntries.length === 0 ? <p>No saved revisions yet.</p> : null}
-          {historyEntries.map(entry => (
-            <div key={entry.revision} className="editor__history-row">
-              <span>Revision {entry.revision}, {new Date(entry.at).toLocaleString()}, {entry.actor}</span>
-              <button className="btn btn--secondary" disabled={historyBusy}
-                onClick={() => setConfirm({
-                  title: `Restore revision ${entry.revision}?`,
-                  message: 'This creates another saved version. Your current puzzle will remain in history.',
-                  confirmLabel: 'Restore', run: () => { void restoreHistory(entry.revision); },
-                })}>Restore</button>
+          {supportsPublish && (
+            <div className="editor__status" aria-label="GitHub content sync status">
+              {!syncConfigured ? 'GitHub PR export needs GITHUB_CONTENT_SYNC_TOKEN in Netlify. ' : ''}
+              {pendingSync > 0 ? `${pendingSync} live-edited item(s) pending GitHub review.` : 'Content matches the deployed GitHub baseline.'}
             </div>
-          ))}
-          <button className="btn btn--secondary" onClick={() => setHistoryEntries(null)}>Close History</button>
-        </section>
-      ) : null}
-<div className="editor__status" aria-label="GitHub content sync status">
-        {!syncConfigured ? 'GitHub PR export needs GITHUB_CONTENT_SYNC_TOKEN in Netlify. ' : ''}
-        {pendingSync > 0 ? `${pendingSync} live-edited item(s) pending GitHub review.` : 'Content matches the deployed GitHub baseline.'}
-      </div>
-            <div className="editor__status" role="status">{status}</div>
+          )}
+          <div className="editor__status" role="status">{status}</div>
         </>
       ) : (
         <>
@@ -695,7 +686,8 @@ export function PuzzleEditor({ onBack, onPlay, onReport, previewScenario, idToke
           <span className="editor__kicker">Scenario workshop</span>
           <h1 className="editor__title">Puzzle Creator</h1>
           <p className="editor__subtitle">
-            Build one-turn puzzles, test every route, then save enabled puzzles for players.
+            {supportsPublish ? 'Save a draft to keep your work. Publish it when players should see the changes.'
+              : 'Build one-turn puzzles and test every route before saving.'}
           </p>
         </div>
         <div className="editor__draft-state" aria-live="polite">
@@ -706,12 +698,17 @@ export function PuzzleEditor({ onBack, onPlay, onReport, previewScenario, idToke
           </span>
         </div>
         <div className="editor__header-actions">
-          <button className="btn btn--secondary" onClick={() => { void openHistory(); }} disabled={historyBusy || !originalId}>
-            View History
-          </button>
-          <button className="btn btn--secondary" onClick={requestGithubSync} disabled={saving || !syncConfigured} title={syncConfigured ? 'Open a reviewable GitHub PR' : 'GitHub content sync token is not configured'}>
-            Review Live Changes in GitHub
-          </button>
+          {supportsPublish && (
+            <button className="btn btn--secondary" onClick={() => { void openHistory(); }} disabled={historyBusy || !originalId}>
+              View History
+            </button>
+          )}
+          {supportsPublish && (
+            <button className="btn btn--secondary" onClick={requestGithubSync} disabled={saving || !syncConfigured}
+              title={syncConfigured ? 'Open a reviewable GitHub PR' : 'GitHub content sync token is not configured'}>
+              Review Live Changes in GitHub
+            </button>
+          )}
           <button className="btn btn--secondary" onClick={() => guardUnsaved(onBack, 'Leaving the editor')}>Back</button>
           <button className="btn btn--secondary" onClick={() => onPlay(effectiveDraft)} disabled={validationErrors.length > 0}>
             Play Draft
@@ -736,6 +733,31 @@ export function PuzzleEditor({ onBack, onPlay, onReport, previewScenario, idToke
         <span>{draft.id}</span>
         <p>{status}</p>
       </div>
+
+      {currentSyncConflict?.length ? (
+        <div className="editor__status" role="alert">
+          GitHub and live edits conflict on: {currentSyncConflict.join(', ')}. The live version is preserved; review before saving.
+        </div>
+      ) : null}
+      {supportsPublish && history && history.id === originalId && history.revision === draftRevision ? (
+        <section className="editor__status" role="dialog" aria-modal="false" aria-label="Puzzle revision history">
+          <div><strong>Saved puzzle revisions</strong> (latest first)</div>
+          {history.entries.length === 0 ? <p>No saved revisions yet.</p> : null}
+          {history.entries.map(entry => (
+            <div key={entry.revision} className="editor__history-row">
+              <span>Revision {entry.revision}, {new Date(entry.at).toLocaleString()}, {entry.actor}</span>
+              <button className="btn btn--secondary" disabled={historyBusy || saving || publishing || hasUnsavedEditorChanges}
+                title={hasUnsavedEditorChanges ? 'Save or discard changes before restoring a revision' : undefined}
+                onClick={() => setConfirm({
+                  title: `Restore revision ${entry.revision}?`,
+                  message: 'This creates another saved version. Your current puzzle will remain in history.',
+                  confirmLabel: 'Restore', run: () => { void restoreHistory(entry.revision); },
+                })}>Restore</button>
+            </div>
+          ))}
+          <button className="btn btn--secondary" onClick={() => setHistory(null)}>Close History</button>
+        </section>
+      ) : null}
 
       <div className="editor__layout">
         <aside className="editor__panel editor__panel--list" aria-label="Puzzle library">
