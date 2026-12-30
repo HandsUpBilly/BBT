@@ -767,7 +767,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .scenario-select__topbar,
+  /* Account and navigation controls stay in place from the first frame. */
   .scenario-select__header,
   .play-switch,
   .play-section {
