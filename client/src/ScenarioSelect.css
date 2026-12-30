@@ -35,7 +35,7 @@
   min-width: 0;
   display: flex;
   align-items: stretch;
-  height: 40px;
+  height: 44px;
 }
 
 .scenario-select__utility-nav button {
@@ -657,32 +657,22 @@
   }
 
   .scenario-select__topbar {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 10px;
-    padding: 10px 12px 0;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 6px;
+    min-height: 60px;
+    padding: 6px;
   }
 
-  .scenario-select__wordmark {
-    width: 88px;
-  }
+  .scenario-select__wordmark { width: 78px; }
 
-  .scenario-select__utility-nav {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    order: 3;
-    width: calc(100% + 24px);
-    height: 42px;
-    margin-left: -12px;
-    overflow: hidden;
-    border-top: 1px solid #343733;
-  }
+  .scenario-select__utility-nav { height: 44px; justify-content: center; }
 
   .scenario-select__utility-nav button {
-    flex: 1 1 0;
     min-width: 0;
-    padding: 0 4px;
-    font-size: 0.58rem;
-    white-space: nowrap;
+    padding-inline: 5px;
+    font-size: .78rem;
+    line-height: 1.1;
+    letter-spacing: .04em;
   }
 
   .scenario-select__controls {

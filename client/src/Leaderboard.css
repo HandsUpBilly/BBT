@@ -10,6 +10,7 @@
   cursor: pointer;
   overflow-wrap: anywhere;
 }
+.lb-table__arrow { margin-left: .45em; color: var(--color-accent); font-size: 1.15em; }
 .lb-table__open:is(:hover, :focus-visible) { text-decoration: underline; }
 
 .leaderboard {
@@ -60,6 +61,7 @@
 .lb-reload-btn:disabled { color: var(--color-text-disabled); border-color: #292c29; cursor: not-allowed; }
 
 .leaderboard__title {
+  overflow-wrap: anywhere;
   font-size: 1.4rem;
   font-weight: 700;
   color: var(--color-text-strong);
@@ -145,3 +147,43 @@
 .lb-table__prob { font-weight: 700; color: var(--color-success); }
 .lb-table__dice { color: var(--color-text-muted); }
 .lb-table__date { color: var(--color-text-muted); font-size: 0.78rem; }
+
+@media (max-width: 768px) {
+  .app.app--archive .lb-table { display: block; overflow: visible; }
+  .app.app--archive .lb-table thead {
+    position: absolute;
+    width: 1px;
+    min-width: 0;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .app.app--archive .lb-table tbody { display: grid; min-width: 0; gap: 6px; }
+  .app.app--archive .lb-table tbody tr {
+    display: grid;
+    grid-template-columns: 28px 30px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 3px 7px;
+    padding: 10px 7px;
+    border-radius: 6px;
+    background: var(--color-surface-1);
+    border: 1px solid var(--color-border);
+  }
+  .app.app--archive .lb-table tbody .lb-table__row--highlight { border-color: var(--color-accent); }
+  .app.app--archive .lb-table tbody tr td {
+    padding: 0;
+    width: auto;
+    border: none;
+    box-shadow: none;
+    background: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .app.app--archive .lb-table__rank { grid-area: 1 / 1 / 3; }
+  .app.app--archive .lb-table__avatar-cell { grid-area: 1 / 2 / 3; }
+  .app.app--archive .lb-table__name { grid-area: 1 / 3; }
+  .app.app--archive .lb-table__prob { grid-area: 1 / 4; font-size: 1.08rem; text-align: right; }
+  .app.app--archive .lb-table__dice { grid-area: 2 / 4; text-align: right; font-size: .78rem; }
+  .app.app--archive .lb-table__dice::before { content: 'Rolls '; }
+  .app.app--archive .lb-table__date { grid-area: 2 / 3; text-align: left; }
+}

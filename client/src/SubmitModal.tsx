@@ -88,6 +88,7 @@ export function SubmitModal({ replay, scenario, actionLog, orientation, onSubmit
 
           {seriesMode ? (
             <footer className="submit-modal__footer submit-modal__footer--actions-only">
+              {signedInName && <p className="submit-modal__prompt">Submit to public rankings as <strong>{signedInName}</strong></p>}
               <div className="submit-modal__actions">
                 {onReviewBoard && (
                   <button className="modal__continue-btn" disabled={submitting} onClick={onReviewBoard}>

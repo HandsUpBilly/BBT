@@ -35,14 +35,20 @@ function renderScreen(overrides: Partial<ComponentProps<typeof SettingsScreen>> 
   return props;
 }
 
+function renderProfile(overrides: Partial<ComponentProps<typeof SettingsScreen>> = {}) {
+  const props = renderScreen(overrides);
+  fireEvent.click(screen.getByRole('button', { name: 'Profile' }));
+  return props;
+}
+
 describe('display name', () => {
   it('disables Save until the name actually changes', () => {
-    renderScreen();
+    renderProfile();
     expect((screen.getByRole('button', { name: 'Save name' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('renames a signed-in player immediately, with no confirmation', () => {
-    const props = renderScreen({ isGuest: false });
+    const props = renderProfile({ isGuest: false });
     fireEvent.change(screen.getByLabelText('Display name'), { target: { value: 'New Name' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save name' }));
 
@@ -51,7 +57,7 @@ describe('display name', () => {
   });
 
   it('warns a guest that renaming strands their personal best, and waits for confirmation', () => {
-    const props = renderScreen({ isGuest: true, identityName: 'Old Name' });
+    const props = renderProfile({ isGuest: true, identityName: 'Old Name' });
     fireEvent.change(screen.getByLabelText('Display name'), { target: { value: 'New Name' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save name' }));
 
@@ -63,7 +69,7 @@ describe('display name', () => {
   });
 
   it('lets the guest back out of a rename without calling onRename', () => {
-    const props = renderScreen({ isGuest: true, identityName: 'Old Name' });
+    const props = renderProfile({ isGuest: true, identityName: 'Old Name' });
     fireEvent.change(screen.getByLabelText('Display name'), { target: { value: 'New Name' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save name' }));
     fireEvent.click(screen.getByRole('button', { name: 'Keep Current Name' }));
@@ -74,19 +80,19 @@ describe('display name', () => {
 
 describe('avatar', () => {
   it('is unavailable for guests', () => {
-    renderScreen({ isGuest: true });
-    expect(screen.getByText(/Sign in with Google to set an avatar/)).toBeTruthy();
+    renderProfile({ isGuest: true });
+    expect(screen.getByText(/Sign in to add an avatar and country/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Upload photo' })).toBeNull();
   });
 
   it('offers upload for a signed-in player with no avatar yet', () => {
-    renderScreen({ isGuest: false, avatar: undefined });
+    renderProfile({ isGuest: false, avatar: undefined });
     expect(screen.getByRole('button', { name: 'Upload photo' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull();
   });
 
   it('offers removal once a public avatar is set', async () => {
-    const props = renderScreen({ isGuest: false, avatar: 'data:image/webp;base64,AAAA' });
+    const props = renderProfile({ isGuest: false, avatar: 'data:image/webp;base64,AAAA' });
     expect(screen.getByRole('button', { name: 'Upload photo' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
@@ -94,13 +100,13 @@ describe('avatar', () => {
   });
 
   it('offers the verified Google photo when one is available', async () => {
-    const props = renderScreen({ googleAvatarAvailable: true });
+    const props = renderProfile({ googleAvatarAvailable: true });
     fireEvent.click(screen.getByRole('button', { name: 'Use Google photo' }));
     await waitFor(() => expect(props.onUseGoogleAvatar).toHaveBeenCalledOnce());
   });
 
   it('offers to publish an existing local-only avatar', async () => {
-    const props = renderScreen({
+    const props = renderProfile({
       avatar: 'data:image/webp;base64,AAAA', avatarIsLocalOnly: true,
     });
     fireEvent.click(screen.getByRole('button', { name: 'Publish current' }));
@@ -108,7 +114,7 @@ describe('avatar', () => {
   });
 
   it('shows a validation error for an unsupported file type without uploading it', async () => {
-    const props = renderScreen({ isGuest: false });
+    const props = renderProfile({ isGuest: false });
     const input = document.querySelector('input[type="file"]') as HTMLInputElement;
     const file = new File(['x'], 'avatar.gif', { type: 'image/gif' });
 
@@ -121,14 +127,14 @@ describe('avatar', () => {
 
 describe('country or nationality', () => {
   it('saves optional public profile text for a signed-in player', async () => {
-    const props = renderScreen();
+    const props = renderProfile();
     fireEvent.change(screen.getByLabelText('Country / nationality'), { target: { value: ' Scotland ' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save country' }));
     await waitFor(() => expect(props.onCountryChange).toHaveBeenCalledWith('Scotland'));
   });
 
   it('does not offer a profile field to guests', () => {
-    renderScreen({ isGuest: true });
+    renderProfile({ isGuest: true });
     expect(screen.queryByLabelText('Country / nationality')).toBeNull();
   });
 });
@@ -162,6 +168,23 @@ describe('player token style', () => {
 });
 
 describe('pitch display', () => {
+  it('keeps profile drafts while switching and only offers Stadium effects in Stadium', () => {
+    const display = { view: 'stadium' as const, stadium: true, lights: true, motion: true, sound: false, change: vi.fn() };
+    renderScreen({ display });
+    fireEvent.click(screen.getByRole('checkbox', { name: /Sound effects/ }));
+    expect(display.change).toHaveBeenCalledWith({ sound: true });
+    fireEvent.click(screen.getByRole('button', { name: 'Profile' }));
+    fireEvent.change(screen.getByLabelText('Display name'), { target: { value: 'Draft' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Game' }));
+    expect(screen.queryByLabelText('Display name')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Profile' }));
+    expect((screen.getByLabelText('Display name') as HTMLInputElement).value).toBe('Draft');
+    cleanup();
+    renderScreen({ display: { ...display, view: 'classic', stadium: false } });
+    expect(screen.queryByRole('checkbox', { name: /Sound effects|Floodlights/ })).toBeNull();
+    expect(screen.getByRole('checkbox', { name: /Animations/ })).toBeTruthy();
+  });
+
   it('reports a slate surface choice', () => {
     const props = renderScreen({ pitchSurface: 'grass' });
     fireEvent.click(screen.getByRole('radio', { name: /Slate \/ tile/ }));

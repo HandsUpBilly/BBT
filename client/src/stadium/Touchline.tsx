@@ -8,14 +8,11 @@ interface Props {
   onFollow?: () => void;
   name?: string;
   state: GameState;
-  committed: number;
-  projected: number;
   onReplan?: () => void;
 }
 
-export function Touchline({ display, following, onFollow, name, state, committed, projected, onReplan }: Props) {
+export function Touchline({ display, following, onFollow, name, state, onReplan }: Props) {
   const available = state.pieces.filter(p => p.team === state.activeTeam && !p.activated && !p.down);
-  const active = state.pieces.find(p => p.id === state.selectedPieceId);
   return (
     <section className="touchline" aria-label="Pitch overview">
       <div className="stadium-lens" role="group" aria-label="Pitch view">
@@ -30,21 +27,10 @@ export function Touchline({ display, following, onFollow, name, state, committed
       <div className="touchline__summary">
         <p>{teamPluralLabel(state.activeTeam)} · {available.length} available</p>
         <h2>{name}</h2>
-        <dl>
-          <div><dt>Current line</dt><dd>{Math.round(committed * 100)}%</dd></div>
-          {state.pathPreview.length > 0 && (
-            <div><dt>With route</dt><dd>{projected}%</dd></div>
-          )}
-        </dl>
-        <div className="touchline__bar" aria-hidden="true">
-          <span style={{ width: committed * 100 + '%' }} />
-          <span style={{ width: projected + '%' }} />
-        </div>
       </div>
-      {active && (
+      {onReplan && (
         <div className="stadium-route">
-          <span>{state.remainingMa} MA · {state.remainingGfi} rushes left</span>
-          <button className="stadium-replan" type="button" disabled={!onReplan} onClick={onReplan}>Clear route</button>
+          <button className="stadium-replan" type="button" onClick={onReplan}>Clear route</button>
         </div>
       )}
     </section>

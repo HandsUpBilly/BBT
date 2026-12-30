@@ -104,6 +104,9 @@ test('returning from rankings keeps Free Play and leaving an empty series needs 
   const score = page.getByRole('button', { name: 'View play by A long name on a phone' });
   await expect(score).toBeVisible();
   await expect(page.locator('.lb-table__prob')).toHaveText('84%');
+  const account = await boxOf(page.getByRole('button', { name: /Player menu for/ }));
+  const title = await boxOf(page.locator('.leaderboard__title'));
+  expect(account.bottom).toBeLessThanOrEqual(title.top);
   expect(await hasHorizontalOverflow(page)).toBe(false);
   expect(await page.locator('.lb-table').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   await back.click();
@@ -216,7 +219,16 @@ test('an old Arena link opens Stadium with flat tokens, zoom and replay', async 
   expect((await clippedSquares(page)).count).toBe(0);
   const compact = await page.getByRole('button', { name: 'Game tools' }).isVisible();
   async function lens(desktop: string, mobile = desktop) {
-    if (compact) {
+    if (compact && await fitPitch.isVisible()) {
+      const shortcuts = page.getByRole('group', { name: 'Pitch shortcuts' });
+      const key = desktop === '2×' ? 'Zoom 2×' : mobile;
+      await shortcuts.getByRole('button', { name: key, exact: true }).tap();
+      const tools = page.getByRole('button', { name: 'Game tools' });
+      await tools.tap();
+      await expect(page.getByRole('menuitem', { name: /Fit pitch|Zoom in|Swap ends/ })).toHaveCount(0);
+      await tools.tap();
+      await expect(tools).toHaveAttribute('aria-expanded', 'false');
+    } else if (compact) {
       const tools = page.getByRole('button', { name: 'Game tools' });
       await tools.tap();
       await expect(tools).toHaveAttribute('aria-expanded', 'true');

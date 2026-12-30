@@ -14,14 +14,21 @@
 }
 
 .app--archive > .app__account-controls {
-  position: fixed;
-  top: 12px;
-  right: 14px;
+  position: relative;
   z-index: 40;
   display: flex;
-  align-items: center;
-  gap: 7px;
+  justify-content: flex-end;
+  flex: none;
+  width: min(900px, calc(100% - 28px));
+  margin: 12px auto 0;
 }
+
+.app--archive > .app__account-controls + :is(.leaderboard, .score-summary, .settings-screen, .tutorial-chooser, .help-screen) {
+  margin-top: 12px;
+}
+
+.app--archive .user-menu__trigger { min-height: 44px; }
+.app--landing .scenario-select__controls .user-menu__caret { display: inline; }
 
 .user-menu__trigger {
   display: flex;

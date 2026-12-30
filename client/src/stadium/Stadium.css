@@ -77,7 +77,6 @@
   border-color: #ffe7b6;
 }
 .app[data-stadium] .user-menu__item { min-height: 38px; font-size: .975rem; }
-.app[data-stadium] .user-menu__item[aria-checked="true"] { color: var(--color-accent); }
 .app[data-stadium] .user-menu__item--danger { color: #ffae92; }
 .app[data-stadium] .user-menu__trigger { background: var(--color-surface-1); }
 .app[data-stadium] .user-menu__name { font-size: .97rem; }
@@ -182,16 +181,18 @@
 .app[data-stadium] .scenario-select__utility-nav button:hover { color: var(--color-accent); background: none; }
 .app[data-stadium] .scenario-select__controls { gap: 14px; }
 .stadium-hero {
+  min-height: clamp(274px, 24vw, 392px);
   box-shadow: inset 0 0 0 1px #8caca42b;
   border-radius: 8px;
 }
 .stadium-hero h1 {
   color: var(--color-text-strong);
-  font: 800 clamp(3.6rem, 6.4vw, 6.9rem)/.96 var(--font-display);
+  font: 800 clamp(3.2rem, 5vw, 5.8rem)/.96 var(--font-display);
   letter-spacing: -.037em;
   text-transform: uppercase;
   text-wrap: balance;
 }
+.stadium-hero__copy { gap: 12px; padding-block: 24px; }
 .stadium-hero em { font-style: normal; color: var(--color-accent); }
 .stadium-hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
 .app[data-stadium] .stadium-hero__actions .btn {
@@ -328,7 +329,7 @@
 }
 @media (max-width: 760px) {
   .app[data-stadium] .scenario-select { padding-inline: 12px; }
-  .app[data-stadium] .scenario-select__topbar { min-height: 60px; padding-bottom: 0; gap: 4px; }
+  .app[data-stadium] .scenario-select__topbar { min-height: 60px; padding-block: 6px; gap: 4px; }
   .app[data-stadium] .scenario-select__utility-nav { width: 100%; margin: 0; border-top: none; }
   .app[data-stadium] .scenario-select__utility-nav button { padding: 0 4px; font-size: .88rem; }
   .app[data-stadium] .scenario-select__controls { gap: 8px; }
@@ -352,7 +353,12 @@
     gap: 12px;
   }
   .app[data-stadium] .identity-gate__panel .brand-logo { width: min(54%, 208px); }
-  .stadium-hero h1 { font-size: clamp(2.65rem, 11.5vw, 4.5rem); }
+  .stadium-hero { padding-top: min(31vw, 170px); }
+  .app[data-stadium] .stadium-hero .stadium-art { height: min(45vw, 250px); object-position: 86% 45%; }
+  .stadium-hero::after { background: linear-gradient(to bottom, transparent 12%, #081513d9 min(32vw, 180px), #081513 min(45vw, 250px)); }
+  .stadium-hero h1 { font-size: clamp(2.15rem, 9vw, 3.6rem); }
+  .app[data-stadium] .stadium-hero__copy { gap: 7px; padding: 0 12px 16px; }
+  .app[data-stadium] .stadium-hero .stadium-kicker { display: none; }
   .stadium-hero__actions { gap: 8px; }
   .app[data-stadium] .stadium-hero__actions .btn { font-size: .91rem; gap: 7px; padding-inline: 10px; }
   .app[data-stadium] .stadium-kicker { font-size: .79rem; }

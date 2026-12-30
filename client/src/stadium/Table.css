@@ -157,12 +157,7 @@
   letter-spacing: .075em;
 }
 .touchline__summary h2 { margin-block: 7px 14px; font: 600 1.48rem/1.05 var(--font-display); }
-.touchline__summary dl { display: flex; justify-content: space-between; gap: 6px; }
-.touchline__summary dt { color: var(--color-text-muted); font-size: .85rem; }
-.touchline__summary dd { font: 600 1.52rem var(--font-display); color: var(--color-accent); }
-.touchline__bar { height: 4px; background: #04100e; position: relative; margin-top: 7px; }
-.touchline__bar span { position: absolute; inset: 0 auto 0 0; background: #956850; }
-.touchline__bar span:last-child { background: #f3bb5e; }
+
 .app[data-stadium] .tutorial-chooser__card {
   --inset: 18px;
   padding: 0 var(--inset) var(--inset);
@@ -182,7 +177,6 @@
 .app--compact.app--game[data-stadium] .hud__objective { font-size: .9rem; }
 .app--compact.app--game[data-stadium] .user-menu__item { min-height: 44px; }
 @media (prefers-reduced-motion: no-preference) {
-  .app[data-motion="on"] .touchline__bar span { transition: width 170ms ease-out; }
   .app[data-motion="on"] :is(.square__roll-die, .square__block-dice) { animation: stadium-die .32s ease-out; }
   .app[data-motion="on"] .submit-modal__masthead-art { animation: stadium-score .48s ease-out; }
 }
@@ -273,45 +267,6 @@
 .app[data-stadium] :is(.scenario-select, .tutorial-chooser) button:focus-visible {
   outline: 2px solid #ffcf82;
   outline-offset: 2px;
-}
-@media (max-width: 760px) {
-  .app[data-stadium] .lb-table { display: block; overflow: visible; }
-  .app[data-stadium] .lb-table thead {
-    position: absolute;
-    width: 1px;
-    min-width: 0;
-    height: 1px;
-    clip-path: inset(50%);
-    overflow: hidden;
-  }
-  .app[data-stadium] .lb-table tbody { display: grid; min-width: 0; gap: 6px; }
-  .app[data-stadium] .lb-table tbody tr {
-    display: grid;
-    grid-template-columns: 28px 30px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 3px 7px;
-    padding: 10px 7px;
-    border-radius: 6px;
-    background: #0b1b19;
-    border: 1px solid #314641;
-  }
-  .app[data-stadium] .lb-table tbody .lb-table__row--highlight { border-color: #f6bf6a; }
-  .app[data-stadium] .lb-table tbody tr td {
-    padding: 0;
-    width: auto;
-    border: none;
-    box-shadow: none;
-    background: none;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-  .app[data-stadium] .lb-table__rank { grid-area: 1 / 1 / 3; }
-  .app[data-stadium] .lb-table__avatar-cell { grid-area: 1 / 2 / 3; }
-  .app[data-stadium] .lb-table__name { grid-area: 1 / 3; }
-  .app[data-stadium] .lb-table__prob { grid-area: 1 / 4; font-size: 1.08rem; text-align: right; }
-  .app[data-stadium] .lb-table__dice { grid-area: 2 / 4; text-align: right; font-size: .78rem; }
-  .app[data-stadium] .lb-table__dice::before { content: 'Rolls '; }
-  .app[data-stadium] .lb-table__date { grid-area: 2 / 3; text-align: left; }
 }
 
 /* Use the same corner brackets as the formation viewer for pointer inspection.

@@ -46,6 +46,12 @@ test('game HUD keeps the account menu and Settings reachable', async ({ page }) 
   await page.getByRole('menuitem', { name: 'Settings' }).click();
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
 
+  await account.click();
+  await page.getByRole('menuitem', { name: 'Help & rules' }).click();
+  await expect(page.getByRole('heading', { name: 'Help & rules' })).toBeVisible();
+  await account.click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
+  await expect(page.getByRole('button', { name: 'Game', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('radio', { name: /slate \/ tile/i }).click();
   await page.getByRole('checkbox', { name: /cell numbering/i }).uncheck();
   await page.getByRole('button', { name: '← Back' }).click();

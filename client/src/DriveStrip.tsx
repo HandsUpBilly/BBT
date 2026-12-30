@@ -59,20 +59,20 @@ export function DriveStrip({ state, transfer, tutorial, motion }: Props) {
   const label = currentAction(state);
   return <div className="drive-strip" data-motion={motion === false ? 'off' : undefined}>
     {tutorial && <strong className="drive-lesson">Tutorial</strong>}
-    <span className="drive-action" role="status">{label} · {log.length}</span>
+    <span className="drive-action" role="status">{label}{log.length > 0 && ' · ' + log.length}</span>
     <span className="drive-track" aria-label="Recent actions" role="list">
       {log.slice(-18).map((e, i) => <span role="listitem" key={log.length - Math.min(log.length, 18) + i}
         title={e.pieceName + ' · ' + action(e)} aria-label={action(e)} data-kind={e.kind}
         data-risk={e.actionProb < 1} />)}
     </span>
-    <span className="drive-gauge" data-level={risk === null ? 'idle' : value >= 30 ? 'high' : value >= 10 ? 'medium' : 'low'}
+    {risk !== null && <span className="drive-gauge" data-level={value >= 30 ? 'high' : value >= 10 ? 'medium' : 'low'}
       title="Chance of turnover on the proposed move or transfer">
       <svg viewBox="0 0 40 24" aria-hidden="true">
         <path d="M3 21a17 17 0 0 1 34 0" fill="none" stroke="#465955" strokeWidth="5"/>
         <path d="M3 21a17 17 0 0 1 34 0" pathLength="100" fill="none" stroke="currentColor" strokeWidth="5" strokeDasharray="100" strokeDashoffset={100-value}/>
         <path d="M20 21H6" stroke="white" strokeWidth="2.5" style={{ transformOrigin: '20px 21px', transform: 'rotate(' + value * 1.8 + 'deg)' }}/>
       </svg>
-      <span>Turnover {risk === null ? '·' : text + '%'}</span>
-    </span>
+      <span>Turnover {text}%</span>
+    </span>}
   </div>;
 }

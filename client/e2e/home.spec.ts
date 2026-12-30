@@ -106,7 +106,9 @@ test.describe('home account controls', () => {
   });
 
   test('the archive footer stays at the bottom of the page', async ({ page }) => {
-    await page.locator('.series-row').first().getByRole('button', { name: 'Rankings' }).click();
+    const rankings = page.getByRole('button', { name: 'Series rankings' });
+    await expect(rankings).toHaveCount(1);
+    await rankings.click();
     await page.locator('.leaderboard').waitFor({ state: 'visible' });
 
     expectFooterAtPageBottom(await footerPlacement(page));

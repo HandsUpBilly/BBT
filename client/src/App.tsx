@@ -374,11 +374,8 @@ export default function App() {
       return { ...all, [identityKey]: nextPrefs };
     });
   }, [identityKey]);
-  // Which screen "Back" returns to from Settings — it can be opened from the
-  // game HUD, so it must not always land on home, and mid-puzzle game state
-  // lives above appMode and survives the round trip untouched.
-  const [settingsReturnMode, setSettingsReturnMode] = useState<AppMode>('home');
-  const [helpReturnMode, setHelpReturnMode] = useState<AppMode>('home');
+  // A short history keeps Help and Settings from pointing Back at each other.
+  const [utilityHistory, setUtilityHistory] = useState<AppMode[]>([]);
   const [appMode, setAppMode] = useState<AppMode>('home');
   const [pickerSelection, setPickerSelection] = useState<PickerSelection>({ view: 'series', filter: 'all' });
   const menuScroll = useRef(0);
@@ -725,28 +722,31 @@ export default function App() {
     setAppMode('home');
   }, [currentUser, signOut, setGuestAlias]);
 
-  // Opened from the account menu on every screen it appears on, so it must
-  // remember which one to return to rather than always landing on home.
-  const openSettings = useCallback(() => {
-    trackAnalytics('interaction', { name: 'settings', outcome: 'opened' });
-    setSettingsReturnMode(current => (appMode === 'settings' ? current : appMode));
-    setAppMode('settings');
-  }, [appMode]);
+  function openUtility(target: 'settings' | 'help') {
+    if (appMode === target) return;
+    trackAnalytics('interaction', { name: target, outcome: 'opened' });
+    setUtilityHistory(previous => {
+      if (appMode !== 'settings' && appMode !== 'help') return [appMode];
+      const index = previous.indexOf(target);
+      return index < 0 ? [...previous, appMode] : previous.slice(0, index);
+    });
+    setAppMode(target);
+  }
 
-  const openHelp = useCallback(() => {
-    trackAnalytics('interaction', { name: 'help', outcome: 'opened' });
-    setHelpReturnMode(current => (appMode === 'help' ? current : appMode));
-    setAppMode('help');
-  }, [appMode]);
+  function closeUtility() {
+    setAppMode(utilityHistory.at(-1) ?? 'home');
+    setUtilityHistory(previous => previous.slice(0, -1));
+  }
+  const openHelp = () => openUtility('help');
+  const openSettings = () => openUtility('settings');
 
   const accountMenu = (
     <UserMenu
-      display={display}
       name={identityName}
       avatar={avatar}
       country={publicProfile?.country}
-      onHelp={openHelp}
-      onSettings={openSettings}
+      onHelp={appMode === 'help' ? undefined : openHelp}
+      onSettings={appMode === 'settings' ? undefined : openSettings}
       onAbout={() => {
         trackAnalytics('interaction', { name: 'about', outcome: 'opened' });
         setAboutOpen(true);
@@ -1388,10 +1388,11 @@ export default function App() {
     // is the thing being scored, so a failure here must not cost the player
     // their progress. It is surfaced as a non-blocking notice instead).
     try {
-      await submitScore(
+      const entry = await submitScore(
         activeScenario.id, seriesRun.playerName, probability, diceCount,
         moves, state.actionLog, idToken, tree,
       );
+      rememberLocalScore(activeScenario.id, entry.id);
       trackAnalytics('interaction', { name: 'series-score-submit', outcome: 'succeeded' });
     } catch (error) {
       setSubmitNotice(`This puzzle's individual score wasn't saved (${describeSubmitError(error)}). Your series run continues.`);
@@ -1534,11 +1535,6 @@ export default function App() {
           onSeriesLeaderboard={() => { setSeriesHighlight(undefined); setSeriesInitialEntries(undefined); setAppMode('series-leaderboard'); }}
           onAdmin={() => setAppMode('admin')}
           onHelp={openHelp}
-          onSettings={openSettings}
-          onAbout={() => {
-            trackAnalytics('interaction', { name: 'about', outcome: 'opened' });
-            setAboutOpen(true);
-          }}
           progress={progress}
           userId={currentUser?.id}
           isAdmin={isAdmin}
@@ -1721,7 +1717,7 @@ export default function App() {
           }}
           onBack={() => {
             trackAnalytics('interaction', { name: 'settings', outcome: 'closed' });
-            setAppMode(settingsReturnMode);
+            closeUtility();
           }}
         />
         {notice}
@@ -1741,7 +1737,7 @@ export default function App() {
         <HelpScreen
           onBack={() => {
             trackAnalytics('interaction', { name: 'help', outcome: 'closed' });
-            setAppMode(helpReturnMode);
+            closeUtility();
           }}
         />
         {notice}
@@ -1824,7 +1820,10 @@ export default function App() {
     ?? null;
   const crowdSurfPosition = state.pendingBlockResolution?.chainFrom
     ?? state.pendingBlockResolution?.defenderFrom;
-  const activationStatus = activeTransfer?.kind === 'handoff'
+  const activationStatus = state.phase !== 'playing'
+    ? 'Review the completed play.'
+    : pieceMenu ? 'Choose an action, then press Start.'
+    : activeTransfer?.kind === 'handoff'
     ? 'HAND-OFF READY: Confirm the receiver or choose another.'
     : activeTransfer?.kind === 'pass'
     ? 'PASS READY: Confirm the receiver or choose another.'
@@ -1876,6 +1875,8 @@ export default function App() {
   const liveProbPct = Math.round(lastCommittedProb * previewProb * 100);
   // Only meaningful once a dice roll is actually in play — hide the pointless 100% default.
   const showSuccessChance = liveProbPct < 100;
+  // RouteReadout owns projected odds. Keep the HUD for the committed play.
+  const showHudOdds = showSuccessChance && !state.pathPreview.length && !activeTransfer;
 
   // Use the existing activation rewind. Never offer it during targeting,
   // after resolving a block or while choosing a branch or a push.
@@ -1912,18 +1913,21 @@ export default function App() {
     ? seriesRun.results.length + (activeScenario
       && !seriesRun.results.some(result => result.scenarioId === activeScenario.id) ? 1 : 0)
     : 0;
-  const statusLine = (
-    <div className="hud__status">
-      <span>
-        <strong className="hud__objective">Objective · {puzzleObjectiveText(state.objective)}</strong>
-        {compact && seriesCounter && <>{seriesCounter}{' '}</>}{boardHint}
-      </span>
-    </div>
-  );
+  const seriesContinueLabel = completedSeriesPuzzlesAfterCurrent < seriesScenarios.length
+    ? 'Submit & continue' : 'Submit & finish series';
   const activeTutorialConcepts = activeScenario ? tutorialConceptsForScenario(activeScenario.id) : [];
   const guidanceEnabled = !editorPreviewScenario && (prefs.showTutorialGuidance ?? true);
   const conceptIsAvailable = (id: TutorialConceptId) => activeTutorialConcepts.some(concept => concept.id === id);
   const tutorialGuidanceAvailable = !editorPreviewScenario && activeTutorialConcepts.length > 0;
+  const showCoach = state.phase === 'playing' && tutorialGuidanceAvailable && guidanceEnabled && !coachingSkipped;
+  const statusLine = (
+    <div className="hud__status">
+      <span>
+        <strong className="hud__objective">Objective · {puzzleObjectiveText(state.objective)}</strong>
+        {compact && seriesCounter && <>{seriesCounter}{' '}</>}{!showCoach && boardHint}
+      </span>
+    </div>
+  );
 
   const universeNavigation = (
     <BranchStrip
@@ -1973,10 +1977,12 @@ export default function App() {
             onToggle={() => setMobileInfoOpen(value => !value)}
           />
         )}
-        {tutorialGuidanceAvailable && guidanceEnabled && !coachingSkipped && !state.selectedPieceId && !pieceMenu && <small>{activeScenario && tutorialLessonFor(activeScenario.id)?.title} · {puzzleObjectiveText(state.objective)}{compact && seriesCounter}</small>}
-        {tutorialGuidanceAvailable && guidanceEnabled && !coachingSkipped ? <CoachingPanel
+        {compact && showCoach && !state.selectedPieceId && !pieceMenu && <small>
+          {activeScenario && tutorialLessonFor(activeScenario.id)?.title} · {puzzleObjectiveText(state.objective)}{' '}{seriesCounter}
+        </small>}
+        {showCoach ? <CoachingPanel
           handoffLesson={activeScenario?.id === 'scenario-002'} state={state} choosingAction={!!pieceMenu} previewReady={!!finishedPreview} routeArmed={!!activeArmedMove}
-          transferReady={!!activeTransfer} onRestart={handleRestartTurn}
+          transferReady={!!activeTransfer}
           onSkip={() => setCoachingSkipped(true)} /> : compact && !pieceMenu && <div className="status-strip">{statusLine}</div>}
         {handoffWarning && <p className="action-dock__warning" role="alert">{handoffWarning}<button onClick={() => setHandoffWarning(null)}>Dismiss</button></p>}
         <div ref={setActionDock} className="action-dock__selection" />
@@ -2032,16 +2038,16 @@ export default function App() {
         {/* Keep account/Settings/About ahead of the game tools on narrow HUDs. */}
         {accountMenu}
 
-        <div className={`hud__prob${!showSuccessChance && (compact || !seriesCounter) ? ' hud__prob--empty' : ''}`}>
+        <div className={`hud__prob${!showHudOdds && (compact || !seriesCounter) ? ' hud__prob--empty' : ''}`}>
           {!compact && seriesCounter}
-          {showSuccessChance && <SuccessChanceReadout probability={liveProbPct} visible />}
+          {showHudOdds && <SuccessChanceReadout probability={liveProbPct} visible />}
         </div>
 
         {!compact && statusLine}
 
         {compact ? (
           <GameToolsMenu
-            display={cameraDisplay}
+            display={portraitViewport ? undefined : cameraDisplay}
             onTutorialGuide={
               tutorialGuidanceAvailable
                 ? showCurrentTutorialGuidance
@@ -2155,9 +2161,9 @@ export default function App() {
             } : undefined}
           />
         </main>
-        {compact && display.stadium && (
+        {compact && portraitViewport && display.stadium && (
           <div className="stadium-thumbs" role="group" aria-label="Pitch shortcuts">
-            <button type="button" onClick={() => { setFollowPlay(false); display.change({ zoom: 1 }); }}>Fit pitch</button>
+            <button type="button" aria-pressed={!followPlay && display.zoom === 1} onClick={() => { setFollowPlay(false); display.change({ zoom: 1 }); }}>Fit pitch</button>
             <button type="button" aria-pressed={!followPlay && display.zoom === 2} onClick={() => { setFollowPlay(false); display.change({ zoom: 2 }); }}>Zoom 2×</button>
             <button type="button" aria-pressed={followPlay}
               onClick={() => {
@@ -2169,8 +2175,7 @@ export default function App() {
               aria-pressed={Boolean(display.reverse)}>Swap ends</button>
             {offerCancel
               ? <button type="button" onClick={cancelAction}>{activeTransfer ? 'Back' : 'Cancel action'}</button>
-              : <button type="button" disabled={!allowReplan} onClick={replan}>Clear route</button>}
-            <output aria-label="Route odds">{liveProbPct}%</output>
+              : allowReplan && !finishedPreview && <button type="button" onClick={replan}>Clear route</button>}
           </div>
         )}
 
@@ -2183,8 +2188,7 @@ export default function App() {
           {!compact && gameControls}
           {display.stadium && !compact && (
             <Touchline display={cameraDisplay} following={followPlay} onFollow={() => setFollowPlay(!followPlay)} name={activeScenario?.name} state={state}
-              committed={lastCommittedProb} projected={liveProbPct}
-              onReplan={allowReplan ? replan : undefined} />
+              onReplan={allowReplan && !finishedPreview ? replan : undefined} />
           )}
           {comparisonPiece ? (
             <div
@@ -2251,15 +2255,12 @@ export default function App() {
           actionLog={state.actionLog}
           orientation={pitchOrientation}
           onSubmit={handleSeriesContinue}
-          onDismiss={handleSeriesContinue}
+          onDismiss={() => setReviewingCompletedBoard(true)}
+          signedInName={seriesRun.playerName}
           seriesMode
           onReviewBoard={() => setReviewingCompletedBoard(true)}
           error={submitError}
-          continueLabel={
-            completedSeriesPuzzlesAfterCurrent < seriesScenarios.length
-              ? (isTutorialSeries ? 'Choose Next Tutorial' : 'Choose Next Match')
-              : 'Finish Series'
-          }
+          continueLabel={seriesContinueLabel}
           onTryAnotherRoute={tutorialGuidanceAvailable ? handleRestartTurn : undefined}
         />
       )}
@@ -2274,16 +2275,12 @@ export default function App() {
           summary={branchedBoards.summary}
           branches={branchedBoards.strip}
           onSubmit={handleSeriesContinue}
-          onDismiss={handleSeriesContinue}
+          onDismiss={() => setReviewingCompletedBoard(true)}
           signedInName={seriesRun.playerName}
           error={submitError}
           seriesMode
           onReviewBoard={() => setReviewingCompletedBoard(true)}
-          continueLabel={
-            completedSeriesPuzzlesAfterCurrent < seriesScenarios.length
-              ? (isTutorialSeries ? 'Choose Next Tutorial' : 'Choose Next Match')
-              : 'Finish Series'
-          }
+          continueLabel={seriesContinueLabel}
         />
       )}
       {branchedBoards.complete && effectiveAppMode === 'series-puzzle' && seriesRun && reviewingCompletedBoard && (

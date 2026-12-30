@@ -62,17 +62,14 @@ export function BranchRunSummary({
   seriesMode = false, continueLabel, onReviewBoard,
 }: Props) {
   const titleId = useId();
-  const ref = useModalFocus<HTMLDivElement>(onDismiss);
+  const ref = useModalFocus<HTMLDivElement>(seriesMode ? undefined : onDismiss);
   const [name, setName] = useState(defaultName ?? '');
   const [submitting, setSubmitting] = useState(false);
   const [detailIds, setDetailIds] = useState<string[] | null>(null);
 
   function runSubmit(value: string) {
     setSubmitting(true);
-    onSubmit(value);
-    // The parent keeps the dialog open on failure and swaps in `error`, so
-    // clear the busy state rather than leaving the button stuck on "Saving…".
-    setSubmitting(false);
+    void Promise.resolve(onSubmit(value)).finally(() => setSubmitting(false));
   }
 
   const submitName = signedInName || name.trim();
@@ -196,7 +193,9 @@ export function BranchRunSummary({
 
             {error && <p className="submit-modal__error" role="alert">{error}</p>}
 
-            {seriesMode ? null : signedInName ? (
+            {seriesMode ? (
+              <p className="submit-modal__prompt">Submit to public rankings as <strong>{submitName}</strong></p>
+            ) : signedInName ? (
               <p className="submit-modal__prompt">Submit as {signedInName}</p>
             ) : (
               <>

@@ -1,3 +1,4 @@
+import { unlockSound } from './stadium/sound';
 import { ViewSwitch } from './stadium/ViewSwitch';
 import type { Presentation } from './stadium/usePresentation';
 import { useRef, useState } from 'react';
@@ -50,6 +51,7 @@ export function SettingsScreen({
   showTutorialGuidance, onShowTutorialGuidanceChange,
   onBack,
 }: Props) {
+  const [section, setSection] = useState<'game' | 'profile'>('game');
   const [name, setName] = useState(identityName);
   const [pendingRename, setPendingRename] = useState<string | null>(null);
   const [avatarError, setAvatarError] = useState<string>();
@@ -141,19 +143,32 @@ export function SettingsScreen({
         <button className="lb-back-btn" onClick={onBack}>← Back</button>
         <div>
           <h2 className="settings-screen__title">Settings</h2>
-          <p className="settings-screen__subtitle">Profile, pitch, and Tutorial rules</p>
         </div>
       </div>
 
-      {display && (
+      <div className="settings-screen__switch" role="group" aria-label="Settings sections">
+        <button type="button" aria-pressed={section === 'game'} onClick={() => setSection('game')}>Game</button>
+        <button type="button" aria-pressed={section === 'profile'} onClick={() => setSection('profile')}>Profile</button>
+      </div>
+
+      {section === 'game' && display && (
         <section className="settings-screen__section settings-display">
           <h3 className="settings-screen__section-title">Display</h3>
           <ViewSwitch display={display} />
-          <label className="settings-screen__coordinate-toggle">
-            <span><strong>Floodlights</strong><small>Light the pitch in Stadium view.</small></span>
-            <input type="checkbox" checked={display.lights}
-              onChange={event => display.change({ lights: event.target.checked })} />
-          </label>
+          {display.stadium && <>
+            <label className="settings-screen__coordinate-toggle">
+              <span><strong>Floodlights</strong><small>Light the pitch and show the stands.</small></span>
+              <input type="checkbox" checked={display.lights}
+                onChange={event => display.change({ lights: event.target.checked })} />
+            </label>
+            <label className="settings-screen__coordinate-toggle">
+              <span><strong>Sound effects</strong><small>Play match sounds for this visit.</small></span>
+              <input type="checkbox" checked={display.sound} onChange={event => {
+                if (event.target.checked) unlockSound();
+                display.change({ sound: event.target.checked });
+              }} />
+            </label>
+          </>}
           <label className="settings-screen__coordinate-toggle">
             <span><strong>Animations</strong><small>Animate movement, dice and camera transitions.</small></span>
             <input type="checkbox" checked={display.motion}
@@ -162,11 +177,12 @@ export function SettingsScreen({
         </section>
       )}
 
+      {section === 'profile' ? (
       <section className="settings-screen__section settings-screen__section--profile">
         <div className="settings-screen__section-heading">
           <div>
-            <h3 className="settings-screen__section-title">Profile</h3>
-            <p className="settings-screen__section-help">Your identity across leaderboards and reports.</p>
+            <h3 className="settings-screen__section-title">Public profile</h3>
+            <p className="settings-screen__section-help">{isGuest ? 'Sign in to add an avatar and country to your profile.' : 'Your name, avatar and country appear in rankings.'}</p>
           </div>
         </div>
         <div className="settings-screen__profile-layout">
@@ -179,9 +195,7 @@ export function SettingsScreen({
                 fallbackClassName="settings-screen__avatar-fallback"
               />
             </span>
-            {isGuest ? (
-              <p className="settings-screen__avatar-note">Sign in with Google to set an avatar.</p>
-            ) : (
+            {!isGuest && (
               <>
                 <div className="settings-screen__avatar-actions">
                   <input
@@ -243,7 +257,7 @@ export function SettingsScreen({
           <div className="settings-screen__identity-column">
             <label className="settings-screen__field-label" htmlFor="settings-display-name">Display name</label>
             <p className="settings-screen__section-help">
-              This is the name shown on leaderboards and reports.
+              Shown in rankings and reports.
               {isGuest && ' Changing it starts a new personal best. The current best stays under the old name.'}
             </p>
             <div className="settings-screen__name-row">
@@ -261,13 +275,11 @@ export function SettingsScreen({
                 Save name
               </button>
             </div>
-            <div className="settings-screen__profile-divider" />
-            <label className="settings-screen__field-label" htmlFor="settings-country">Country / nationality</label>
-            <p className="settings-screen__section-help">Optional. Shown publicly underneath your leaderboard name.</p>
-            {isGuest ? (
-              <p className="settings-screen__avatar-note">Sign in with Google to add this to your profile.</p>
-            ) : (
+            {!isGuest && (
               <>
+                <div className="settings-screen__profile-divider" />
+                <label className="settings-screen__field-label" htmlFor="settings-country">Country / nationality</label>
+                <p className="settings-screen__section-help">Optional. Shown below your name.</p>
                 <div className="settings-screen__name-row">
                   <input
                     id="settings-country"
@@ -293,12 +305,11 @@ export function SettingsScreen({
           </div>
         </div>
       </section>
-
+      ) : <>
       <section className="settings-screen__section">
         <div className="settings-screen__section-heading">
           <div>
             <h3 className="settings-screen__section-title">Pitch &amp; players</h3>
-            <p className="settings-screen__section-help">Tune the board and how players appear on it.</p>
           </div>
         </div>
         <div className="settings-screen__control-group">
@@ -433,15 +444,13 @@ export function SettingsScreen({
         <div className="settings-screen__section-heading">
           <div>
             <h3 className="settings-screen__section-title">Tutorial</h3>
-            <p className="settings-screen__section-help">Control help for the guided drills.</p>
           </div>
         </div>
         <label className="settings-screen__coordinate-toggle">
           <span>
             <strong>Tutorial guidance</strong>
             <small>
-              Show the opening briefing and coach steps on every guided attempt.
-              Turn this off to skip automatic guidance.
+              Show a briefing and coaching tips when you start a drill.
             </small>
           </span>
           <input
@@ -451,6 +460,7 @@ export function SettingsScreen({
           />
         </label>
       </section>
+      </>}
 
       {pendingRename !== null && (
         <ConfirmDialog

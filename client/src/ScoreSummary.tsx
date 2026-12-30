@@ -1,3 +1,4 @@
+import { rankPercentage as pct } from './rankPercentage';
 import type { LeaderboardEntry } from './types';
 import { PlayDiagram } from './PlayDiagram';
 import type { PitchOrientation } from './Pitch';
@@ -10,8 +11,6 @@ interface Props {
   onBack: () => void;
   orientation?: PitchOrientation;
 }
-
-function pct(p: number) { return `${(p * 100).toFixed(1)}%`; }
 
 const BAND_LABEL: Record<string, string> = {
   quick: 'Quick', short: 'Short', long: 'Long', bomb: 'Bomb',
@@ -27,6 +26,7 @@ const FACE_LABEL: Record<string, string> = {
 function colLabel(col: number) { return String.fromCharCode(65 + col); }
 function posLabel(p: { col: number; row: number }) { return `${colLabel(p.col)}${p.row + 1}`; }
 function actionLabel(m: LeaderboardEntry['moves'][number]): string {
+  if (m.foul) return 'Foul · Injury';
   if (m.resolvedFace !== undefined) return `${m.isBlitz ? 'Blitz' : 'Block'} → ${FACE_LABEL[m.resolvedFace]}`;
   if (m.passTarget !== undefined && m.rangeBand)
     return `${BAND_LABEL[m.rangeBand]} Pass ${m.passTarget}+`;
@@ -53,7 +53,9 @@ function playerRole(m: LeaderboardEntry['moves'][number]): string {
 
 export function ScoreSummary({ entry, scenario, onBack, orientation }: Props) {
   const moves = entry.moves ?? [];
-  const cumProb = moves.length > 0 ? moves[moves.length - 1].cumulativeProb : entry.probability;
+  // A ranked run can cover several universes, but its saved moves show one route.
+  const routeChance = moves.at(-1)?.cumulativeProb;
+  const showRouteChance = routeChance !== undefined && pct(routeChance) !== pct(entry.probability);
 
   return (
     <div className="score-summary">
@@ -62,9 +64,14 @@ export function ScoreSummary({ entry, scenario, onBack, orientation }: Props) {
         <div>
           <h2 className="score-summary__name">{entry.name}</h2>
           <p className="score-summary__meta">
-            {new Date(entry.date).toLocaleDateString()}, {pct(entry.probability)}
+            {scenario.name} · {new Date(entry.date).toLocaleDateString()}
           </p>
         </div>
+      </div>
+
+      <div className="score-summary__score">
+        <strong>Ranked score {pct(entry.probability)}</strong>
+        {showRouteChance && <span>Displayed route {pct(routeChance)}. The ranked score includes all outcomes.</span>}
       </div>
 
       {entry.playLog !== undefined ? (
@@ -76,7 +83,7 @@ export function ScoreSummary({ entry, scenario, onBack, orientation }: Props) {
       )}
 
       {moves.length === 0 ? (
-        <p className="score-summary__empty">No move data available for this entry.</p>
+        <p className="score-summary__empty">{entry.diceCount === 0 ? 'No rolls required.' : 'No moves recorded for this play.'}</p>
       ) : (
         <div className="score-summary__moves">
           <div className="score-summary__moves-header">
@@ -95,12 +102,6 @@ export function ScoreSummary({ entry, scenario, onBack, orientation }: Props) {
               <span className="score-summary__move-prob">{pct(m.actionProb)}</span>
             </div>
           ))}
-          <div className="score-summary__cum-row">
-            <span className="score-summary__cum-label">Cumulative probability</span>
-            <span className={`score-summary__cum-value${cumProb < 0.5 ? ' score-summary__cum-value--risky' : ''}`}>
-              {pct(cumProb)}
-            </span>
-          </div>
         </div>
       )}
     </div>

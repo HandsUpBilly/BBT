@@ -27,6 +27,20 @@ function entry(playLog?: LeaderboardEntry['playLog']): LeaderboardEntry {
 afterEach(cleanup);
 
 describe('ScoreSummary play diagram', () => {
+  it('separates the ranked result from the saved route and avoids repeating a matching score', () => {
+    const score = { ...entry(), probability: .427, diceCount: 3, moves: [{
+      pieceName: 'Runner', pieceRole: 'catcher', from: { col: 7, row: 1 }, to: { col: 7, row: 0 },
+      dodgeTarget: 3, isGfi: false, cumulativeProb: .556, actionProb: 2 / 3,
+    }] };
+    const props = { scenario, onBack: () => undefined };
+    const { rerender } = render(<ScoreSummary {...props} entry={score} />);
+    expect(screen.getByText('Ranked score 42.7%')).toBeTruthy();
+    expect(screen.getByText(/Displayed route 55.6%/)).toBeTruthy();
+    rerender(<ScoreSummary {...props} entry={{ ...score, probability: .556 }} />);
+    expect(screen.getByText('Ranked score 55.6%')).toBeTruthy();
+    expect(screen.queryByText(/Displayed route/)).toBeNull();
+  });
+
   it('reconstructs the completed route stored with a ranked score', () => {
     render(
       <ScoreSummary
