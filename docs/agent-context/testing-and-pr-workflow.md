@@ -152,7 +152,7 @@ Notes:
 ### Scheduled/release matrix
 
 `playwright.full.config.ts` selects eleven browser/device projects with focused
-coverage on boundary devices. CI shards this into 26 jobs and requires
+coverage on boundary devices. CI shards this into 31 jobs and requires
 three consecutive full rounds, with no retries. See `docs/browser-ci.md`.
 The reviewed discovery and runtime skip inventory lives in
 `client/ci/browser-inventory.json`; CI never silently updates its expectations.

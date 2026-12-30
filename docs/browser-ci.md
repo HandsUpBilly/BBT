@@ -1,6 +1,6 @@
 # Browser CI and release qualification
 
-The full suite is split into 26 jobs across eleven Playwright projects.
+The full suite is split into 31 jobs across eleven Playwright projects.
 WebKit jobs run one worker; Chromium and Firefox jobs run two. At most eight
 browser jobs run concurrently. This isolates WebKit after a repeated round stopped
 producing frames during a home-page animation with two concurrent workers.
@@ -41,12 +41,14 @@ in at least one project.
 
 ## WebKit execution
 
-All 26 jobs run on Ubuntu 26.04, matching the host verified by the
+All 31 jobs run on Ubuntu 26.04, matching the host verified by the
 deployment and pitch smoke tests. Each WebKit shard has its own host and a
-single worker. The 19 WebKit shards exercise all six WebKit projects. The
-iPhone SE cases use 12 smaller groups because long sessions stopped producing
-frames during unrelated interactions. Desktop WebKit uses two groups so the
-slowest configuration can finish within the same deadlines.
+single worker. The 24 WebKit shards exercise all six WebKit projects.
+Long phone sessions have stalled while waiting for a frame during login and
+Settings interactions. The iPhone SE suite uses 12 groups, the large iPhone
+uses five and the landscape iPhone uses three. Each group starts with a
+fresh WebKit process. Desktop WebKit uses two groups. All 31 reports must
+be present before the same 513-case inventory is checked.
 
 GitHub abandoned macOS jobs before setup on both macOS 15 and 26. Reducing
 the number of requested macOS hosts to two still left jobs without a runner.
