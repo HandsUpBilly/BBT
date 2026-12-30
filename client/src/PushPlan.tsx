@@ -47,9 +47,13 @@ export function PushPlan({ state, portrait, reverse, chosen }: Props) {
           <g key={key(from) + '/' + key(to)} className={fixed ? 'push-plan__link' : 'push-plan__option'}>
             {inBounds && <circle cx={end.x} cy={end.y} r=".34" />}
             {piece && inBounds && (
-              <g className="push-plan__projection" opacity=".85" stroke="none">
+              <g className={piece.team === state.activeTeam
+                ? 'push-plan__projection'
+                : 'push-plan__projection push-plan__projection--opponent'} opacity=".85" stroke="none">
                 <title>{piece.name}</title>
-                <circle cx={end.x} cy={end.y} r=".39" fill="#10251f" />
+                {piece.team === state.activeTeam
+                  ? <circle cx={end.x} cy={end.y} r=".39" />
+                  : <rect x={end.x - .39} y={end.y - .39} width=".78" height=".78" rx=".16" />}
                 <image href={playerPortraitFor(piece.team, piece.role)} x={end.x - .35} y={end.y - .35}
                   width=".7" height=".7" preserveAspectRatio="xMidYMid meet" />
               </g>
