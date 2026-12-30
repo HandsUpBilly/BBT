@@ -7,7 +7,7 @@
 .piece-menu__item--selected { background: #315c50; outline: 2px solid #ffd48b; outline-offset: -2px; color: white; }
 .piece-menu__hint { margin: 6px 12px; font-size: .9rem; }
 .action-dock .move-decision { position: static; transform: none; width: 100%; max-width: none; display: flex; justify-content: center; }
-.action-dock .move-decision__button { width: auto; min-width: 100px; font-size: 1rem; }
+.action-dock .move-decision__button { width: auto; min-width: 100px; border-radius: var(--radius-button); font-size: 1rem; }
 .coaching-panel p { margin: 0 0 4px; font-size: 1rem; color: #fff4d8; }
 .coaching-panel__tools { display: flex; flex-wrap: wrap; gap: 4px; }
 .coaching-panel__tools button { font-size: .8rem; }
