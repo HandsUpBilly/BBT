@@ -57,6 +57,11 @@ Safari separately when required.
 
 ## Diagnostics and time limits
 
+Browser shards use the signed Ubuntu archive over HTTPS in place of the
+runner's Azure mirror. Several jobs exhausted the full 25 minutes downloading
+system packages before Playwright could start. The package suites, signature
+checks, browser versions and test timeouts are unchanged.
+
 Each shard has a 13-minute Playwright deadline inside a 15-minute test step and
 a 25-minute job,
 leaving time to upload diagnostics. Default test timeout is 45s;

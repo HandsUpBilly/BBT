@@ -73,6 +73,14 @@ jobs:
           cache: npm
           cache-dependency-path: client/package-lock.json
       - run: npm ci
+      - name: Use the Ubuntu archive for browser dependencies
+        # The Azure mirror has repeatedly exhausted the job downloading system packages.
+        run: |
+          for source in /etc/apt/sources.list /etc/apt/sources.list.d/ubuntu.sources; do
+            if [[ -f "$source" ]]; then
+              sudo sed -i -E 's|https?://azure\.archive\.ubuntu\.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' "$source"
+            fi
+          done
       - name: Install browser
         run: npx playwright install --with-deps ${{ matrix.engine }}
       - name: Run ${{ matrix.spec }}
