@@ -801,6 +801,13 @@
   --skill-marker-leader: #7443a6;
 }
 
+/* The rim identifies the side even when both teams share a portrait.
+   Keep it outside skill bands and the dimming layer for used players. */
+.piece, .push-plan__projection {
+  --side-rim: #58ceff;
+  --side-field: #09385f;
+}
+
 .piece {
   width: 88%;
   height: 88%;
@@ -817,6 +824,15 @@
   transition: transform 120ms ease, opacity 120ms ease, box-shadow 120ms ease;
 }
 
+.piece--opponent, .push-plan__projection--opponent {
+  --side-rim: #fff1cf;
+  --side-field: #543527;
+}
+
+.piece--opponent {
+  border-radius: 21%;
+}
+
 .piece__visual,
 .piece__skill-ring,
 .piece__portrait-frame {
@@ -824,7 +840,7 @@
   height: 100%;
   min-width: 0;
   min-height: 0;
-  border-radius: 50%;
+  border-radius: inherit;
   box-sizing: border-box;
 }
 
@@ -837,6 +853,9 @@
 
 .piece__visual {
   position: relative;
+  padding: clamp(2px, 6.5%, 3.5px);
+  background: var(--side-rim);
+  box-shadow: 0 0 0 1px #07171c;
   pointer-events: none;
   container-type: inline-size;
 }
@@ -858,7 +877,7 @@
   overflow: hidden;
   isolation: isolate;
   container-type: inline-size;
-  background: var(--color-surface-sunken);
+  background: var(--side-field);
   box-shadow:
     inset 0 0 0 1px rgba(222, 217, 203, 0.34),
     inset 0 0 7px rgba(0, 0, 0, 0.62);
@@ -869,7 +888,7 @@
   height: 100%;
   object-fit: cover;
   object-position: center 20%;
-  border-radius: 50%;
+  border-radius: inherit;
   pointer-events: none;
   display: block;
 }
@@ -878,29 +897,15 @@
 .piece__state-overlay {
   position: absolute;
   inset: 0;
-  border-radius: 50%;
+  border-radius: inherit;
   pointer-events: none;
 }
 
 .piece__team-tint {
   z-index: 1;
   mix-blend-mode: color;
-}
-
-.piece--human .piece__team-tint {
-  background: rgba(90, 154, 212, 0.3);
-}
-
-.piece--orc .piece__team-tint {
-  background: rgba(207, 83, 64, 0.3);
-}
-
-.piece--black-orc .piece__team-tint {
-  background: rgba(135, 149, 75, 0.34);
-}
-
-.piece--imperial-nobility .piece__team-tint {
-  background: rgba(209, 170, 88, 0.3);
+  background: var(--side-rim);
+  opacity: .36;
 }
 
 /* High-contrast token style — a team-coloured role disc in place of the
@@ -924,11 +929,6 @@
 .pitch--simple .piece__team-tint {
   display: none;
 }
-
-.pitch--simple .piece--human .piece__portrait-frame { background: var(--team-human-deep); }
-.pitch--simple .piece--orc .piece__portrait-frame { background: var(--team-orc-deep); }
-.pitch--simple .piece--black-orc .piece__portrait-frame { background: var(--team-black-orc-deep); }
-.pitch--simple .piece--imperial-nobility .piece__portrait-frame { background: var(--team-imperial-nobility-deep); }
 
 .pitch--simple .piece__role-code {
   display: flex;
@@ -1337,6 +1337,13 @@
 .push-plan__option circle { fill: #fff1c922; stroke-width: .035; stroke-dasharray: .08 .1; }
 .push-plan__link circle { fill: #fff1c945; stroke-width: .045; }
 .push-plan__link path { stroke-width: .115; }
+.push-plan__projection > :is(circle, rect) {
+  fill: var(--side-field);
+  stroke: var(--side-rim);
+  stroke-width: .07;
+}
+.push-plan__projection image { clip-path: circle(50%) fill-box; }
+.push-plan__projection--opponent image { clip-path: inset(0 round 20%) fill-box; }
 
 .pitch__grid > .pitch-call {
   position: absolute;

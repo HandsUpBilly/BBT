@@ -246,7 +246,12 @@ interface DiceInfo {
   catchTarget: number | null;
 }
 
+function pieceClass(team: Team, activeTeam: Team) {
+  return `piece piece--${team}${team === activeTeam ? '' : ' piece--opponent'}`;
+}
+
 interface SquareProps {
+  activeTeam: Team;
   pCol: number;
   pRow: number;
   /** Stable square name ("13G"), independent of how the board is drawn. */
@@ -288,7 +293,7 @@ interface SquareProps {
  * primitives or stable callbacks so the shallow comparison is meaningful.
  */
 const Square = memo(function Square({
-  pCol, pRow, name, portrait, classes, label, pieceTeam, pieceRole, pieceSkills, pieceClasses, pieceHasBall,
+  pCol, pRow, name, portrait, classes, label, activeTeam, pieceTeam, pieceRole, pieceSkills, pieceClasses, pieceHasBall,
   looseBall, inTackleZone, actionLabel, displayStep, stepIsPreview, routeMark, pathTrails, dice, blockDice, trailStart, ghost,
   branchGhosts, focusable,
   onSquareClick, onPieceClick, onSquareHover, onSquareLeave,
@@ -403,7 +408,7 @@ const Square = memo(function Square({
         ) : (
           <div
             key={key}
-            className={`piece piece--${branchGhost.team} piece--branch-ghost${branchGhost.down ? ' piece--down' : ''}`}
+            className={`${pieceClass(branchGhost.team, activeTeam)} piece--branch-ghost${branchGhost.down ? ' piece--down' : ''}`}
             title={`Also here in: ${where}`}
           >
             <PieceIcon team={branchGhost.team} role={branchGhost.role} skills={branchGhost.skills} />
@@ -411,7 +416,7 @@ const Square = memo(function Square({
         );
       })}
       {ghost && (
-        <div className={`piece piece--${ghost.team} piece--ghost`}>
+        <div className={`${pieceClass(ghost.team, activeTeam)} piece--ghost`}>
           <PieceIcon team={ghost.team} role={ghost.role} skills={ghost.skills} />
           {ghost.hasBall && <BallIcon ghost />}
         </div>
@@ -951,12 +956,12 @@ export function Pitch({
           isPushDestination ? 'pushed to here' : '',
           endZoneTeam ? `${teamLabel(endZoneTeam)} end zone` : '',
           ].filter(Boolean).join(', ')}
+          activeTeam={state.activeTeam}
           pieceTeam={piece?.team ?? null}
           pieceRole={piece?.role}
           pieceSkills={piece?.skills ?? EMPTY_SKILLS}
           pieceClasses={piece ? [
-            'piece',
-            `piece--${piece.team}`,
+            pieceClass(piece.team, state.activeTeam),
             isSelected      ? 'piece--selected'  : '',
             piece.activated ? 'piece--activated' : '',
             piece.hasBall   ? 'piece--carrier'   : '',
